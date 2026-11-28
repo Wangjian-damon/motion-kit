@@ -21,6 +21,29 @@ export function cappedDpr(dpr, cap = 1.5) {
   return Math.min(dpr, cap > 0 ? cap : 1);
 }
 
+/** 纯函数：按节奏倍率平滑推进模拟时钟（dt 封顶 0.05s 防切后台跳帧，tempo 限制 0.1..4）。 */
+export function advanceSimTime(prevTime, dtSec, tempo = 1) {
+  const base = Number.isFinite(prevTime) ? prevTime : 0;
+  const dt = Number.isFinite(dtSec) ? Math.min(0.05, Math.max(0, dtSec)) : 0;
+  const sp = Number.isFinite(tempo) ? Math.min(4, Math.max(0.1, tempo)) : 1;
+  return base + dt * sp;
+}
+
+/** 读取宿主或祖先容器上的实时调参属性（data-mk-tempo / data-mk-intensity）。 */
+function readTuning(el) {
+  let tempo = 1;
+  let intensity = 1;
+  if (el && typeof el.closest === 'function') {
+    const tn = el.closest('[data-mk-tempo]');
+    const tv = tn ? Number(tn.dataset.mkTempo) : NaN;
+    if (Number.isFinite(tv) && tv > 0) tempo = Math.min(4, Math.max(0.1, tv));
+    const inEl = el.closest('[data-mk-intensity]');
+    const iv = inEl ? Number(inEl.dataset.mkIntensity) : NaN;
+    if (Number.isFinite(iv) && iv > 0) intensity = Math.min(2.5, Math.max(0.3, iv));
+  }
+  return { tempo, intensity };
+}
+
 /** 画布像素尺寸：DPR 封顶后再按总像素上限等比压缩，宽高至少 1。 */
 export function canvasSize(cssW, cssH, dpr = 1, cap = 1.5, maxPixels = 1200000) {
   const w = Math.max(0, Number(cssW) || 0);
@@ -449,9 +472,10 @@ export function shaderCanvas(host, o = {}) {
   const uTime = gl.getUniformLocation(prog, 'u_time');
   const uMouse = gl.getUniformLocation(prog, 'u_mouse');
   const isReduced = resolveReduced(reduced);
-  const t0 = performance.now();
+  let simTime = 0;
+  let lastMs = performance.now();
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-  const state = { gl, prog, reduced: isReduced, time: 0, loc: (n) => gl.getUniformLocation(prog, n) };
+  const state = { gl, prog, reduced: isReduced, time: 0, intensity: 1, loc: (n) => gl.getUniformLocation(prog, n) };
   let raf = 0;
   let visible = true;
   let hidden = document.visibilityState === 'hidden';
@@ -461,9 +485,14 @@ export function shaderCanvas(host, o = {}) {
 
   const draw = () => {
     if (lost) return;
+    const nowMs = performance.now();
+    const { tempo, intensity } = readTuning(host);
+    if (!isReduced) simTime = advanceSimTime(simTime, (nowMs - lastMs) / 1000, tempo);
+    lastMs = nowMs;
     // reduced 停在 t=12s 那一帧：比 t=0 的画面更"成形"
-    const t = isReduced ? 12 : (performance.now() - t0) / 1000;
+    const t = isReduced ? 12 : simTime;
     state.time = t;
+    state.intensity = intensity;
     mouse.x += (mouse.tx - mouse.x) * 0.08;
     mouse.y += (mouse.ty - mouse.y) * 0.08;
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -481,7 +510,10 @@ export function shaderCanvas(host, o = {}) {
     raf = requestAnimationFrame(loop);
   };
   const kick = () => {
-    if (!raf && visible && !hidden && !lost && !isReduced) raf = requestAnimationFrame(loop);
+    if (!raf && visible && !hidden && !lost && !isReduced) {
+      lastMs = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
   };
   const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
 
@@ -566,7 +598,7 @@ export function shaderOrb(host, opts = {}) {
     onFrame(s) {
       // 状态切换走指数逼近，光球是"慢慢兴奋起来"而不是瞬间换档
       cur = s.reduced ? target : cur + (target - cur) * 0.06;
-      s.gl.uniform1f(uEnergy, cur);
+      s.gl.uniform1f(uEnergy, Math.min(1.8, cur * (s.intensity ?? 1)));
     },
   });
   if (c.ok) host.dataset.state = typeof opts.state === 'string' ? opts.state : 'idle';
@@ -718,7 +750,8 @@ export function shaderParticles(host, { count = 1500, seed = 1337, reduced, dprC
   const uMouse = gl.getUniformLocation(prog, 'u_mouse');
   const uDpr = gl.getUniformLocation(prog, 'u_dpr');
   const isReduced = resolveReduced(reduced);
-  const t0 = performance.now();
+  let simTime = 0;
+  let lastMs = performance.now();
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   let curScale = 1;
   let raf = 0;
@@ -728,19 +761,23 @@ export function shaderParticles(host, { count = 1500, seed = 1337, reduced, dprC
 
   const draw = () => {
     if (lost) return;
-    const t = isReduced ? 4 : (performance.now() - t0) / 1000;
+    const nowMs = performance.now();
+    const { tempo, intensity } = readTuning(host);
+    if (!isReduced) simTime = advanceSimTime(simTime, (nowMs - lastMs) / 1000, tempo);
+    lastMs = nowMs;
+    const t = isReduced ? 4 : simTime;
     mouse.x += (mouse.tx - mouse.x) * 0.08;
     mouse.y += (mouse.ty - mouse.y) * 0.08;
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uTime, t);
     gl.uniform2f(uMouse, mouse.x, mouse.y);
-    gl.uniform1f(uDpr, curScale);
+    gl.uniform1f(uDpr, curScale * Math.pow(intensity, 0.65));
     gl.drawArrays(gl.POINTS, 0, count);
     host.classList.add('is-ready');
   };
   const loop = () => { raf = 0; if (!visible || hidden || lost || isReduced) return; draw(); raf = requestAnimationFrame(loop); };
-  const kick = () => { if (!raf && visible && !hidden && !lost && !isReduced) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && visible && !hidden && !lost && !isReduced) { lastMs = performance.now(); raf = requestAnimationFrame(loop); } };
   const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
 
   const resize = () => {
@@ -1048,7 +1085,8 @@ export function shaderDna(host, { pairs = 44, rungsPerPair = 11, reduced, dprCap
   const uMouse = gl.getUniformLocation(prog, 'u_mouse');
   const uDpr = gl.getUniformLocation(prog, 'u_dpr');
   const isReduced = resolveReduced(reduced);
-  const t0 = performance.now();
+  let simTime = 0;
+  let lastMs = performance.now();
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   let curScale = 1;
   let raf = 0;
@@ -1058,19 +1096,23 @@ export function shaderDna(host, { pairs = 44, rungsPerPair = 11, reduced, dprCap
 
   const draw = () => {
     if (lost) return;
-    const t = isReduced ? 2.4 : (performance.now() - t0) / 1000;
+    const nowMs = performance.now();
+    const { tempo, intensity } = readTuning(host);
+    if (!isReduced) simTime = advanceSimTime(simTime, (nowMs - lastMs) / 1000, tempo);
+    lastMs = nowMs;
+    const t = isReduced ? 2.4 : simTime;
     mouse.x += (mouse.tx - mouse.x) * 0.08;
     mouse.y += (mouse.ty - mouse.y) * 0.08;
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uTime, t);
     gl.uniform2f(uMouse, mouse.x, mouse.y);
-    gl.uniform1f(uDpr, curScale);
+    gl.uniform1f(uDpr, curScale * Math.pow(intensity, 0.65));
     gl.drawArrays(gl.POINTS, 0, count);
     host.classList.add('is-ready');
   };
   const loop = () => { raf = 0; if (!visible || hidden || lost || isReduced) return; draw(); raf = requestAnimationFrame(loop); };
-  const kick = () => { if (!raf && visible && !hidden && !lost && !isReduced) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && visible && !hidden && !lost && !isReduced) { lastMs = performance.now(); raf = requestAnimationFrame(loop); } };
   const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
 
   const resize = () => {
@@ -1225,7 +1267,8 @@ export function shaderTerrain(host, { cols = 28, rows = 28, reduced, dprCap = 1.
   const uTime = gl.getUniformLocation(prog, 'u_time');
   const uMouse = gl.getUniformLocation(prog, 'u_mouse');
   const isReduced = resolveReduced(reduced);
-  const t0 = performance.now();
+  let simTime = 0;
+  let lastMs = performance.now();
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   let raf = 0;
   let visible = true;
@@ -1234,7 +1277,11 @@ export function shaderTerrain(host, { cols = 28, rows = 28, reduced, dprCap = 1.
 
   const draw = () => {
     if (lost) return;
-    const t = isReduced ? 3.5 : (performance.now() - t0) / 1000;
+    const nowMs = performance.now();
+    const { tempo } = readTuning(host);
+    if (!isReduced) simTime = advanceSimTime(simTime, (nowMs - lastMs) / 1000, tempo);
+    lastMs = nowMs;
+    const t = isReduced ? 3.5 : simTime;
     mouse.x += (mouse.tx - mouse.x) * 0.08;
     mouse.y += (mouse.ty - mouse.y) * 0.08;
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1245,7 +1292,7 @@ export function shaderTerrain(host, { cols = 28, rows = 28, reduced, dprCap = 1.
     host.classList.add('is-ready');
   };
   const loop = () => { raf = 0; if (!visible || hidden || lost || isReduced) return; draw(); raf = requestAnimationFrame(loop); };
-  const kick = () => { if (!raf && visible && !hidden && !lost && !isReduced) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && visible && !hidden && !lost && !isReduced) { lastMs = performance.now(); raf = requestAnimationFrame(loop); } };
   const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
 
   const resize = () => {

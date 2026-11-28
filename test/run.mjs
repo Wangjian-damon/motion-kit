@@ -19,7 +19,7 @@ import { rubberBand, rubberClamp, RUBBER_C } from '../src/core/rubber.js';
 import { stackLayout, stackHeight, shouldSwipeToast } from '../src/core/toast-stack.js';
 import { nextButtonState, loadingRemaining } from '../src/core/state-button.js';
 import { barRatio, barStagger, valueDelta, sparklineGeometry } from '../src/core/data.js';
-import { cappedDpr, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions } from '../src/core/shader.js';
+import { cappedDpr, advanceSimTime, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions } from '../src/core/shader.js';
 import { tooltipDelay, clampHeight, pillStateSpec, scrollFadeStops, voiceBarHeight, isNearBottom } from '../src/core/ui-motion.js';
 import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
 import { handleMcpMessage, formatParametricOverride } from '../bin/mcp.mjs';
@@ -1010,6 +1010,17 @@ t('cappedDpr：封顶 1.5，非法值回退 1，低分屏保留原值', () => {
   assert.equal(cappedDpr(0.75, 1.5), 0.75);
   assert.equal(cappedDpr(NaN, 1.5), 1);
   assert.equal(cappedDpr(-2, 1.5), 1);
+});
+
+t('advanceSimTime：平滑按 tempo 积分，dt 封顶 0.05s 防切后台跳帧', () => {
+  assert.ok(Math.abs(advanceSimTime(1, 0.016, 1) - 1.016) < 1e-9);
+  assert.ok(Math.abs(advanceSimTime(1, 0.016, 2.5) - 1.04) < 1e-9);
+  assert.ok(Math.abs(advanceSimTime(1, 0.02, 0.2) - 1.004) < 1e-9);
+  // 切后台回来 dt=10s 应被封顶到 0.05s
+  assert.ok(Math.abs(advanceSimTime(5, 10, 2) - 5.1) < 1e-9);
+  // 负 dt / NaN 不倒退也不出 NaN
+  assert.equal(advanceSimTime(2, -1, 2), 2);
+  assert.equal(advanceSimTime(2, NaN, 2), 2);
 });
 
 t('canvasSize：DPR 封顶 + 总像素上限双保护，零尺寸至少 1×1', () => {

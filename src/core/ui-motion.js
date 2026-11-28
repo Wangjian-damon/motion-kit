@@ -263,20 +263,31 @@ export function voiceWave(el, { bars = 9, state = 'listening', reduced } = {}) {
   let target = resolveE(state);
   let cur = target;
   const isReduced = resolveReduced(reduced);
-  const t0 = performance.now();
+  let simTime = 0;
+  let lastMs = performance.now();
   let raf = 0;
   let visible = true;
   let hidden = document.visibilityState === 'hidden';
 
   const draw = () => {
-    const t = isReduced ? 1.2 : (performance.now() - t0) / 1000;
+    const nowMs = performance.now();
+    const tn = el.closest?.('[data-mk-tempo]');
+    const tv = tn ? Number(tn.dataset.mkTempo) : 1;
+    const tempo = Number.isFinite(tv) && tv > 0 ? Math.min(4, Math.max(0.1, tv)) : 1;
+    const inEl = el.closest?.('[data-mk-intensity]');
+    const iv = inEl ? Number(inEl.dataset.mkIntensity) : 1;
+    const intensity = Number.isFinite(iv) && iv > 0 ? Math.min(2.5, Math.max(0.3, iv)) : 1;
+    if (!isReduced) simTime += Math.min(0.05, Math.max(0, (nowMs - lastMs) / 1000)) * tempo;
+    lastMs = nowMs;
+    const t = isReduced ? 1.2 : simTime;
     cur = isReduced ? target : cur + (target - cur) * 0.1;
+    const eff = Math.min(1, cur * intensity);
     for (let i = 0; i < n; i++) {
-      items[i].style.setProperty('--mk-vw-h', String(voiceBarHeight(i, n, t, cur)));
+      items[i].style.setProperty('--mk-vw-h', String(voiceBarHeight(i, n, t, eff)));
     }
   };
   const loop = () => { raf = 0; if (!visible || hidden || isReduced) return; draw(); raf = requestAnimationFrame(loop); };
-  const kick = () => { if (!raf && visible && !hidden && !isReduced) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && visible && !hidden && !isReduced) { lastMs = performance.now(); raf = requestAnimationFrame(loop); } };
   const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
 
   const onVis = () => { hidden = document.visibilityState === 'hidden'; hidden ? halt() : kick(); };

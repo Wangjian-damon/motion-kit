@@ -352,9 +352,18 @@
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: #080c12;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
     overflow: hidden;
     margin-bottom: 12px;
+    transition: border-color 160ms ease, background 180ms ease;
+  }
+  .pg-stage-inner {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: filter 160ms ease;
+  }
+  .pg-stage-inner > :not(.pv-btn):not(.pv-corner):not(.pv-corner-l) {
+    scale: var(--pg-scale, 1);
+    transition: scale 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .pg-controls {
     display: grid;
@@ -378,10 +387,11 @@
   }
   .pg-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
   .pg-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06);
     font-size: 11.5px; color: #a8b4c7;
   }
+  .pg-foot-acts { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
   .pg-badge { color: var(--accent); font-weight: 560; }
 
   .empty {
@@ -932,23 +942,77 @@
 
   function applyPgToDrawer(stageEl) {
     if (!stageEl || !activeCard) return;
-    stageEl.style.setProperty('--accent', pgState.accent);
-    stageEl.style.setProperty('--mk-bar-color', pgState.accent);
-    stageEl.style.setProperty('--mk-spark-color', pgState.accent);
-    stageEl.style.setProperty('--mk-vw-color', pgState.accent);
+    stageEl.dataset.mkTempo = String(pgState.tempo);
+    stageEl.dataset.mkIntensity = String(pgState.intensity);
+
+    const isDirectAccentCard = activeCard.id === 'voice-wave';
+    if (isDirectAccentCard) {
+      stageEl.style.setProperty('--accent', pgState.accent);
+      stageEl.style.setProperty('--mk-vw-color', pgState.accent);
+    } else {
+      stageEl.style.setProperty('--accent', '#b8ff3d');
+      stageEl.style.setProperty('--mk-bar-color', '#b8ff3d');
+      stageEl.style.setProperty('--mk-spark-color', '#b8ff3d');
+      stageEl.style.setProperty('--mk-vw-color', '#b8ff3d');
+    }
+
     const inv = 1 / pgState.tempo;
     stageEl.style.setProperty('--mk-dur-1', `${Math.round(80 * inv)}ms`);
     stageEl.style.setProperty('--mk-dur-2', `${Math.round(160 * inv)}ms`);
     stageEl.style.setProperty('--mk-dur-3', `${Math.round(240 * inv)}ms`);
     stageEl.style.setProperty('--mk-dur-4', `${Math.round(380 * inv)}ms`);
     stageEl.style.setProperty('--mk-dur-5', `${Math.round(560 * inv)}ms`);
-    const filters = [];
-    if (pgState.hue) filters.push(`hue-rotate(${pgState.hue}deg)`);
-    if (pgState.intensity !== 1) filters.push(`saturate(${pgState.intensity.toFixed(2)}) brightness(${(0.92 + pgState.intensity * 0.08).toFixed(2)})`);
-    stageEl.style.filter = filters.join(' ');
-    if (stageEl.getAnimations) {
-      stageEl.getAnimations({ subtree: true }).forEach((a) => { try { a.playbackRate = pgState.tempo; } catch {} });
+    stageEl.style.setProperty('--mk-orbit-dur', `${(8 * inv).toFixed(2)}s`);
+    stageEl.style.setProperty('--mk-sphere-dur', `${(16 * inv).toFixed(2)}s`);
+    stageEl.style.setProperty('--mk-tunnel-dur', `${(4 * inv).toFixed(2)}s`);
+    stageEl.style.setProperty('--mk-fan-spread', `${(10 * pgState.intensity).toFixed(1)}deg`);
+
+    const stageBox = document.getElementById('drawerLiveStageBox');
+    const pgBox = stageBox?.closest('.pg-box');
+    const isCustomAccent = pgState.accent.toLowerCase() !== '#b8ff3d';
+    const glowPct = Math.round(10 + (pgState.intensity - 0.5) * 24);
+    if (stageBox) {
+      stageBox.style.borderColor = isCustomAccent || pgState.intensity !== 1 ? `${pgState.accent}70` : 'rgba(255, 255, 255, 0.08)';
+      stageBox.style.background = isCustomAccent || pgState.intensity !== 1
+        ? `radial-gradient(circle at 50% 48%, color-mix(in srgb, ${pgState.accent} ${glowPct}%, transparent), #080c12 72%)`
+        : '#080c12';
     }
+    if (pgBox) {
+      pgBox.style.borderColor = `${pgState.accent}48`;
+    }
+
+    const sat = (0.55 + (pgState.intensity - 0.5) * 0.92).toFixed(2);
+    const con = (0.88 + (pgState.intensity - 0.5) * 0.24).toFixed(2);
+    const bri = (0.80 + (pgState.intensity - 0.5) * 0.32).toFixed(2);
+    const glowPx = pgState.intensity > 1.05 ? Math.round((pgState.intensity - 1) * 22) : 0;
+
+    const filters = [];
+    if (pgState.hue && !isDirectAccentCard) filters.push(`hue-rotate(${pgState.hue}deg)`);
+    if (pgState.intensity !== 1) filters.push(`saturate(${sat}) contrast(${con}) brightness(${bri})`);
+    if (glowPx > 0) filters.push(`drop-shadow(0 0 ${glowPx}px ${pgState.accent}88)`);
+
+    if (activeCard.layer === 'glass') {
+      // 玻璃层避免给祖先加 filter/scale 破坏 backdrop-filter，改为实时调色底层背景
+      stageEl.style.filter = '';
+      stageEl.style.setProperty('--pg-scale', '1');
+      const bg = stageEl.querySelector('.pv-glass-bg');
+      if (bg) bg.style.filter = filters.filter((f) => !f.startsWith('drop-shadow')).join(' ');
+    } else {
+      stageEl.style.filter = filters.join(' ');
+      const scaleVal = activeCard.layer === 'webgl'
+        ? (1 + Math.max(0, pgState.intensity - 1) * 0.16)
+        : (0.88 + pgState.intensity * 0.12);
+      stageEl.style.setProperty('--pg-scale', pgState.intensity !== 1 ? scaleVal.toFixed(3) : '1');
+    }
+
+    const syncAnims = () => {
+      if (stageEl.getAnimations) {
+        stageEl.getAnimations({ subtree: true }).forEach((a) => { try { a.playbackRate = pgState.tempo; } catch {} });
+      }
+    };
+    syncAnims();
+    requestAnimationFrame(syncAnims);
+
     const prePrompt = document.getElementById('drawerPromptPre');
     const preRule = document.getElementById('drawerRulePre');
     if (prePrompt) prePrompt.textContent = fullPrompt(activeCard, pgState);
@@ -957,8 +1021,8 @@
     if (statusEl) {
       const hasDiff = buildParamOverrideBlock(pgState).length > 0;
       statusEl.textContent = hasDiff
-        ? (lang === 'en' ? '✦ Custom params live-injected into Prompt / Skill / .mdc' : '✦ 自定义参数已实时注入下方 Prompt / Skill / .mdc')
-        : (lang === 'en' ? 'Tweak color, tempo, or intensity — Prompt updates automatically' : '调整配色、速度或强度 — 复制的 Prompt 会自动带上你的参数');
+        ? (lang === 'en' ? '✦ Live-applied & injected into Prompt / Skill / .mdc' : '✦ 已实时生效，并同步注入下方 Prompt / Skill / .mdc')
+        : (lang === 'en' ? 'Tweak color, tempo, or intensity — live stage & Prompt update together' : '调整配色、速度或强度 — 上方演示与下方 Prompt 实时联动');
     }
   }
 
@@ -982,7 +1046,9 @@
     const isEn = lang === 'en';
     drawerBody.innerHTML = `
       <div class="pg-box">
-        <div class="pg-stage" id="drawerLiveStage"></div>
+        <div class="pg-stage" id="drawerLiveStageBox">
+          <div class="pg-stage-inner" id="drawerLiveStage"></div>
+        </div>
         <div class="pg-controls">
           <div class="pg-field">
             <div class="pg-field-head"><span>${isEn ? 'Brand Accent' : '品牌主色'}</span><strong id="pgHexVal">#b8ff3d</strong></div>
@@ -993,16 +1059,19 @@
           </div>
           <label class="pg-field">
             <div class="pg-field-head"><span>${isEn ? 'Tempo / Speed' : '节奏速度'}</span><strong id="pgTempoVal">1.0×</strong></div>
-            <input type="range" id="pgTempo" class="pg-range" min="0.5" max="1.6" step="0.1" value="1" />
+            <input type="range" id="pgTempo" class="pg-range" min="0.2" max="2.5" step="0.1" value="1" />
           </label>
           <label class="pg-field">
             <div class="pg-field-head"><span>${isEn ? 'Visual Intensity' : '视觉强度'}</span><strong id="pgIntVal">1.0×</strong></div>
-            <input type="range" id="pgIntensity" class="pg-range" min="0.7" max="1.4" step="0.1" value="1" />
+            <input type="range" id="pgIntensity" class="pg-range" min="0.5" max="1.8" step="0.1" value="1" />
           </label>
         </div>
         <div class="pg-foot">
           <span class="pg-badge" id="pgInjectStatus"></span>
-          <button type="button" class="pv-btn" id="pgReset">${isEn ? 'Reset' : '重置默认'}</button>
+          <div class="pg-foot-acts">
+            <button type="button" class="pv-btn" id="pgReplay">${isEn ? '↻ Replay' : '↻ 重播效果'}</button>
+            <button type="button" class="pv-btn" id="pgReset">${isEn ? 'Reset' : '重置默认'}</button>
+          </div>
         </div>
       </div>
       <div class="drawer-sec">
@@ -1034,9 +1103,18 @@
     document.body.style.overflow = 'hidden';
 
     const stageEl = document.getElementById('drawerLiveStage');
-    if (typeof window.mountCardPreview === 'function' && stageEl) {
-      drawerTeardown = window.mountCardPreview(card.id, stageEl);
-    }
+    const remountDrawerStage = () => {
+      if (!stageEl) return;
+      if (drawerTeardown) { try { drawerTeardown(); } catch {} drawerTeardown = null; }
+      stageEl.innerHTML = '';
+      stageEl.className = 'pg-stage-inner';
+      stageEl.style.alignItems = '';
+      if (typeof window.mountCardPreview === 'function') {
+        drawerTeardown = window.mountCardPreview(card.id, stageEl);
+      }
+      applyPgToDrawer(stageEl);
+    };
+    remountDrawerStage();
 
     const swatches = [...document.querySelectorAll('#pgSwatches .pg-sw')];
     const colorPick = document.getElementById('pgColorPick');
@@ -1081,6 +1159,7 @@
       intVal.textContent = `${pgState.intensity.toFixed(1)}×`;
       applyPgToDrawer(stageEl);
     };
+    document.getElementById('pgReplay').onclick = remountDrawerStage;
     document.getElementById('pgReset').onclick = () => {
       tempoIn.value = '1'; tempoVal.textContent = '1.0×';
       intIn.value = '1'; intVal.textContent = '1.0×';

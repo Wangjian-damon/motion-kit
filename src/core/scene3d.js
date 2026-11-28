@@ -118,7 +118,10 @@ export function ring(el, { count = 6, radius = 150, auto = 12, drag = 0.55 } = {
       angle += vel;
       if (Math.abs(vel) < 0.02) {
         vel = 0;
-        angle += auto * (dt / 1000) * 8; // 自动转速，8 是手感系数
+        const tn = el.closest?.('[data-mk-tempo]');
+        const tv = tn ? Number(tn.dataset.mkTempo) : 1;
+        const tempo = Number.isFinite(tv) && tv > 0 ? Math.min(4, Math.max(0.1, tv)) : 1;
+        angle += auto * (dt / 1000) * 8 * tempo; // 自动转速，8 是手感系数
       }
     }
     write();
