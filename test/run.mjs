@@ -22,6 +22,7 @@ import { barRatio, barStagger, valueDelta, sparklineGeometry } from '../src/core
 import { cappedDpr, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions } from '../src/core/shader.js';
 import { tooltipDelay, clampHeight, pillStateSpec, scrollFadeStops, voiceBarHeight, isNearBottom } from '../src/core/ui-motion.js';
 import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
+import { handleMcpMessage, formatParametricOverride } from '../bin/mcp.mjs';
 
 let pass = 0;
 const t = (name, fn) => {
@@ -1216,10 +1217,39 @@ t('buildRegistry：全部效果卡通过八栏与无私有类名校验（含 Ski
     assert.ok(card.ai_assets.prompt.length > 40, `${card.id} prompt 过短`);
     assert.ok(card.ai_assets.dont_do.length > 10, `${card.id} dont_do 未抽到`);
     assert.ok(card.ai_assets.skill_rule.length > 40, `${card.id} skill_rule 过短`);
+    assert.ok(card.name_en && (card.name_en.match(/[A-Za-z]/g) || []).length >= 4, `${card.id} 缺少英文名 name_en`);
+    assert.ok(card.summary_en && (card.summary_en.match(/[A-Za-z]/g) || []).length >= 20, `${card.id} 缺少英文简介 summary_en`);
     assert.equal(PRIVATE_ID_RE.test(card.ai_assets.skill_rule), false, `${card.id} skill_rule 泄露私有标识`);
     const consumer = renderConsumerCardMarkdown(card);
     assert.equal(PRIVATE_ID_RE.test(consumer), false, `${card.id} 消费卡泄露私有标识`);
   }
+});
+
+console.log('\n内置零依赖 MCP Server 协议');
+
+t('MCP Server：initialize / tools/list / search / get(含自定义调参注入) / presets 全部通过', () => {
+  const { registry } = buildRegistry();
+  const init = handleMcpMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }, registry);
+  assert.equal(init.result.serverInfo.name, 'motion-kit');
+
+  const list = handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, registry);
+  assert.equal(list.result.tools.length, 3);
+
+  const search = handleMcpMessage({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_motion_specs', arguments: { query: 'globe', layer: 'webgl' } } }, registry);
+  assert.ok(search.result.content[0].text.includes('shader-globe'));
+
+  const spec = handleMcpMessage({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_motion_spec', arguments: { id: 'shader-globe', accentColor: '#38bdf8', tempoScale: 1.25 } } }, registry);
+  const specText = spec.result.content[0].text;
+  assert.ok(specText.includes('accentColor=#38bdf8') && specText.includes('tempoScale=1.25x'));
+  assert.equal(PRIVATE_ID_RE.test(specText), false, 'MCP 返回规范不应泄露私有标识符');
+
+  const presets = handleMcpMessage({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'list_motion_presets', arguments: {} } }, registry);
+  assert.ok(presets.result.content[0].text.includes('webgl-3d'));
+
+  const miss = handleMcpMessage({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'get_motion_spec', arguments: { id: 'not-exist' } } }, registry);
+  assert.equal(miss.result.isError, true);
+
+  assert.equal(formatParametricOverride({ tempoScale: 1, intensity: 1 }), '');
 });
 
 t('validateCard：第 8 栏泄露本库私有类名会被拦截', () => {

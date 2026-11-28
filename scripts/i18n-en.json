@@ -1,0 +1,332 @@
+{
+  "ai-stream": {
+    "name_en": "AI Token Stream & Smart Auto-Scroll",
+    "summary_en": "Soft 220ms blur-to-crisp reveal for incoming AI chunks without breaking text selection, paired with smart scroll-lock that yields the instant a user scrolls up and re-locks near the bottom.",
+    "source_en": "ChatGPT / Claude / Antigravity streaming conversations (220ms chunk reveal + 36px smart lock-to-bottom)"
+  },
+  "bar-3d": {
+    "name_en": "3D Isometric Data Bars",
+    "summary_en": "True 3-face preserve-3d solid isometric bars with stepped lighting across top/front/side faces, 280ms-capped stagger entry, and zero-delay smooth height updates.",
+    "source_en": "True 3D isometric bar chart (3-face preserve-3d prism + single height variable)"
+  },
+  "bar-grow": {
+    "name_en": "Data Bar Scale Growth",
+    "summary_en": "Compositor-only scaleX/scaleY bar growth on viewport entry with 320ms capped stagger; live data updates morph in-place without resetting to zero.",
+    "source_en": "Linear / Stripe analytics dashboards (compositor scaleX/scaleY + 320ms capped stagger)"
+  },
+  "blob": {
+    "name_en": "Organic Morphing Blob",
+    "summary_en": "Pure CSS 8-value border-radius interpolation on an 8s breathing loop that turns any container or avatar into an organic liquid droplet — zero SVG, zero JS.",
+    "source_en": "Pure CSS 8-radius organic droplet morphing (zero SVG, zero JS)"
+  },
+  "book-3d": {
+    "name_en": "3D Hardcover Book Showcase",
+    "summary_en": "Five-face preserve-3d hardcover book with spine, striped page-edge, and inner spread: peeks open 24° on hover and swings open 132° around the left spine on click or keyboard.",
+    "source_en": "5-face preserve-3d hardcover book (hover peek + click 132° hinge open)"
+  },
+  "border-run": {
+    "name_en": "Animated Conic Glow Border",
+    "summary_en": "Pure CSS @property angle variable driving a rotating conic-gradient masked to a 1px rounded border — zero JS, zero layout thrash.",
+    "source_en": "Linear / Vercel glowing border cards (CSS @property + conic-gradient mask)"
+  },
+  "bottom-sheet": {
+    "name_en": "Draggable Bottom Sheet",
+    "summary_en": "Touch-first modal sheet rising from the bottom edge: dismisses when dragged past 28% height or flicked fast (>0.55px/ms), otherwise springs smoothly back.",
+    "source_en": "iOS UISheetPresentationController / Vaul (28% threshold + flick velocity projection)"
+  },
+  "bounce-text": {
+    "name_en": "Wave Bounce Typography",
+    "summary_en": "Splits headlines into CJK characters and Latin words once on mount, rippling a crisp 32ms staggered wave bounce on hover or trigger.",
+    "source_en": "Playful editorial kinetic typography (32ms per-unit staggered wave)"
+  },
+  "card-deck": {
+    "name_en": "3D Draggable Card Stack",
+    "summary_en": "Layered Z-axis card stack with 1:1 pointer-capture drag, coupled 3D yaw/tilt, crisp fling-to-back cycling past 82px, and pointercancel safety bounce-back.",
+    "source_en": "Tinder / physical deck physics (Z-depth stack + coupled 3D fling + pointercancel guard)"
+  },
+  "cell-flash": {
+    "name_en": "Live Table Cell Flash",
+    "summary_en": "Directional green/red 80ms attack + 650ms decay pulse on live metric ticks, locked with tabular-nums so table columns never jitter horizontally.",
+    "source_en": "Bloomberg / TradingView live quotes (80ms flash + 650ms decay + tabular-nums)"
+  },
+  "confetti": {
+    "name_en": "Physics Confetti Cannon",
+    "summary_en": "Zero-dependency WAAPI confetti burst launching colored particles from a button or viewport center with upward arc, gravity spin, and automatic DOM cleanup.",
+    "source_en": "Celebration micro-interaction (native WAAPI ballistic burst + auto-cleanup)"
+  },
+  "context-menu": {
+    "name_en": "Long-Press Context Menu",
+    "summary_en": "Hold 480ms to gently scale down the background stage, blur backdrop, and expand a bounds-clamped menu directly from the fingertip with three-way edge flipping.",
+    "source_en": "iOS 14+ UIContextMenu / Radix ContextMenu (fingertip origin + auto-flip bounds)"
+  },
+  "count-up": {
+    "name_en": "Number Count-Up & Odometer",
+    "summary_en": "Two zero-dep modes: smooth rAF formatted count-up for single hero KPIs, and CSS translateY digit-column odometer for dozens of simultaneous live metrics.",
+    "source_en": "Stripe / Apple metrics (rAF count-up + CSS 0–9 column odometer)"
+  },
+  "coverflow": {
+    "name_en": "3D Cover Flow Gallery",
+    "summary_en": "Classic Apple Cover Flow computed from a single relative-offset pure function: centered focal card forward in Z, side cards symmetrically angled ±42° with click, drag, and arrow keys.",
+    "source_en": "Apple iTunes / macOS Cover Flow (pure offset pose + click/drag/keyboard)"
+  },
+  "cube": {
+    "name_en": "Pure CSS 3D Rotating Cube",
+    "summary_en": "Six translucent faces positioned via rotate + translateZ(half-size) into a true 3D cube spinning smoothly on a single CSS @keyframes loop — zero JS, zero WebGL.",
+    "source_en": "Pure CSS preserve-3d 6-face geometric cube (zero JS)"
+  },
+  "depth": {
+    "name_en": "True Z-Axis Depth Card",
+    "summary_en": "Places card layers at distinct translateZ elevations so real browser perspective creates natural parallax when tilted — zero manual JS offset math.",
+    "source_en": "Apple TV parallax posters (real CSS preserve-3d perspective layers)"
+  },
+  "detent": {
+    "name_en": "Discrete Detent Slider",
+    "summary_en": "Stepped tactile slider that commits immediately on every notch crossing with optional haptic pulse and snaps crisply on release.",
+    "source_en": "iOS / Apple Watch Crown discrete detents (immediate notch commit + haptic tick)"
+  },
+  "dock": {
+    "name_en": "macOS Dock Magnification",
+    "summary_en": "Quadratic distance-falloff icon magnification driven by layout offsetLeft (never jittering getBoundingClientRect) so neighbors scale smoothly with zero boundary kink.",
+    "source_en": "macOS Dock (quadratic falloff curve + layout-stable offsetLeft math)"
+  },
+  "dynamic-pill": {
+    "name_en": "Dynamic Status Pill",
+    "summary_en": "Single persistent container morphing smoothly across idle, thinking, done, and error states — transitioning pill radius, padding, semantic border, and breathing indicator dot.",
+    "source_en": "Apple Dynamic Island / Family App (continuous container state morphing)"
+  },
+  "edge-back": {
+    "name_en": "Left-Edge Swipe Back",
+    "summary_en": "Interactive drag-to-navigate starting within 20px of the left edge; commits back navigation past 1/3 viewport width or a crisp rightward flick.",
+    "source_en": "iOS UINavigationController interactive pop gesture (20px edge + 1/3 width / velocity)"
+  },
+  "enter": {
+    "name_en": "Viewport Staggered Reveal",
+    "summary_en": "IntersectionObserver-driven 16px rise + fade with 70ms stagger capped so long lists never feel sluggish; zero scroll listeners.",
+    "source_en": "Framer Motion whileInView (IntersectionObserver + 70ms capped stagger)"
+  },
+  "fan": {
+    "name_en": "3D Card Fan Spread",
+    "summary_en": "Cards stacked around a shared bottom pivot fan open symmetrically on hover by multiplying a single CSS spread coefficient — keeping the center card upright.",
+    "source_en": "Physical hand of cards (shared bottom pivot + single CSS spread factor)"
+  },
+  "flip-clock": {
+    "name_en": "3D Split-Flap Mechanical Clock",
+    "summary_en": "Airport departure board / Braun split-flap digits: 4-layer hinged halves fold down in two 90° relays with mid-fold hinge darkening, animating only changed digits.",
+    "source_en": "Braun / Solari split-flap display (4-layer two-stage 90° hinge fold + shadow)"
+  },
+  "fluid-height": {
+    "name_en": "Fluid Height Container",
+    "summary_en": "ResizeObserver measures an unconstrained inner wrapper and writes a single subpixel CSS height variable so multi-step modals and accordions breathe smoothly across all browsers.",
+    "source_en": "Family App drawers & step modals (ResizeObserver inner measurement + zero-jump mount)"
+  },
+  "fold": {
+    "name_en": "3D Paper Fold Panel",
+    "summary_en": "Hinged top-edge rotateX(-92deg → 0deg) origami disclosure that automatically toggles `inert` when collapsed so hidden controls never trap Tab focus.",
+    "source_en": "Origami 3D disclosure (top-hinge rotateX + automatic inert focus management)"
+  },
+  "glass-base": {
+    "name_en": "Liquid Glass Material Base",
+    "summary_en": "Low-blur high-saturation translucent surface with continuous 1.5px diagonal specular rim and inner sheen — looks solid even without JS.",
+    "source_en": "Apple Liquid Glass (low-blur high-saturation backdrop + 1.5px rim highlight)"
+  },
+  "glass-tap": {
+    "name_en": "Liquid Glass Tap Specular",
+    "summary_en": "Touch-focused specular bloom that concentrates light at the exact contact point, squishes with elastic rebound, and gracefully lingers before fading.",
+    "source_en": "iOS 26 Liquid Glass interactive touch specular (contact bloom + minimum linger)"
+  },
+  "glitch": {
+    "name_en": "Cyber Glitch Typography",
+    "summary_en": "Pure CSS ::before/::after cyan-magenta chromatic offset and clip-path slices that stay 100% readable most of the cycle and burst briefly via steps(1).",
+    "source_en": "Cyberpunk signal glitch (pure CSS dual-channel clip-path + steps(1) bursts)"
+  },
+  "holo-card": {
+    "name_en": "3D Holographic Foil Card",
+    "summary_en": "Pointer-driven 3D tilt synchronized with a color-dodge rainbow diffraction grating, overlay specular glare, and translateZ(24px) embossed content.",
+    "source_en": "Collectible holographic foil / Apple Card (coupled 3D tilt + diffraction grating)"
+  },
+  "long-press": {
+    "name_en": "Long Press with Click Guard",
+    "summary_en": "480ms sustained press with subtle sink feedback, haptic buzz, movement cancellation, and a document-capture click suppressor so releasing never fires stray clicks.",
+    "source_en": "iOS / Android long-press recognizer (480ms timer + post-trigger click suppression)"
+  },
+  "magnetic": {
+    "name_en": "Magnetic Pull Button",
+    "summary_en": "Gently pulls a CTA button toward the cursor within a 90px field (capped at 14px offset) and springs cleanly back to rest on pointer exit.",
+    "source_en": "Award-winning portfolio CTAs (90px proximity field + damped magnetic offset)"
+  },
+  "mgrid": {
+    "name_en": "Magnetic Repulsion Dot Grid",
+    "summary_en": "Interactive dot matrix where points within 90px smoothly part away from the pointer along a quadratic falloff curve, seamlessly settling to zero at the edge.",
+    "source_en": "Interactive kinetic dot field (quadratic repulsion falloff + zero boundary snap)"
+  },
+  "orbit": {
+    "name_en": "3D Orbital Satellites",
+    "summary_en": "Pure CSS counter-rotating 3D orbital badges (rotateY(a) → translateZ(r) → rotateY(-a)) so orbiting icons always stay upright facing the viewer.",
+    "source_en": "Pure CSS counter-rotated 3D orbit (zero JS)"
+  },
+  "pop": {
+    "name_en": "Pure CSS @starting-style Popover",
+    "summary_en": "Zero-JS enter/exit popover transitions powered by native CSS @starting-style and allow-discrete display transitions.",
+    "source_en": "Modern CSS Popover API (@starting-style + transition-behavior: allow-discrete)"
+  },
+  "pull-refresh": {
+    "name_en": "Pull-to-Refresh with Damping",
+    "summary_en": "Over-scroll drag gesture at list top with progressive resistance, threshold commit feedback, async loading hold, and smooth release snap-back.",
+    "source_en": "iOS UIRefreshControl (progressive drag resistance + async promise hold)"
+  },
+  "refraction": {
+    "name_en": "Liquid Glass Edge Refraction",
+    "summary_en": "Real optical edge bending using a rounded-rectangle SDF inward-normal displacement map fed into SVG feDisplacementMap + backdrop-filter, with geometry-pooled shared filters.",
+    "source_en": "shuding/liquid-glass SDF + inward-normal displacement map + shared filter pool"
+  },
+  "ring": {
+    "name_en": "Draggable 3D Ring Carousel",
+    "summary_en": "Cards arranged in a true 3D Y-axis cylinder combining auto-orbit, pointer-capture dragging, and 0.96 inertia decay into a single unified angle variable with zero velocity jumps.",
+    "source_en": "True 3D cylindrical carousel (single-source angle + 0.96 friction handoff)"
+  },
+  "ripple": {
+    "name_en": "Origin-Aware Click Ripple",
+    "summary_en": "Expands a translucent circular wave from the exact pointer coordinates to the farthest element corner and self-removes cleanly on finish.",
+    "source_en": "Material Design Ripple (exact pointer origin + auto-cleanup)"
+  },
+  "rubber-band": {
+    "name_en": "iOS Rubber-Band Overscroll",
+    "summary_en": "Authentic UIScrollView hyperbolic overscroll damping (c = 0.55) that grows asymptotically heavier past bounds and springs cleanly back on release.",
+    "source_en": "iOS UIScrollView / Vaul (hyperbolic rubber-band constant c = 0.55)"
+  },
+  "scramble": {
+    "name_en": "Cyber Text Scramble Decode",
+    "summary_en": "Deterministic left-to-right glyph decoding from noise to final copy by updating textContent only — zero DOM thrash, CJK-safe, and width-stable.",
+    "source_en": "Terminal / sci-fi decryption text (deterministic frame function + tabular-nums)"
+  },
+  "scroll-fade": {
+    "name_en": "Scroll Edge Fade Mask",
+    "summary_en": "Background-agnostic horizontal or vertical mask-image feathering that appears only where overflow remains and smoothly vanishes to 0px at either scroll boundary.",
+    "source_en": "Linear / Vercel scrollable tabs (dynamic mask-image stops + ResizeObserver)"
+  },
+  "seg": {
+    "name_en": "Sliding Segmented Control",
+    "summary_en": "Shared background pill gliding smoothly across equal-width options via a single CSS index variable with subtle overshoot — zero pixel measurement.",
+    "source_en": "iOS UISegmentedControl (single CSS index variable + overshoot curve)"
+  },
+  "shader-aurora": {
+    "name_en": "WebGL Liquid Silk Aurora",
+    "summary_en": "Native WebGL fullscreen-triangle 2D Simplex Noise domain-warping FBM aurora with subtle pointer fluid ripples, DPR 1.5 cap, offscreen halt, and CSS gradient fallback.",
+    "source_en": "Inigo Quilez domain-warping FBM (native WebGL, 0KB Three.js)"
+  },
+  "shader-dna": {
+    "name_en": "WebGL 3D DNA Double Helix",
+    "summary_en": "Single gl.POINTS draw call rendering 700+ static-VBO double-helix strand and base-pair particles with GPU 3D rotation, pointer tilt, additive glow, and depth bokeh.",
+    "source_en": "Native WebGL gl.POINTS 3D double helix (static VBO + depth bokeh)"
+  },
+  "shader-globe": {
+    "name_en": "WebGL 3D Holographic Globe",
+    "summary_en": "Analytical ray-sphere intersection (zero mesh, zero texture) rendering cosine-corrected lat/lon grid, dotted FBM continents, pulsing city beacons, and Fresnel atmosphere.",
+    "source_en": "Analytical ray-sphere holographic globe (0KB Three.js, 0 textures)"
+  },
+  "shader-metaballs": {
+    "name_en": "WebGL 3D Liquid Mercury Metaballs",
+    "summary_en": "Polynomial smooth-min blending 5 orbiting 3D chrome droplets plus 1 pointer-attracted droplet via 42-step SDF raymarching and iridescent specular reflections.",
+    "source_en": "Inigo Quilez polynomial smooth-min 3D raymarched metaballs (0KB Three.js)"
+  },
+  "shader-orb": {
+    "name_en": "WebGL AI Energy Orb",
+    "summary_en": "Noise-perturbed SDF sphere with cubic Fresnel rim and soft outer glow supporting exponentially smoothed idle / listening / thinking energy states on transparent canvas.",
+    "source_en": "Apple Siri / AI voice orb (SDF + cubic Fresnel + smoothed energy states)"
+  },
+  "shader-particles": {
+    "name_en": "WebGL 3D Spiral Nebula Particles",
+    "summary_en": "Single gl.POINTS draw call projecting 1,500 three-arm 3D spiral galaxy particles with pointer yaw/pitch rotation, perspective sizing, and additive core bloom.",
+    "source_en": "Native WebGL gl.POINTS 3D spiral galaxy (static VBO + additive bloom)"
+  },
+  "shader-ripple": {
+    "name_en": "WebGL Optical Water Ripples",
+    "summary_en": "Pointer-triggered Gaussian sine-wave refraction rings with subtle chromatic aberration and specular crests, supporting 6 concurrent auto-recycled ripple slots.",
+    "source_en": "Native WebGL optical water refraction (6 concurrent wave slots + dispersion)"
+  },
+  "shader-terrain": {
+    "name_en": "WebGL 3D Wireframe Terrain",
+    "summary_en": "Single gl.LINES draw call rendering a 28×28 static-VBO terrain mesh displaced in the vertex shader with traveling valley ridges, elevation coloring, and horizon fog.",
+    "source_en": "Synthwave / cyber 3D wireframe terrain (native WebGL gl.LINES + elevation fog)"
+  },
+  "shader-torus": {
+    "name_en": "WebGL 3D Raymarched Chrome Torus",
+    "summary_en": "Zero-mesh 44-step SDF raymarching sculpting a twisted liquid-chrome torus with central-difference normals, iridescent Fresnel sheen, and damped pointer 3D rotation.",
+    "source_en": "Native WebGL 44-step SDF raymarched twisted torus (0KB Three.js)"
+  },
+  "shared-element": {
+    "name_en": "Shared Element View Transition",
+    "summary_en": "Card-to-detail morph powered purely by browser-native View Transitions API (`view-transition-name`) with deterministic safe-ID generation and zero JS FLIP measurement.",
+    "source_en": "iOS App Store card expansion / View Transitions API (zero FLIP math)"
+  },
+  "snap-sheet": {
+    "name_en": "Multi-Snap Bottom Sheet",
+    "summary_en": "Three-detent bottom sheet (35% / 62% / 100%) using velocity-projected landing calculation and dedicated lowest-detent quick-dismiss ergonomics.",
+    "source_en": "Apple Maps / Vaul snapPoints (velocity-projected detent selection)"
+  },
+  "sparkline-draw": {
+    "name_en": "SVG Sparkline Draw-In",
+    "summary_en": "Pure geometry generator producing a minimal SVG trendline and gradient fill that strokes left-to-right over 520ms with staggered area fade and terminal dot pop.",
+    "source_en": "Stripe / Vercel KPI sparklines (zero chart library + 520ms stroke reveal)"
+  },
+  "sphere": {
+    "name_en": "3D Fibonacci Dot Sphere",
+    "summary_en": "Distributes 120–150 CSS dots evenly across a true 3D sphere using golden-angle Fibonacci lattice math (zero polar clumping) on a smooth preserve-3d spin.",
+    "source_en": "Fibonacci golden-angle equal-area sphere lattice (pure CSS preserve-3d)"
+  },
+  "split": {
+    "name_en": "Split Word / Char Reveal",
+    "summary_en": "Splits headings into words or CJK characters once on mount and cascades their entrance purely via CSS transition-delay — zero per-frame JS work.",
+    "source_en": "Editorial SplitText reveal (CJK-aware tokenizer + CSS stagger)"
+  },
+  "spotlight": {
+    "name_en": "Pointer Spotlight & Border Glow",
+    "summary_en": "Smooth lerp-tracked radial spotlight and 1px border illumination on dark cards without touching transform, composing conflict-free with tilt or scale.",
+    "source_en": "Linear / Stripe spotlight cards (transform-free radial glow + border light)"
+  },
+  "state-button": {
+    "name_en": "Zero-Jitter Multi-State Button",
+    "summary_en": "Stacks idle / loading / success / error labels in a single grid cell so width never jumps, with 400ms anti-flash minimum loading duration and double-submit lock.",
+    "source_en": "Family App / Linear submit button (grid-area 1/1 + 400ms min loading)"
+  },
+  "sticky-title": {
+    "name_en": "Scroll-Driven Sticky Hairline",
+    "summary_en": "Automatically fades in a crisp bottom hairline border as a sticky header scrolls past 0–48px via CSS `animation-timeline: scroll()` — zero JS, zero listeners.",
+    "source_en": "iOS navigation bar scroll edge (CSS animation-timeline: scroll(), zero JS)"
+  },
+  "swipe": {
+    "name_en": "Swipe-to-Reveal List Action",
+    "summary_en": "Horizontal drag on mobile list rows revealing fixed-width actions behind; latches open past 40% travel or a quick leftward flick while preserving vertical scroll.",
+    "source_en": "iOS Mail / WeChat swipe actions (40% threshold + pan-y scroll preservation)"
+  },
+  "tap": {
+    "name_en": "Zero-Latency Touch Press",
+    "summary_en": "Applies crisp scale(0.955) + highlight on the exact pointerdown frame (0ms instead of CSS :active's 100ms mobile delay) and cancels cleanly if the finger scrolls away.",
+    "source_en": "Native iOS touch press (0ms pointerdown response + scroll-cancel guard)"
+  },
+  "tilt": {
+    "name_en": "3D Card Tilt & Glare",
+    "summary_en": "Damped desktop pointer tilt coupled with directional specular glare that halts its rAF loop immediately once settled and disables cleanly on coarse touch screens.",
+    "source_en": "Apple TV / Stripe interactive tilt (auto-settling rAF + touch guard)"
+  },
+  "toast-stack": {
+    "name_en": "Sonner Stacked Toasts",
+    "summary_en": "Stacks notifications cleanly with 14px peeking edges and 5% scale cascade, expands on hover with timer pause, and supports velocity-based horizontal swipe dismiss.",
+    "source_en": "Sonner by Emil Kowalski (3-layer peek stack + hover expand + swipe dismiss)"
+  },
+  "tooltip-group": {
+    "name_en": "Warmup Tooltip Group",
+    "summary_en": "Shared toolbar tooltip state machine: waits 400ms on cold hover to prevent accidental flicker, then switches at 0ms instantly across neighbors within a 300ms warmup window.",
+    "source_en": "Radix Tooltip / Base UI / Rauno (400ms cold delay + 300ms instant warmup)"
+  },
+  "tunnel": {
+    "name_en": "Infinite 3D Depth Tunnel",
+    "summary_en": "Ten concentric frames flying along Z from -900px to +200px sharing one CSS @keyframes rule staggered via negative animation-delay so frame 0 is already full.",
+    "source_en": "Pure CSS negative-delay Z-axis tunnel (zero JS animation loop)"
+  },
+  "voice-wave": {
+    "name_en": "AI Symmetric Voice Waveform",
+    "summary_en": "Nine center-weighted sine-envelope bars animated strictly via compositor scaleY across idle, listening, speaking, or live mic energy with offscreen/tab-hide halt.",
+    "source_en": "ChatGPT Voice / Siri waveform (center Hann envelope + dual harmonics + scaleY)"
+  }
+}

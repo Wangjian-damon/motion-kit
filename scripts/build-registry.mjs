@@ -199,9 +199,21 @@ export function renderConsumerCardMarkdown(card) {
 }
 
 /**
+ * 加载英文元数据字典（scripts/i18n-en.json），支持卡片 frontmatter 覆盖
+ */
+export function loadEnI18n(rootDir = ROOT) {
+  const p = path.join(rootDir, 'scripts', 'i18n-en.json');
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+/**
  * 解析单张效果卡片 Markdown
  */
-export function parseCard(md, relFile = '') {
+export function parseCard(md, relFile = '', enEntry = null) {
   const { meta, body } = parseFrontmatter(md);
   const sections = parseSections(body);
   const { prompt, dontDo } = extractAiSection(sections['8'] || '');
@@ -209,14 +221,17 @@ export function parseCard(md, relFile = '') {
   const card = {
     id: meta.id || '',
     name: meta.name || '',
+    name_en: meta.name_en || enEntry?.name_en || meta.name || '',
     layer: meta.layer || '',
     nature: meta.nature || '',
     platform: meta.platform || '',
     status: meta.status || '',
     entry: meta.entry || '',
     source: meta.source || '',
+    source_en: meta.source_en || enEntry?.source_en || meta.source || '',
     file: relFile,
     summary: sections['1'] || '',
+    summary_en: meta.summary_en || enEntry?.summary_en || sections['1'] || '',
     problem: sections['2'] || '',
     origin: sections['3'] || '',
     params: sections['4'] || '',
@@ -297,13 +312,15 @@ export function buildRegistry(rootDir = ROOT) {
     .filter((f) => f.endsWith('.md') && f !== 'INDEX.md' && f !== '_TEMPLATE.md')
     .sort();
 
+  const enMap = loadEnI18n(rootDir);
   const effects = [];
   const allErrors = [];
 
   for (const f of files) {
     const full = path.join(effectsDir, f);
     const md = fs.readFileSync(full, 'utf8');
-    const card = parseCard(md, `effects/${f}`);
+    const idGuess = path.basename(f, '.md');
+    const card = parseCard(md, `effects/${f}`, enMap[idGuess]);
     const errs = validateCard(card, f);
     if (errs.length > 0) {
       allErrors.push({ file: `effects/${f}`, errors: errs });
@@ -383,13 +400,14 @@ export function renderLlmsTxt(registry) {
   ];
 
   const order = ['反馈', '连续', '方向', '权重', '材质', '节奏'];
+  const natureEn = { '反馈': 'Feedback', '连续': 'Continuity', '方向': 'Direction', '权重': 'Weight', '材质': 'Material', '节奏': 'Rhythm' };
   for (const nature of order) {
     const items = registry.effects.filter((e) => e.nature === nature);
     if (!items.length) continue;
-    lines.push(`### ${nature} (${items.length})`);
+    lines.push(`### ${natureEn[nature] || nature} / ${nature} (${items.length})`);
     for (const e of items) {
-      const oneLine = e.summary.replace(/\r?\n+/g, ' ');
-      lines.push(`- [${e.name} (${e.id})](${base}/.agents/skills/motion-kit-apply/references/effects/${e.id}.md): ${oneLine}`);
+      const oneLine = (e.summary_en || e.summary).replace(/\r?\n+/g, ' ');
+      lines.push(`- [${e.name_en || e.name} (${e.id})](${base}/.agents/skills/motion-kit-apply/references/effects/${e.id}.md): ${oneLine}`);
     }
     lines.push('');
   }

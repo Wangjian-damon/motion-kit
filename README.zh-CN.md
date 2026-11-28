@@ -6,7 +6,7 @@
 [![AI Effect Cards](https://img.shields.io/badge/AI%20动效资产卡-66%20张实时可交互-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)
 [![Native WebGL 3D](https://img.shields.io/badge/原生%20WebGL%203D-9%20款%20(0%20Three.js)-a78bfa.svg)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)
 [![Zero Runtime](https://img.shields.io/badge/运行时依赖-0-22c55e.svg)](#方式-2作为零依赖前端原语引入vue-3--taro--原生-web)
-[![Tests](https://img.shields.io/badge/Tests-151%20passing-22c55e.svg)](#开发与校验)
+[![Tests](https://img.shields.io/badge/Tests-152%20passing-22c55e.svg)](#开发与校验)
 
 <p align="center">
   <a href="https://wangjian-damon.github.io/motion-kit/demo/?lang=zh">
@@ -49,7 +49,7 @@
 | 绑定 React / Framer Motion / GSAP 运行时 | **去库化 AI 资产**：任意技术栈（React / Vue / Tailwind / Taro / Flutter / SwiftUI）零幻觉复现 |
 | 只给代码，不写参数依据与边界坑 | 每张卡写明**为什么是这个数**、**降级契约**、**`pointercancel` / Safari 实测坑**与**验收标准** |
 | 引入几百 KB Three.js 与外部 3D 模型 | **9 款原生 WebGL 3D Shader**：0KB Three.js、DPR 1.5 封顶、离屏/后台双停帧与 Context 释放 |
-| 看文档再跳去 Demo 找效果 | **所见即所得灵感画廊**：66 张卡原地可玩，支持按场景筛选、单卡直链分享、收藏夹与场景套件一键打包 |
+| 看文档再跳去 Demo 找效果 | **所见即所得灵感画廊**：66 张卡原地可玩，支持按场景筛选、**抽屉实时调参自动注入 Prompt**、单卡直链分享与收藏夹 |
 
 ---
 
@@ -76,7 +76,29 @@ npx github:wangjian-damon/motion-kit show shader-globe
 
 也可以直接把 [`https://wangjian-damon.github.io/motion-kit/llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt) 喂给 **Cursor `@Docs`** / **Claude** / **Windsurf**。
 
-### 方式 2：作为零依赖前端原语引入（Vue 3 / Taro / 原生 Web）
+### 方式 2：作为零依赖 MCP Server 挂载（按需检索，0 常驻上下文浪费）
+
+内置零依赖 stdio MCP Server（提供 `search_motion_specs`、`get_motion_spec` 自定义配色/速度/强度参数覆盖、`list_motion_presets` 三个工具）：
+
+```bash
+# Claude Code 一行挂载 MCP
+claude mcp add motion-kit -- npx -y github:wangjian-damon/motion-kit mcp
+```
+
+或在 **Cursor / Antigravity / Windsurf 的 `mcp.json`** 中加入：
+
+```json
+{
+  "mcpServers": {
+    "motion-kit": {
+      "command": "npx",
+      "args": ["-y", "github:wangjian-damon/motion-kit", "mcp"]
+    }
+  }
+}
+```
+
+### 方式 3：作为零依赖前端原语引入（Vue 3 / Taro / 原生 Web）
 
 ```js
 import MotionKit from './src/vue/index.js';

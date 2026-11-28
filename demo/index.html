@@ -431,7 +431,7 @@
       box.innerHTML = `
         <div class="asset-stage"></div>
         <div class="play-foot">
-          <div><b>${card.name}</b><small>${lang === 'en' ? item.en : item.zh}</small></div>
+          <div><b>${lang === 'en' ? (card.name_en || card.name) : card.name}</b><small>${lang === 'en' ? item.en : item.zh}</small></div>
           <button type="button" class="mini-copy">Copy Prompt</button>
         </div>`;
       const prompt = (lang === 'en' ? `Implement this framework-agnostic MotionKit spec (${card.id}) cleanly in my stack:\n\n` : '')

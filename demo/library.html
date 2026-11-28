@@ -338,6 +338,52 @@
   }
   .drawer-table th { background: rgba(255,255,255,0.04); color: var(--fg); font-weight: 600; }
 
+  /* 抽屉顶部：实时调参台（Parametric Playground -> Dynamic Prompt Injection） */
+  .pg-box {
+    border: 1px solid rgba(184, 255, 61, 0.24);
+    background: rgba(184, 255, 61, 0.03);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+  .pg-stage {
+    position: relative;
+    height: 196px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #080c12;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .pg-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px 14px;
+    align-items: center;
+  }
+  .pg-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--muted); }
+  .pg-field-head { display: flex; justify-content: space-between; align-items: center; }
+  .pg-field-head strong { color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  .pg-swatches { display: flex; align-items: center; gap: 6px; }
+  .pg-sw {
+    width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; padding: 0; transition: transform 120ms ease, border-color 120ms ease;
+  }
+  .pg-sw:hover { transform: scale(1.12); }
+  .pg-sw.is-on { border-color: #fff; transform: scale(1.12); }
+  .pg-color-in {
+    width: 24px; height: 22px; padding: 0; border: 1px solid var(--line);
+    border-radius: 6px; background: transparent; cursor: pointer;
+  }
+  .pg-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .pg-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 11.5px; color: #a8b4c7;
+  }
+  .pg-badge { color: var(--accent); font-weight: 560; }
+
   .empty {
     grid-column: 1 / -1; text-align: center; padding: 64px 20px;
     color: var(--muted); border: 1px dashed var(--line); border-radius: 18px;
@@ -565,6 +611,18 @@
   let activeScenario = 'all';
   let activeCard = null;
   let activeTeardowns = [];
+  let drawerTeardown = null;
+  let pgState = { accent: '#b8ff3d', hue: 0, tempo: 1, intensity: 1 };
+  const PG_SWATCHES = [
+    { hex: '#b8ff3d', hue: 0,   name: 'Lime' },
+    { hex: '#38bdf8', hue: 115, name: 'Cyan' },
+    { hex: '#a78bfa', hue: 195, name: 'Violet' },
+    { hex: '#f472b6', hue: 255, name: 'Rose' },
+    { hex: '#fbbf24', hue: -42, name: 'Amber' },
+  ];
+  const cardTitle = (card) => (lang === 'en' ? (card.name_en || card.name) : card.name);
+  const cardSummary = (card) => (lang === 'en' ? (card.summary_en || card.summary) : card.summary);
+  const cardSource = (card) => (lang === 'en' ? (card.source_en || card.source) : card.source);
 
   /* -------- 中 / EN 双语 + 场景灵感分类 + 本地收藏 -------- */
   const urlParams = new URLSearchParams(location.search);
@@ -775,13 +833,29 @@
     }, 1400);
   }
 
-  function fullPrompt(card) {
+  function buildParamOverrideBlock(params) {
+    if (!params) return '';
+    const diffs = [];
+    if (params.accent && params.accent.toLowerCase() !== '#b8ff3d') diffs.push(`accentColor=${params.accent}`);
+    if (params.tempo && params.tempo !== 1) diffs.push(`tempoScale=${params.tempo}x`);
+    if (params.intensity && params.intensity !== 1) diffs.push(`intensity=${params.intensity}x`);
+    if (!diffs.length) return '';
+    return lang === 'en'
+      ? `Custom Parameters (apply these exact tuned values):\n- ${diffs.join(' | ')}\n\n`
+      : `自定义调参覆盖（请按以下实时调好的参数值实现）：\n- ${diffs.join(' | ')}\n\n`;
+  }
+
+  function fullPrompt(card, params = null) {
     const p = card.ai_assets.prompt || '';
     const d = card.ai_assets.dont_do ? `\n\n别让它做的：\n${card.ai_assets.dont_do}` : '';
     const prefix = lang === 'en'
-      ? `Implement the following MotionKit framework-agnostic UI motion spec (${card.id}) cleanly in my current tech stack, strictly preserving all physics constants, degradation rules, and anti-pitfall constraints:\n\n`
+      ? `Implement the following MotionKit framework-agnostic UI motion spec (${card.id} — ${card.name_en || card.name}) cleanly in my current tech stack, strictly preserving all physics constants, degradation rules, and anti-pitfall constraints:\n\n`
       : '';
-    return prefix + p + d;
+    return prefix + buildParamOverrideBlock(params) + p + d;
+  }
+
+  function fullSkillRule(card, params = null) {
+    return buildParamOverrideBlock(params) + (card.ai_assets.skill_rule || '');
   }
 
   function renderChips() {
@@ -856,51 +930,168 @@
     return out.join('');
   }
 
+  function applyPgToDrawer(stageEl) {
+    if (!stageEl || !activeCard) return;
+    stageEl.style.setProperty('--accent', pgState.accent);
+    stageEl.style.setProperty('--mk-bar-color', pgState.accent);
+    stageEl.style.setProperty('--mk-spark-color', pgState.accent);
+    stageEl.style.setProperty('--mk-vw-color', pgState.accent);
+    const inv = 1 / pgState.tempo;
+    stageEl.style.setProperty('--mk-dur-1', `${Math.round(80 * inv)}ms`);
+    stageEl.style.setProperty('--mk-dur-2', `${Math.round(160 * inv)}ms`);
+    stageEl.style.setProperty('--mk-dur-3', `${Math.round(240 * inv)}ms`);
+    stageEl.style.setProperty('--mk-dur-4', `${Math.round(380 * inv)}ms`);
+    stageEl.style.setProperty('--mk-dur-5', `${Math.round(560 * inv)}ms`);
+    const filters = [];
+    if (pgState.hue) filters.push(`hue-rotate(${pgState.hue}deg)`);
+    if (pgState.intensity !== 1) filters.push(`saturate(${pgState.intensity.toFixed(2)}) brightness(${(0.92 + pgState.intensity * 0.08).toFixed(2)})`);
+    stageEl.style.filter = filters.join(' ');
+    if (stageEl.getAnimations) {
+      stageEl.getAnimations({ subtree: true }).forEach((a) => { try { a.playbackRate = pgState.tempo; } catch {} });
+    }
+    const prePrompt = document.getElementById('drawerPromptPre');
+    const preRule = document.getElementById('drawerRulePre');
+    if (prePrompt) prePrompt.textContent = fullPrompt(activeCard, pgState);
+    if (preRule) preRule.textContent = fullSkillRule(activeCard, pgState);
+    const statusEl = document.getElementById('pgInjectStatus');
+    if (statusEl) {
+      const hasDiff = buildParamOverrideBlock(pgState).length > 0;
+      statusEl.textContent = hasDiff
+        ? (lang === 'en' ? '✦ Custom params live-injected into Prompt / Skill / .mdc' : '✦ 自定义参数已实时注入下方 Prompt / Skill / .mdc')
+        : (lang === 'en' ? 'Tweak color, tempo, or intensity — Prompt updates automatically' : '调整配色、速度或强度 — 复制的 Prompt 会自动带上你的参数');
+    }
+  }
+
   function openDrawer(card) {
+    if (drawerTeardown) { try { drawerTeardown(); } catch {} drawerTeardown = null; }
     activeCard = card;
+    pgState = { accent: '#b8ff3d', hue: 0, tempo: 1, intensity: 1 };
     try {
       const u = new URL(location.href);
       u.searchParams.set('card', card.id);
       history.replaceState(null, '', u);
     } catch {}
-    drawerTitle.textContent = `${card.name} · ${card.id}`;
+    const natLabel = lang === 'en' ? (NATURE_EN[card.nature] || card.nature) : card.nature;
+    drawerTitle.textContent = `${cardTitle(card)} · ${card.id}`;
     drawerMeta.innerHTML = `
-      <span class="badge badge--nature">${esc(card.nature)}</span>
+      <span class="badge badge--nature">${esc(natLabel)}</span>
       <span class="badge">${esc(card.layer)}</span>
       <span class="badge">${esc(card.platform)}</span>
       <span class="badge">${esc(card.file)}</span>
     `;
+    const isEn = lang === 'en';
     drawerBody.innerHTML = `
-      <div class="drawer-sec">
-        <h3>8 · AI 复现提示词（去库化，可直接粘给 Cursor / Antigravity）</h3>
-        <pre class="drawer-pre">${esc(fullPrompt(card))}</pre>
+      <div class="pg-box">
+        <div class="pg-stage" id="drawerLiveStage"></div>
+        <div class="pg-controls">
+          <div class="pg-field">
+            <div class="pg-field-head"><span>${isEn ? 'Brand Accent' : '品牌主色'}</span><strong id="pgHexVal">#b8ff3d</strong></div>
+            <div class="pg-swatches" id="pgSwatches">
+              ${PG_SWATCHES.map((s, idx) => `<button type="button" class="pg-sw ${idx === 0 ? 'is-on' : ''}" data-hex="${s.hex}" data-hue="${s.hue}" title="${s.name}" style="background:${s.hex}"></button>`).join('')}
+              <input type="color" id="pgColorPick" class="pg-color-in" value="#b8ff3d" title="${isEn ? 'Custom hex' : '自定义色值'}" />
+            </div>
+          </div>
+          <label class="pg-field">
+            <div class="pg-field-head"><span>${isEn ? 'Tempo / Speed' : '节奏速度'}</span><strong id="pgTempoVal">1.0×</strong></div>
+            <input type="range" id="pgTempo" class="pg-range" min="0.5" max="1.6" step="0.1" value="1" />
+          </label>
+          <label class="pg-field">
+            <div class="pg-field-head"><span>${isEn ? 'Visual Intensity' : '视觉强度'}</span><strong id="pgIntVal">1.0×</strong></div>
+            <input type="range" id="pgIntensity" class="pg-range" min="0.7" max="1.4" step="0.1" value="1" />
+          </label>
+        </div>
+        <div class="pg-foot">
+          <span class="pg-badge" id="pgInjectStatus"></span>
+          <button type="button" class="pv-btn" id="pgReset">${isEn ? 'Reset' : '重置默认'}</button>
+        </div>
       </div>
       <div class="drawer-sec">
-        <h3>Skill Rule（去库化，可写入 .cursorrules / AGENTS.md）</h3>
-        <pre class="drawer-pre">${esc(card.ai_assets.skill_rule)}</pre>
+        <h3>${isEn ? '8 · Framework-Agnostic AI Prompt (Ready for Cursor / Claude / Antigravity)' : '8 · AI 复现提示词（去库化，可直接粘给 Cursor / Antigravity）'}</h3>
+        <pre class="drawer-pre" id="drawerPromptPre">${esc(fullPrompt(card, pgState))}</pre>
       </div>
       <div class="drawer-sec">
-        <h3>2 · 交互问题</h3>
-        ${renderMd(card.problem)}
+        <h3>${isEn ? 'Skill Rule (Paste into .cursorrules / AGENTS.md / CLAUDE.md)' : 'Skill Rule（去库化，可写入 .cursorrules / AGENTS.md）'}</h3>
+        <pre class="drawer-pre" id="drawerRulePre">${esc(fullSkillRule(card, pgState))}</pre>
       </div>
       <div class="drawer-sec">
-        <h3>4 · 参数与为什么</h3>
+        <h3>${isEn ? 'Summary (EN)' : '2 · 交互问题'}</h3>
+        ${isEn ? `<p class="drawer-p">${esc(cardSummary(card))}</p>` : renderMd(card.problem)}
+      </div>
+      <div class="drawer-sec">
+        <h3>${isEn ? '4 · Parameters & Rationale' : '4 · 参数与为什么'}</h3>
         ${renderMd(card.params)}
       </div>
       <div class="drawer-sec">
-        <h3>6 · 降级契约</h3>
+        <h3>${isEn ? '6 · Reduced-Motion Degradation Contract' : '6 · 降级契约'}</h3>
         ${renderMd(card.degradation)}
       </div>
       <div class="drawer-sec">
-        <h3>7 · 容易做错的地方</h3>
+        <h3>${isEn ? '7 · Browser Pitfalls' : '7 · 容易做错的地方'}</h3>
         ${renderMd(card.pitfalls)}
       </div>
     `;
     mask.classList.add('is-open');
     document.body.style.overflow = 'hidden';
+
+    const stageEl = document.getElementById('drawerLiveStage');
+    if (typeof window.mountCardPreview === 'function' && stageEl) {
+      drawerTeardown = window.mountCardPreview(card.id, stageEl);
+    }
+
+    const swatches = [...document.querySelectorAll('#pgSwatches .pg-sw')];
+    const colorPick = document.getElementById('pgColorPick');
+    const hexVal = document.getElementById('pgHexVal');
+    const tempoIn = document.getElementById('pgTempo');
+    const tempoVal = document.getElementById('pgTempoVal');
+    const intIn = document.getElementById('pgIntensity');
+    const intVal = document.getElementById('pgIntVal');
+
+    const setHex = (hex, hue = 0) => {
+      pgState.accent = hex;
+      pgState.hue = hue;
+      hexVal.textContent = hex;
+      colorPick.value = hex;
+      swatches.forEach((b) => b.classList.toggle('is-on', b.dataset.hex.toLowerCase() === hex.toLowerCase()));
+      applyPgToDrawer(stageEl);
+    };
+    swatches.forEach((b) => { b.onclick = () => setHex(b.dataset.hex, Number(b.dataset.hue) || 0); });
+    colorPick.oninput = () => {
+      // 简单按 RGB 估算色相偏移（基准 Lime ~80deg）
+      const hex = colorPick.value;
+      const r = parseInt(hex.slice(1, 3), 16) / 255;
+      const g = parseInt(hex.slice(3, 5), 16) / 255;
+      const bl = parseInt(hex.slice(5, 7), 16) / 255;
+      const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn;
+      let h = 80;
+      if (d > 0.01) {
+        if (mx === r) h = ((g - bl) / d) % 6;
+        else if (mx === g) h = (bl - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h = Math.round(h * 60);
+      }
+      setHex(hex, Math.round(h - 80));
+    };
+    tempoIn.oninput = () => {
+      pgState.tempo = Number(tempoIn.value);
+      tempoVal.textContent = `${pgState.tempo.toFixed(1)}×`;
+      applyPgToDrawer(stageEl);
+    };
+    intIn.oninput = () => {
+      pgState.intensity = Number(intIn.value);
+      intVal.textContent = `${pgState.intensity.toFixed(1)}×`;
+      applyPgToDrawer(stageEl);
+    };
+    document.getElementById('pgReset').onclick = () => {
+      tempoIn.value = '1'; tempoVal.textContent = '1.0×';
+      intIn.value = '1'; intVal.textContent = '1.0×';
+      pgState.tempo = 1; pgState.intensity = 1;
+      setHex('#b8ff3d', 0);
+    };
+    applyPgToDrawer(stageEl);
   }
 
   function closeDrawer() {
+    if (drawerTeardown) { try { drawerTeardown(); } catch {} drawerTeardown = null; }
     mask.classList.remove('is-open');
     document.body.style.overflow = '';
     activeCard = null;
@@ -915,21 +1106,21 @@
   mask.onclick = (e) => { if (e.target === mask) closeDrawer(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && activeCard) closeDrawer(); });
 
-  drawerCopyPrompt.onclick = () => activeCard && copyText(fullPrompt(activeCard), drawerCopyPrompt, '已复制 Prompt');
-  drawerCopyRule.onclick = () => activeCard && copyText(activeCard.ai_assets.skill_rule, drawerCopyRule, '已复制 Skill Rule');
+  drawerCopyPrompt.onclick = () => activeCard && copyText(fullPrompt(activeCard, pgState), drawerCopyPrompt, lang === 'en' ? 'Copied Prompt' : '已复制 Prompt');
+  drawerCopyRule.onclick = () => activeCard && copyText(fullSkillRule(activeCard, pgState), drawerCopyRule, lang === 'en' ? 'Copied Skill' : '已复制 Skill Rule');
   drawerCopyMdc.onclick = () => {
     if (!activeCard) return;
     const mdc = [
       '---',
-      `description: MotionKit ${activeCard.name} (${activeCard.id}) — ${activeCard.nature} / ${activeCard.platform}`,
+      `description: MotionKit ${activeCard.name_en || activeCard.name} (${activeCard.id}) — ${activeCard.layer} / ${activeCard.platform}`,
       'globs:',
       'alwaysApply: false',
       '---',
       '',
-      activeCard.ai_assets.skill_rule,
+      fullSkillRule(activeCard, pgState),
       '',
     ].join('\n');
-    copyText(mdc, drawerCopyMdc, '已复制 .mdc');
+    copyText(mdc, drawerCopyMdc, lang === 'en' ? 'Copied .mdc' : '已复制 .mdc');
   };
 
   // WebGL 卡片按视口懒挂载/离屏自动释放 Context，彻底避开浏览器 8-16 个 WebGL Context 上限
@@ -981,7 +1172,7 @@
       if (activeNature !== '全部' && e.nature !== activeNature) return false;
       if (activeLayer !== '全部' && e.layer !== activeLayer) return false;
       if (!q) return true;
-      const hay = [e.id, e.name, e.nature, e.layer, e.platform, e.summary, e.source, e.ai_assets.prompt, e.pitfalls].join(' ').toLowerCase();
+      const hay = [e.id, e.name, e.name_en, e.nature, e.layer, e.platform, e.summary, e.summary_en, e.source, e.source_en, e.ai_assets.prompt, e.pitfalls].join(' ').toLowerCase();
       return hay.includes(q);
     });
     // 若在场景精选里，按场景策划顺序排（让最炸裂的效果排在最前面）
@@ -1010,7 +1201,7 @@
         <div class="asset-stage" data-stage="${esc(card.id)}"></div>
         <div class="asset-head">
           <div>
-            <h2 class="asset-title">${esc(card.name)}</h2>
+            <h2 class="asset-title">${esc(cardTitle(card))}</h2>
             <span class="asset-id">${esc(card.id)}</span>
           </div>
           <div class="card-tools">
@@ -1023,8 +1214,8 @@
           <span class="badge">${esc(card.layer)}</span>
           <span class="badge">${esc(card.platform)}</span>
         </div>
-        <p class="asset-summary">${inlineMd(card.summary)}</p>
-        <p class="asset-source">${t.source}${inlineMd(card.source)}</p>
+        <p class="asset-summary">${inlineMd(cardSummary(card))}</p>
+        <p class="asset-source">${t.source}${inlineMd(cardSource(card))}</p>
         <div class="actions">
           <button class="act act--primary" data-act="prompt">Copy Prompt</button>
           <button class="act" data-act="rule">Copy Skill</button>

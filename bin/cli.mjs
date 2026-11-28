@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startMcpServer } from './mcp.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -34,10 +35,12 @@ MotionKit · 跨平台 AI 动效资产库 CLI
   motion-kit install --project   安装到当前项目的 .agents/skills/${SKILL_NAME}（团队随 Git 共享）
   motion-kit list                按六大性质列出全部动效资产
   motion-kit show <id>           输出指定效果的去库化 AI 提示词（可直接管道给 pbcopy）
+  motion-kit mcp                 启动零依赖内置 MCP Server（stdio，供 Claude Code / Cursor / Antigravity 按需检索）
   motion-kit uninstall           卸载本机全局安装的 Skill
 
 快速示例:
   npx github:wangjian-damon/motion-kit install
+  npx github:wangjian-damon/motion-kit mcp
   npx skills add wangjian-damon/motion-kit --skill ${SKILL_NAME}
 `);
 }
@@ -164,6 +167,8 @@ if (flags.has('-h') || flags.has('--help') || cmd === 'help') {
 } else if (cmd === 'show') {
   const id = argv.filter((a) => !a.startsWith('-'))[1];
   showEffect(id);
+} else if (cmd === 'mcp') {
+  startMcpServer();
 } else {
   console.error(`未知命令: ${cmd}`);
   printHelp();

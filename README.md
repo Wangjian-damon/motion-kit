@@ -6,7 +6,7 @@
 [![AI Effect Cards](https://img.shields.io/badge/AI%20Motion%20Specs-66%20Live-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)
 [![Native WebGL 3D](https://img.shields.io/badge/Native%20WebGL%203D-9%20Shaders%20(0%20Three.js)-a78bfa.svg)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)
 [![Zero Runtime](https://img.shields.io/badge/Runtime%20Deps-0-22c55e.svg)](#2-use-as-zero-dependency-primitives-vue-3--taro--vanilla-web)
-[![Tests](https://img.shields.io/badge/Tests-151%20passing-22c55e.svg)](#development--verification)
+[![Tests](https://img.shields.io/badge/Tests-152%20passing-22c55e.svg)](#development--verification)
 
 <p align="center">
   <a href="https://wangjian-damon.github.io/motion-kit/demo/?lang=en">
@@ -49,7 +49,7 @@
 | Locked to React, Framer Motion, or GSAP runtimes | **Framework-agnostic AI specs**: reproduce cleanly in React, Vue, Tailwind, Taro, Flutter, SwiftUI, or vanilla web |
 | Ships code without explaining why constants exist | Every card documents **why each constant**, **degradation contracts**, **`pointercancel` & Safari pitfalls**, and **acceptance tests** |
 | Heavy 3D bundles (Three.js + GLTF models) | **9 native WebGL 3D shaders** with 0KB Three.js, DPR 1.5 cap, offscreen/tab-hide halt & clean context disposal |
-| Read docs in one tab, hunt demos in another | **WYSIWYG Inspiration Gallery**: all 66 cards run live in-place with scenario filters, direct share links & curated Skill bundles |
+| Read docs in one tab, hunt demos in another | **WYSIWYG Inspiration Gallery**: all 66 cards run live in-place with scenario filters, **real-time parametric tuning → dynamic Prompt injection**, direct share links & curated Skill bundles |
 
 ---
 
@@ -76,7 +76,29 @@ npx github:wangjian-damon/motion-kit show shader-globe
 
 Or drop [`https://wangjian-damon.github.io/motion-kit/llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt) directly into **Cursor `@Docs`**, **Claude**, or **Windsurf**.
 
-### 2. Use as Zero-Dependency Primitives (Vue 3 / Taro / Vanilla Web)
+### 2. Connect as a Zero-Dependency MCP Server (On-Demand Retrieval, 0 Context Bloat)
+
+MotionKit ships a built-in stdio MCP server (`search_motion_specs`, `get_motion_spec` with custom accent/tempo/intensity overrides, and `list_motion_presets`) so your AI coding agent fetches only the exact spec it needs:
+
+```bash
+# Claude Code (1-line MCP registration)
+claude mcp add motion-kit -- npx -y github:wangjian-damon/motion-kit mcp
+```
+
+Or add to **Cursor / Antigravity / Windsurf `mcp.json`**:
+
+```json
+{
+  "mcpServers": {
+    "motion-kit": {
+      "command": "npx",
+      "args": ["-y", "github:wangjian-damon/motion-kit", "mcp"]
+    }
+  }
+}
+```
+
+### 3. Use as Zero-Dependency Primitives (Vue 3 / Taro / Vanilla Web)
 
 ```js
 import MotionKit from './src/vue/index.js';
