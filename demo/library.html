@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>Motion Kit · AI Motion Inspiration & Spec Gallery</title>
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Motion Kit · 66 Live Framework-Agnostic AI Motion Specs" />
@@ -148,13 +148,14 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
     gap: 16px;
   }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 
   .asset-card {
     display: flex; flex-direction: column;
+    min-width: 0;
     border: 1px solid var(--line); border-radius: 18px;
     background: var(--card); padding: 16px;
     transition: border-color var(--mk-dur-2) var(--mk-ease-out),
@@ -252,6 +253,7 @@
     border: 1px solid rgba(184,255,61,0.5);
   }
   .asset-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .asset-head > div:first-child { min-width: 0; }
   .asset-title { margin: 0; font-size: 17px; font-weight: 620; letter-spacing: -0.015em; }
   .asset-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--muted); }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -295,8 +297,10 @@
   .drawer-mask.is-open { display: flex; }
   .drawer {
     width: min(680px, 100%); height: 100%; overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: #0b0f16; border-left: 1px solid var(--line);
-    padding: 28px 26px 64px;
+    padding: 28px 26px calc(64px + env(safe-area-inset-bottom));
   }
   .drawer-top {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
@@ -446,6 +450,72 @@
   html.is-sim-reduce .mk-spark__line,
   html.is-sim-reduce .mk-spark__area,
   html.is-sim-reduce .mk-spark__dot { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+
+  /* 移动端交互与小屏版式细节优化 */
+  .asset-stage, .pg-stage {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .install-banner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 16px; border-radius: 14px;
+    border: 1px solid rgba(184,255,61,0.28); background: rgba(184,255,61,0.06);
+    margin-bottom: 24px;
+  }
+  .install-banner code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px; color: #eef2f7; background: rgba(0,0,0,0.35);
+    padding: 5px 10px; border-radius: 8px;
+    max-width: 100%; overflow-x: auto; white-space: nowrap;
+  }
+  @media (pointer: coarse) {
+    .pg-sw { width: 28px; height: 28px; }
+    .pg-color-in { width: 32px; height: 28px; }
+    .pg-range { height: 28px; }
+    .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+    .drawer-close { width: 40px; height: 40px; }
+    .act, .sc-tab, .chip, .pv-btn { min-height: 34px; }
+  }
+  @media (max-width: 768px) {
+    .top-in {
+      width: calc(100% - 24px);
+      height: auto;
+      padding: 10px 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a, .lang-btn { flex: none; white-space: nowrap; }
+    .wrap { width: calc(100% - 24px); padding: 28px 0 calc(72px + env(safe-area-inset-bottom)); }
+    .controls { padding: 14px; border-radius: 16px; }
+    .search { font-size: 16px; min-width: 0; width: 100%; }
+    .count-meta { margin-left: 0; }
+    .scenario-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 8px;
+    }
+    .scenario-bar::-webkit-scrollbar { display: none; }
+    .sc-tab { flex: none; white-space: nowrap; }
+    .mode-group { margin-left: 0; width: 100%; }
+    .drawer {
+      border-left: 0;
+      padding: 18px 16px calc(56px + env(safe-area-inset-bottom));
+    }
+    .pg-stage { height: 184px; }
+    .install-banner button { margin-left: 0 !important; }
+  }
 </style>
 </head>
 <body>
@@ -473,9 +543,9 @@
       按真实使用场景逛动效灵感，每张卡自带零依赖可交互预览台；点一下即可复制去库化 Prompt、Skill 或 Cursor <code>.mdc</code>，
       或一行安装到你的 AI Agent 全机自动复用。
     </p>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;border:1px solid rgba(184,255,61,0.28);background:rgba(184,255,61,0.06);margin-bottom:24px;">
+    <div class="install-banner">
       <span id="installLabel" style="font-size:12.5px;color:#d9ff8f;font-weight:560;">✦ 开源一行安装（无需克隆，全机 Agent 自动取用）：</span>
-      <code style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#eef2f7;background:rgba(0,0,0,0.35);padding:5px 10px;border-radius:8px;">npx github:wangjian-damon/motion-kit install</code>
+      <code>npx github:wangjian-damon/motion-kit install</code>
       <button id="copyInstallCmd" class="act act--primary" style="margin-left:auto;">复制安装命令</button>
     </div>
   </section>

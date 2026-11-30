@@ -7,6 +7,21 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* 移动端交互防误触：
+   用 0 权重 :where(*) 给全站默认 touch-action: manipulation，
+   彻底禁止 iOS/Android 快速双击放大窗口与 300ms 点击延迟，
+   同时绝不覆盖 .mk-sheet / .mk-swipe / .mk-deck 等手势组件自身的 touch-action: none / pan-y。 */
+:where(*) {
+  touch-action: manipulation;
+}
+
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
 :root {
   --bg: #07090d;
   --bg-2: #0c1017;
@@ -25,7 +40,22 @@ body {
   color: var(--fg);
   font: 400 16px/1.62 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+}
+
+:where(button, a, [role="button"], summary) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 768px) {
+  /* 防止 iOS Safari 聚焦 font-size < 16px 的输入框时自动放大页面 */
+  :where(input[type="text"], input[type="search"], input[type="email"], input[type="url"], textarea, select) {
+    font-size: 16px;
+  }
 }
 
 h2 {

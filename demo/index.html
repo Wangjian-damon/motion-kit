@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>Motion Kit · 跨平台 AI 动效资产库</title>
 <meta name="description" content="30 张去库化跨平台动效规范与零依赖活体样本库。一次安装，让 AI Agent 在任意技术栈里写出有物理直觉的微交互、手势、数据生长与液态玻璃。" />
 <meta property="og:type" content="website" />
@@ -117,6 +117,23 @@
   .cmd-pill code {
     font: 400 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
     color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    min-width: 0; flex: 1;
+  }
+  @media (max-width: 768px) {
+    .top-in {
+      width: calc(100% - 24px); height: auto; padding: 10px 0;
+      flex-direction: column; align-items: stretch; gap: 8px;
+    }
+    .nav {
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding-bottom: 2px;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a { flex: none; white-space: nowrap; }
+    .wrap { width: calc(100% - 24px); }
+    .hero { padding: 42px 0 32px; }
+    .cmd-pill { width: 100%; padding: 6px 6px 6px 12px; }
+    .cmd-pill code { font-size: 11.5px; }
   }
   .cmd-pill code span { color: var(--accent); margin-right: 6px; user-select: none; }
   .cmd-copy {

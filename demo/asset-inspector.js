@@ -153,11 +153,12 @@
     .mki-pill__copy.is-copied { background: #22c55e; color: #041309; }
 
     .mki-fab {
-      position: fixed; right: 18px; bottom: 18px; z-index: 950;
+      position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 950;
       appearance: none; border: 1px solid rgba(184, 255, 61, 0.36);
       background: rgba(10, 14, 20, 0.88); color: #e8ffd0;
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       padding: 9px 14px; border-radius: 999px; cursor: pointer;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       font: 560 12.5px/1 -apple-system, BlinkMacSystemFont, 'PingFang SC', system-ui, sans-serif;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       display: inline-flex; align-items: center; gap: 7px;
@@ -177,8 +178,9 @@
     .mki-mask.is-open { display: flex; }
     .mki-drawer {
       width: min(680px, 100vw); height: 100%; overflow-y: auto;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       background: #0b0f16; border-left: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 24px 24px 72px; box-sizing: border-box;
+      padding: 24px 20px calc(72px + env(safe-area-inset-bottom)); box-sizing: border-box;
     }
     .mki-top {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
