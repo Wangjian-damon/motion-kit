@@ -41,6 +41,15 @@ const NATURE_ALIAS = {
   rhythm: '节奏',
 };
 
+const NATURE_EN = {
+  '反馈': 'Feedback',
+  '连续': 'Continuity',
+  '方向': 'Direction',
+  '权重': 'Weight',
+  '材质': 'Material',
+  '节奏': 'Rhythm',
+};
+
 export const MCP_TOOLS = [
   {
     name: 'search_motion_specs',
@@ -64,6 +73,7 @@ export const MCP_TOOLS = [
       required: ['id'],
       properties: {
         id: { type: 'string', description: 'Effect ID (e.g., "shader-globe", "refraction", "ai-stream", "bottom-sheet")' },
+        lang: { type: 'string', enum: ['en', 'zh'], description: 'Output language for the implementation spec (default "en")' },
         accentColor: { type: 'string', description: 'Optional brand hex color override (e.g., "#38bdf8")' },
         tempoScale: { type: 'number', description: 'Optional animation speed multiplier (e.g., 0.75 for slower, 1.25 for snappier)' },
         intensity: { type: 'number', description: 'Optional visual intensity/depth multiplier (e.g., 0.8 subtle, 1.3 expressive)' },
@@ -179,15 +189,23 @@ export function handleMcpMessage(msg, registry) {
         });
       }
       const override = formatParametricOverride(args);
+      const useZh = String(args.lang || '').toLowerCase() === 'zh';
+      const promptBody = useZh
+        ? (card.ai_assets?.prompt || '')
+        : (card.ai_assets?.prompt_en || card.ai_assets?.prompt || '');
+      const dontDoBody = useZh
+        ? (card.ai_assets?.dont_do || '')
+        : (card.ai_assets?.dont_do_en || card.ai_assets?.dont_do || '');
+      const natureOut = useZh ? card.nature : (NATURE_EN[card.nature] || card.nature);
       const body = [
-        `# ${card.name_en || card.name} (${card.id})`,
-        `Layer: ${card.layer} | Nature: ${card.nature} | Platform: ${card.platform}`,
-        `Origin: ${card.source_en || card.source}`,
+        `# ${useZh ? card.name : (card.name_en || card.name)} (${card.id})`,
+        `Layer: ${card.layer} | Nature: ${natureOut} | Platform: ${card.platform}`,
+        `Origin: ${useZh ? card.source : (card.source_en || card.source)}`,
         '',
         override,
         '## Implementation Spec (Framework-Agnostic)',
-        card.ai_assets?.prompt || '',
-        card.ai_assets?.dont_do ? `\n## Do NOT Do\n${card.ai_assets.dont_do}` : '',
+        promptBody,
+        dontDoBody ? `\n## Do NOT Do\n${dontDoBody}` : '',
       ].filter(Boolean).join('\n');
       return ok({ content: [{ type: 'text', text: body }] });
     }

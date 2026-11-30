@@ -846,7 +846,10 @@
             ? '> Paste directly into .cursorrules / AGENTS.md / CLAUDE.md to reproduce cleanly in any stack.'
             : '> 可直接粘贴进项目的 .cursorrules / AGENTS.md，按当前项目技术栈自动复现。',
           '',
-          ...p.ids.map((id) => cardById.get(id)?.ai_assets.skill_rule).filter(Boolean),
+          ...p.ids.map((id) => {
+            const c = cardById.get(id);
+            return c ? (lang === 'en' ? (c.ai_assets.skill_rule_en || c.ai_assets.skill_rule) : c.ai_assets.skill_rule) : null;
+          }).filter(Boolean),
         ].join('\n\n---\n\n');
         copyText(bundle, b, lang === 'en' ? '✓ Copied Bundle' : '✓ 已复制整套 Skill');
       };
@@ -920,16 +923,21 @@
   }
 
   function fullPrompt(card, params = null) {
-    const p = card.ai_assets.prompt || '';
-    const d = card.ai_assets.dont_do ? `\n\n别让它做的：\n${card.ai_assets.dont_do}` : '';
-    const prefix = lang === 'en'
+    const isEn = lang === 'en';
+    const p = isEn ? (card.ai_assets.prompt_en || card.ai_assets.prompt || '') : (card.ai_assets.prompt || '');
+    const dont = isEn ? (card.ai_assets.dont_do_en || card.ai_assets.dont_do || '') : (card.ai_assets.dont_do || '');
+    const d = dont ? (isEn ? `\n\nDo NOT Do:\n${dont}` : `\n\n别让它做的：\n${dont}`) : '';
+    const prefix = isEn
       ? `Implement the following MotionKit framework-agnostic UI motion spec (${card.id} — ${card.name_en || card.name}) cleanly in my current tech stack, strictly preserving all physics constants, degradation rules, and anti-pitfall constraints:\n\n`
       : '';
     return prefix + buildParamOverrideBlock(params) + p + d;
   }
 
   function fullSkillRule(card, params = null) {
-    return buildParamOverrideBlock(params) + (card.ai_assets.skill_rule || '');
+    const rule = lang === 'en'
+      ? (card.ai_assets.skill_rule_en || card.ai_assets.skill_rule || '')
+      : (card.ai_assets.skill_rule || '');
+    return buildParamOverrideBlock(params) + rule;
   }
 
   function renderChips() {
@@ -1383,7 +1391,7 @@
         copyText(u.toString(), ev.currentTarget, '✓');
       };
       el.querySelector('[data-act="prompt"]').onclick = (ev) => copyText(fullPrompt(card), ev.currentTarget, lang === 'en' ? 'Copied!' : '已复制 Prompt');
-      el.querySelector('[data-act="rule"]').onclick = (ev) => copyText(card.ai_assets.skill_rule, ev.currentTarget, lang === 'en' ? 'Copied!' : '已复制 Skill');
+      el.querySelector('[data-act="rule"]').onclick = (ev) => copyText(fullSkillRule(card), ev.currentTarget, lang === 'en' ? 'Copied!' : '已复制 Skill');
       el.querySelector('[data-act="detail"]').onclick = () => openDrawer(card);
       grid.appendChild(el);
       if (typeof window.mountCardPreview === 'function') {

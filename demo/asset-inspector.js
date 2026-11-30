@@ -95,8 +95,10 @@
   }
 
   function fullPrompt(card) {
-    const p = card.ai_assets?.prompt || '';
-    const d = card.ai_assets?.dont_do ? `\n\n别让它做的：\n${card.ai_assets.dont_do}` : '';
+    const en = Boolean(window.MK_I18N?.isEn?.());
+    const p = en ? (card.ai_assets?.prompt_en || card.ai_assets?.prompt || '') : (card.ai_assets?.prompt || '');
+    const dont = en ? (card.ai_assets?.dont_do_en || card.ai_assets?.dont_do || '') : (card.ai_assets?.dont_do || '');
+    const d = dont ? (en ? `\n\nDo NOT Do:\n${dont}` : `\n\n别让它做的：\n${dont}`) : '';
     return p + d;
   }
 
@@ -313,7 +315,7 @@
       </div>
       <div class="mki-sec">
         <h3>${en ? 'Skill Rule (Auto-applied once installed)' : 'Skill Rule（一次安装后 Agent 自动调用）'}</h3>
-        <pre class="mki-pre">${esc(card.ai_assets.skill_rule)}</pre>
+        <pre class="mki-pre">${esc(en ? (card.ai_assets.skill_rule_en || card.ai_assets.skill_rule) : card.ai_assets.skill_rule)}</pre>
       </div>
       <div class="mki-sec">
         <h3>${en ? 'Summary (EN)' : '2 · 交互问题'}</h3>
@@ -334,7 +336,7 @@
     `;
     drawer.querySelector('.mki-close').onclick = close;
     drawer.querySelector('[data-mki="prompt"]').onclick = (e) => copyText(fullPrompt(card), e.currentTarget, en ? 'Copied Prompt' : '已复制 Prompt');
-    drawer.querySelector('[data-mki="rule"]').onclick = (e) => copyText(card.ai_assets.skill_rule, e.currentTarget, en ? 'Copied Skill' : '已复制 Skill');
+    drawer.querySelector('[data-mki="rule"]').onclick = (e) => copyText(en ? (card.ai_assets.skill_rule_en || card.ai_assets.skill_rule) : card.ai_assets.skill_rule, e.currentTarget, en ? 'Copied Skill' : '已复制 Skill');
     drawer.querySelector('[data-mki="all"]').onclick = openPicker;
     drawer.scrollTop = 0;
     mask.classList.add('is-open');

@@ -1230,7 +1230,13 @@ t('buildRegistry：全部效果卡通过八栏与无私有类名校验（含 Ski
     assert.ok(card.ai_assets.skill_rule.length > 40, `${card.id} skill_rule 过短`);
     assert.ok(card.name_en && (card.name_en.match(/[A-Za-z]/g) || []).length >= 4, `${card.id} 缺少英文名 name_en`);
     assert.ok(card.summary_en && (card.summary_en.match(/[A-Za-z]/g) || []).length >= 20, `${card.id} 缺少英文简介 summary_en`);
+    assert.ok(card.ai_assets.prompt_en && card.ai_assets.prompt_en.length > 80, `${card.id} 缺少英文 prompt_en`);
+    assert.equal(/[\u4e00-\u9fff]/.test(card.ai_assets.prompt_en), false, `${card.id} prompt_en 包含未翻译中文`);
+    assert.ok(card.ai_assets.skill_rule_en && card.ai_assets.skill_rule_en.length > 60, `${card.id} 缺少英文 skill_rule_en`);
+    assert.equal(/[\u4e00-\u9fff]/.test(card.ai_assets.skill_rule_en), false, `${card.id} skill_rule_en 包含未翻译中文`);
     assert.equal(PRIVATE_ID_RE.test(card.ai_assets.skill_rule), false, `${card.id} skill_rule 泄露私有标识`);
+    assert.equal(PRIVATE_ID_RE.test(card.ai_assets.prompt_en), false, `${card.id} prompt_en 泄露私有标识`);
+    assert.equal(PRIVATE_ID_RE.test(card.ai_assets.skill_rule_en), false, `${card.id} skill_rule_en 泄露私有标识`);
     const consumer = renderConsumerCardMarkdown(card);
     assert.equal(PRIVATE_ID_RE.test(consumer), false, `${card.id} 消费卡泄露私有标识`);
   }
@@ -1252,7 +1258,11 @@ t('MCP Server：initialize / tools/list / search / get(含自定义调参注入)
   const spec = handleMcpMessage({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_motion_spec', arguments: { id: 'shader-globe', accentColor: '#38bdf8', tempoScale: 1.25 } } }, registry);
   const specText = spec.result.content[0].text;
   assert.ok(specText.includes('accentColor=#38bdf8') && specText.includes('tempoScale=1.25x'));
+  assert.equal(/[\u4e00-\u9fff]/.test(specText), false, 'MCP 默认英文返回不应含中文');
   assert.equal(PRIVATE_ID_RE.test(specText), false, 'MCP 返回规范不应泄露私有标识符');
+
+  const specZh = handleMcpMessage({ jsonrpc: '2.0', id: 41, method: 'tools/call', params: { name: 'get_motion_spec', arguments: { id: 'shader-globe', lang: 'zh' } } }, registry);
+  assert.ok(/[\u4e00-\u9fff]/.test(specZh.result.content[0].text), 'MCP lang=zh 应返回中文规范');
 
   const presets = handleMcpMessage({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'list_motion_presets', arguments: {} } }, registry);
   assert.ok(presets.result.content[0].text.includes('webgl-3d'));

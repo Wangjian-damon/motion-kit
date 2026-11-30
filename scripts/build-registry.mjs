@@ -199,6 +199,50 @@ export function renderConsumerCardMarkdown(card) {
 }
 
 /**
+ * 合成 100% 去库化的英文 Skill Rule（严格只消费英文版 prompt_en / dont_do_en，0 私有标识）
+ */
+const NATURE_EN_MAP = { '反馈': 'Feedback', '连续': 'Continuity', '方向': 'Direction', '权重': 'Weight', '材质': 'Material', '节奏': 'Rhythm' };
+
+function extractEnSection(promptEn, heading) {
+  const re = new RegExp(`(?:^|\\r?\\n)${heading}:?\\s*\\r?\\n([\\s\\S]*?)(?=\\r?\\n(?:Core Principle|Implementation|Hard Constraints|Acceptance Criteria):?|$)`, 'i');
+  const m = promptEn.match(re);
+  return m ? m[1].trim() : '';
+}
+
+export function buildSkillRuleEn(card) {
+  const promptEn = card.ai_assets?.prompt_en || '';
+  const dontDoEn = card.ai_assets?.dont_do_en || '';
+  if (!promptEn) return '';
+  const lines = [];
+  const natEn = NATURE_EN_MAP[card.nature] || card.nature;
+
+  lines.push(`# ${card.name_en || card.name} (${card.id}) · Cross-Platform Motion Spec`);
+  lines.push(`Nature: ${natEn} | Layer: ${card.layer} | Platform: ${card.platform}`);
+
+  const cpMatch = promptEn.match(/(?:^|\r?\n)Core Principle:\s*([^\r\n]+)/i);
+  const principle = cpMatch ? cpMatch[1].trim() : (card.summary_en || '').replace(/\r?\n+/g, ' ').trim();
+  if (principle) {
+    lines.push('', `Core Principle: ${principle}`);
+  }
+
+  const hard = extractEnSection(promptEn, 'Hard Constraints');
+  if (hard) {
+    lines.push('', 'Hard Constraints:', hard);
+  }
+
+  const accept = extractEnSection(promptEn, 'Acceptance Criteria');
+  if (accept) {
+    lines.push('', 'Acceptance Criteria:', accept);
+  }
+
+  if (dontDoEn) {
+    lines.push('', 'Do NOT Do:', dontDoEn);
+  }
+
+  return lines.join('\n').trim();
+}
+
+/**
  * 加载英文元数据字典（scripts/i18n-en.json），支持卡片 frontmatter 覆盖
  */
 export function loadEnI18n(rootDir = ROOT) {
@@ -211,9 +255,21 @@ export function loadEnI18n(rootDir = ROOT) {
 }
 
 /**
+ * 加载英文去库化 Prompt 字典（scripts/prompts-en.json）
+ */
+export function loadEnPrompts(rootDir = ROOT) {
+  const p = path.join(rootDir, 'scripts', 'prompts-en.json');
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+/**
  * 解析单张效果卡片 Markdown
  */
-export function parseCard(md, relFile = '', enEntry = null) {
+export function parseCard(md, relFile = '', enEntry = null, enPromptEntry = null) {
   const { meta, body } = parseFrontmatter(md);
   const sections = parseSections(body);
   const { prompt, dontDo } = extractAiSection(sections['8'] || '');
@@ -242,9 +298,13 @@ export function parseCard(md, relFile = '', enEntry = null) {
       prompt,
       dont_do: dontDo,
       skill_rule: '',
+      prompt_en: enPromptEntry?.prompt_en || '',
+      dont_do_en: enPromptEntry?.dont_do_en || '',
+      skill_rule_en: '',
     },
   };
   card.ai_assets.skill_rule = buildSkillRule(card);
+  card.ai_assets.skill_rule_en = buildSkillRuleEn(card);
   return card;
 }
 
@@ -298,6 +358,14 @@ export function validateCard(card, filename = '') {
   if (skillLeak) {
     errors.push(`Skill Rule 泄露了本库私有标识符: ${skillLeak[0]}`);
   }
+  const promptEnLeak = (card.ai_assets?.prompt_en || '').match(PRIVATE_ID_RE);
+  if (promptEnLeak) {
+    errors.push(`英文 prompt_en 泄露了本库私有标识符: ${promptEnLeak[0]}`);
+  }
+  const skillEnLeak = (card.ai_assets?.skill_rule_en || '').match(PRIVATE_ID_RE);
+  if (skillEnLeak) {
+    errors.push(`英文 skill_rule_en 泄露了本库私有标识符: ${skillEnLeak[0]}`);
+  }
 
   return errors;
 }
@@ -313,6 +381,7 @@ export function buildRegistry(rootDir = ROOT) {
     .sort();
 
   const enMap = loadEnI18n(rootDir);
+  const enPromptMap = loadEnPrompts(rootDir);
   const effects = [];
   const allErrors = [];
 
@@ -320,7 +389,7 @@ export function buildRegistry(rootDir = ROOT) {
     const full = path.join(effectsDir, f);
     const md = fs.readFileSync(full, 'utf8');
     const idGuess = path.basename(f, '.md');
-    const card = parseCard(md, `effects/${f}`, enMap[idGuess]);
+    const card = parseCard(md, `effects/${f}`, enMap[idGuess], enPromptMap[idGuess]);
     const errs = validateCard(card, f);
     if (errs.length > 0) {
       allErrors.push({ file: `effects/${f}`, errors: errs });

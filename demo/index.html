@@ -284,7 +284,7 @@
 
 <main class="wrap">
   <section class="hero">
-    <span class="pill-meta" id="heroPill">✦ Open Source MIT · 66 张去库化动效规范（产品微交互 + AI 原生 + 9 款 WebGL 3D）· 0 依赖 · 151 项单测</span>
+    <span class="pill-meta" id="heroPill">✦ Open Source MIT · 66 张去库化动效规范（产品微交互 + AI 原生 + 9 款 WebGL 3D）· 0 依赖 · 153 项单测</span>
     <h1 id="heroH1">给 AI 装上有<em>物理直觉</em>的动效资产。</h1>
     <p class="hero-sub" id="heroSub">
       框架会迭代，代码会腐烂，但物理规律、状态机、降级契约与踩坑边界不会过期。
@@ -409,7 +409,7 @@
   const COPY = {
     zh: {
       navLib: 'AI 灵感库 (66)', navMob: '移动端', navWeb: 'Web 端',
-      heroPill: '✦ Open Source MIT · 66 张去库化动效规范（产品微交互 + AI 原生 + 9 款 WebGL 3D）· 0 依赖 · 151 项单测',
+      heroPill: '✦ Open Source MIT · 66 张去库化动效规范（产品微交互 + AI 原生 + 9 款 WebGL 3D）· 0 依赖 · 153 项单测',
       heroH1: '给 AI 装上有<em>物理直觉</em>的动效资产。',
       heroSub: '框架会迭代，代码会腐烂，但物理规律、状态机、降级契约与踩坑边界不会过期。一次安装，让你的 AI Agent 在 React / Vue / Tailwind / Taro / Flutter / SwiftUI 里直接写出原生级手感。',
       copyNpx: '复制',
@@ -420,7 +420,7 @@
     },
     en: {
       navLib: 'Gallery (66)', navMob: 'Mobile', navWeb: 'Web',
-      heroPill: '✦ MIT Open Source · 66 Framework-Agnostic Motion Specs (AI UI + 9 WebGL 3D) · 0 Deps · 151 Tests',
+      heroPill: '✦ MIT Open Source · 66 Framework-Agnostic Motion Specs (AI UI + 9 WebGL 3D) · 0 Deps · 153 Tests',
       heroH1: 'Give your AI agent <em>physical intuition</em> for UI motion.',
       heroSub: 'Frameworks churn and snippets rot, but physics constants, state machines, degradation contracts, and browser pitfalls endure. Install once for Cursor, Claude Code, Antigravity &amp; Codex.',
       copyNpx: 'Copy',
@@ -447,8 +447,11 @@
           <div><b>${lang === 'en' ? (card.name_en || card.name) : card.name}</b><small>${lang === 'en' ? item.en : item.zh}</small></div>
           <button type="button" class="mini-copy">Copy Prompt</button>
         </div>`;
-      const prompt = (lang === 'en' ? `Implement this framework-agnostic MotionKit spec (${card.id}) cleanly in my stack:\n\n` : '')
-        + card.ai_assets.prompt + (card.ai_assets.dont_do ? `\n\n别让它做的：\n${card.ai_assets.dont_do}` : '');
+      const isEn = lang === 'en';
+      const pBody = isEn ? (card.ai_assets.prompt_en || card.ai_assets.prompt) : card.ai_assets.prompt;
+      const dBody = isEn ? (card.ai_assets.dont_do_en || card.ai_assets.dont_do) : card.ai_assets.dont_do;
+      const prompt = (isEn ? `Implement this framework-agnostic MotionKit spec (${card.id} — ${card.name_en || card.name}) cleanly in my stack:\n\n` : '')
+        + pBody + (dBody ? (isEn ? `\n\nDo NOT Do:\n${dBody}` : `\n\n别让它做的：\n${dBody}`) : '');
       box.querySelector('.mini-copy').onclick = (e) => copy(prompt, e.currentTarget, lang === 'en' ? '✓ Copied' : '✓ 已复制');
       grid.appendChild(box);
       const stop = window.mountCardPreview?.(item.id, box.querySelector('.asset-stage'));
