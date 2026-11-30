@@ -482,7 +482,13 @@
 <div class="device" id="app">
   <div class="screen" id="screen">
 
-    <div class="statusbar"><span>9:41</span><span>MK</span></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span style="display:inline-flex;align-items:center;gap:8px;">
+        <a href="./index.html" style="color:var(--muted);text-decoration:none;font-weight:500;">MK</a>
+        <button type="button" id="langToggle" class="lang-btn" style="padding:3px 8px;font-size:10.5px;">EN</button>
+      </span>
+    </div>
 
     <div class="big-title" v-mk-enter>
       <h1>移动端<br />手感不一样</h1>
@@ -1331,7 +1337,8 @@
   // 挂到 .device 上：弹层和标签栏都在 #screen 之外，必须在同一个根里才能共享状态
   app.mount('#app');
 </script>
+<script src="./i18n.js?v=2"></script>
 <script src="./registry.data.js"></script>
-<script src="./asset-inspector.js"></script>
+<script src="./asset-inspector.js?v=2"></script>
 </body>
 </html>

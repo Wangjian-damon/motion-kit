@@ -258,7 +258,7 @@
     'split'(stage) {
       const h = document.createElement('div');
       h.style.cssText = 'font-size:18px;font-weight:650;letter-spacing:-0.02em;color:#eef2f7';
-      h.textContent = 'Hello 动效世界！';
+      h.textContent = window.MK_I18N?.isEn?.() ? 'Hello Motion World!' : 'Hello 动效世界！';
       stage.appendChild(h);
       const ctrl = MK.split(h, { by: 'word' });
       const play = () => {
@@ -627,7 +627,7 @@
     'bounce-text'(stage) {
       const el = document.createElement('div');
       el.style.cssText = 'font-size:18px;font-weight:680;color:#eef2f7;cursor:pointer';
-      el.textContent = '鼠标划过起波浪';
+      el.textContent = window.MK_I18N?.isEn?.() ? 'Hover to wave' : '鼠标划过起波浪';
       stage.appendChild(el);
       return MK.bounceText(el);
     },

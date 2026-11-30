@@ -232,14 +232,18 @@
 
 <header class="top">
   <div class="wrap top-inner">
-    <span class="brand"><i class="brand-dot"></i>Motion Kit</span>
-    <nav>
-      <a href="./index.html">入口</a>
-      <a href="./web.html">Web 面</a>
-      <a href="./mobile.html">移动面</a>
-      <a href="./fun.html" class="is-here">好玩的</a>
-      <a href="./3d.html">3D</a>
-    </nav>
+    <a class="brand" href="./index.html" style="color:inherit;text-decoration:none;"><i class="brand-dot"></i>Motion Kit</a>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <nav>
+        <a href="./index.html">入口</a>
+        <a href="./library.html">AI 资产库</a>
+        <a href="./web.html">Web 面</a>
+        <a href="./mobile.html">移动面</a>
+        <a href="./fun.html" class="is-here">好玩的</a>
+        <a href="./3d.html">3D</a>
+      </nav>
+      <button type="button" id="langToggle" class="lang-btn" title="Switch Chinese / English">EN</button>
+    </div>
   </div>
 </header>
 
@@ -501,6 +505,7 @@
 </div>
 
 <script src="./motion-kit.global.js"></script>
+<script src="./i18n.js?v=2"></script>
 <script>
   const { confetti, shake, bounceText, cursorFollower, magneticGrid } = window.MK;
 
@@ -566,7 +571,9 @@
   document.getElementById('confetti-demo').addEventListener('click', spawnConfetti);
 
   /* ---------- 04 逐字弹跳 ---------- */
-  bounceText(document.getElementById('bounce-demo'));
+  const bounceEl = document.getElementById('bounce-demo');
+  if (window.MK_I18N?.isEn?.()) bounceEl.textContent = 'Bounce Text';
+  bounceText(bounceEl);
 
   /* ---------- 15 磁性点阵 ---------- */
   magneticGrid(document.getElementById('mgrid-demo'), { cols: 8, radius: 96, max: 18 });

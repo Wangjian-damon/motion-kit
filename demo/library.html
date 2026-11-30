@@ -591,7 +591,8 @@
 
 <script src="./motion-kit.global.js"></script>
 <script src="./registry.data.js"></script>
-<script src="./card-previews.js"></script>
+<script src="./card-previews.js?v=2"></script>
+<script src="./i18n.js?v=2"></script>
 <script>
 (() => {
   const reg = window.__MK_REGISTRY__;
@@ -706,16 +707,8 @@
 
   /* -------- 中 / EN 双语 + 场景灵感分类 + 本地收藏 -------- */
   const urlParams = new URLSearchParams(location.search);
-  const detectLang = () => {
-    const qLang = urlParams.get('lang');
-    if (qLang === 'en' || qLang === 'zh') return qLang;
-    try {
-      const saved = localStorage.getItem('mk_lang');
-      if (saved === 'en' || saved === 'zh') return saved;
-    } catch {}
-    return (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  };
-  let lang = detectLang();
+  const I18N_API = window.MK_I18N;
+  let lang = I18N_API ? I18N_API.getLang() : 'zh';
 
   const NATURE_EN = { '全部': 'All', '反馈': 'Feedback', '连续': 'Continuity', '方向': 'Direction', '权重': 'Weight', '材质': 'Material', '节奏': 'Rhythm' };
   const SCENARIOS = [
@@ -800,17 +793,18 @@
     drawerCopyRule.textContent = t.dRule;
     drawerCopyMdc.textContent = t.dMdc;
     langToggleBtn.textContent = t.langBtn;
+    I18N_API?.syncLinks(document);
   }
 
-  langToggleBtn.onclick = () => {
-    lang = lang === 'zh' ? 'en' : 'zh';
-    try { localStorage.setItem('mk_lang', lang); } catch {}
+  window.addEventListener('mk-lang-change', () => {
+    lang = I18N_API ? I18N_API.getLang() : lang;
     applyLangChrome();
     renderScenarios();
     renderPresets();
     renderChips();
     renderGrid();
-  };
+    if (activeCard) openDrawer(activeCard);
+  });
 
   function renderScenarios() {
     if (!scenarioBox) return;
@@ -1401,6 +1395,7 @@
         );
       }
     }
+    I18N_API?.syncLinks(grid);
   }
 
   qInput.addEventListener('input', renderGrid);

@@ -99,6 +99,13 @@
   .top nav a.nav-fun:hover { color: #ffb0ea; }
   .top nav a.nav-3d { color: #6ea8ff; }
   .top nav a.nav-3d:hover { color: #a7caff; }
+  .lang-btn {
+    appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+    color: var(--muted); font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 7px 11px; border-radius: 999px; cursor: pointer;
+    transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+  }
+  .lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); }
   @media (max-width: 640px) { .top nav { display: none; } }
 
   /* ---------------- Hero ---------------- */
@@ -509,7 +516,7 @@
 
 <header class="top">
   <div class="wrap top-inner">
-    <div class="brand"><span class="brand-dot"></span> Motion Kit</div>
+    <a class="brand" href="./index.html" style="color:inherit;text-decoration:none;"><span class="brand-dot"></span> Motion Kit</a>
     <nav>
       <a href="#capability">能力</a>
       <a href="#holo">全息卡</a>
@@ -521,6 +528,7 @@
       <a href="./library.html" style="color:var(--accent)">AI 资产库</a>
     </nav>
     <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="langToggle" class="lang-btn" title="Switch Chinese / English">EN</button>
       <a class="btn btn--ghost mk-press" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer" style="padding:9px 15px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>★ Star</a>
       <a class="btn btn--ghost mk-press" href="./mobile.html" style="padding:9px 18px;font-size:14px">移动端 →</a>
     </div>
@@ -1317,7 +1325,8 @@
   app.use(MotionKit);
   app.mount('#app');
 </script>
+<script src="./i18n.js?v=2"></script>
 <script src="./registry.data.js"></script>
-<script src="./asset-inspector.js"></script>
+<script src="./asset-inspector.js?v=2"></script>
 </body>
 </html>

@@ -278,56 +278,63 @@
   mask.addEventListener('click', (e) => { if (e.target === mask) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mask.classList.contains('is-open')) close(); });
 
+  const isEn = () => Boolean(window.MK_I18N?.isEn?.());
+  const NATURE_EN = { '反馈': 'Feedback', '连续': 'Continuity', '方向': 'Direction', '权重': 'Weight', '材质': 'Material', '节奏': 'Rhythm' };
+  const cName = (c) => (isEn() ? (c.name_en || c.name) : c.name);
+  const cSum = (c) => (isEn() ? (c.summary_en || c.summary) : c.summary);
+  const cNat = (c) => (isEn() ? (NATURE_EN[c.nature] || c.nature) : c.nature);
+
   function openCard(id) {
     const card = byId.get(id);
     if (!card) return;
+    const en = isEn();
     drawer.innerHTML = `
       <div class="mki-top">
         <div>
-          <h2 class="mki-title">${esc(card.name)} <span style="color:#8b95a5;font-weight:400;font-size:14px;">· ${esc(card.id)}</span></h2>
+          <h2 class="mki-title">${esc(cName(card))} <span style="color:#8b95a5;font-weight:400;font-size:14px;">· ${esc(card.id)}</span></h2>
           <div class="mki-badges">
-            <span class="mki-badge mki-badge--hi">${esc(card.nature)}</span>
+            <span class="mki-badge mki-badge--hi">${esc(cNat(card))}</span>
             <span class="mki-badge">${esc(card.layer)}</span>
             <span class="mki-badge">${esc(card.platform)}</span>
             <span class="mki-badge">${esc(card.file)}</span>
           </div>
         </div>
-        <button class="mki-close" aria-label="关闭">×</button>
+        <button class="mki-close" aria-label="${en ? 'Close' : '关闭'}">×</button>
       </div>
       <div class="mki-actions">
-        <button class="mki-btn mki-btn--primary" data-mki="prompt">复制 AI 提示词（第 8 栏）</button>
-        <button class="mki-btn" data-mki="rule">复制 Skill 约束规则</button>
-        <button class="mki-btn" data-mki="all">← 浏览全库 (${reg.count})</button>
+        <button class="mki-btn mki-btn--primary" data-mki="prompt">${en ? 'Copy AI Prompt' : '复制 AI 提示词（第 8 栏）'}</button>
+        <button class="mki-btn" data-mki="rule">${en ? 'Copy Skill Rule' : '复制 Skill 约束规则'}</button>
+        <button class="mki-btn" data-mki="all">${en ? `← Browse All (${reg.count})` : `← 浏览全库 (${reg.count})`}</button>
         <a class="mki-btn" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer">★ GitHub Star</a>
       </div>
       <div class="mki-sec">
-        <h3>8 · 去库化 AI 复现提示词</h3>
+        <h3>${en ? '8 · Framework-Agnostic AI Prompt' : '8 · 去库化 AI 复现提示词'}</h3>
         <pre class="mki-pre">${esc(fullPrompt(card))}</pre>
       </div>
       <div class="mki-sec">
-        <h3>Skill Rule（一次安装后 Agent 自动调用）</h3>
+        <h3>${en ? 'Skill Rule (Auto-applied once installed)' : 'Skill Rule（一次安装后 Agent 自动调用）'}</h3>
         <pre class="mki-pre">${esc(card.ai_assets.skill_rule)}</pre>
       </div>
       <div class="mki-sec">
-        <h3>2 · 交互问题</h3>
-        ${renderMd(card.problem)}
+        <h3>${en ? 'Summary (EN)' : '2 · 交互问题'}</h3>
+        ${en ? `<p class="mki-p">${esc(cSum(card))}</p>` : renderMd(card.problem)}
       </div>
       <div class="mki-sec">
-        <h3>4 · 参数与为什么</h3>
+        <h3>${en ? '4 · Parameters & Rationale' : '4 · 参数与为什么'}</h3>
         ${renderMd(card.params)}
       </div>
       <div class="mki-sec">
-        <h3>6 · 降级契约</h3>
+        <h3>${en ? '6 · Reduced-Motion Contract' : '6 · 降级契约'}</h3>
         ${renderMd(card.degradation)}
       </div>
       <div class="mki-sec">
-        <h3>7 · 容易做错的地方</h3>
+        <h3>${en ? '7 · Browser Pitfalls' : '7 · 容易做错的地方'}</h3>
         ${renderMd(card.pitfalls)}
       </div>
     `;
     drawer.querySelector('.mki-close').onclick = close;
-    drawer.querySelector('[data-mki="prompt"]').onclick = (e) => copyText(fullPrompt(card), e.currentTarget, '已复制 Prompt');
-    drawer.querySelector('[data-mki="rule"]').onclick = (e) => copyText(card.ai_assets.skill_rule, e.currentTarget, '已复制 Skill');
+    drawer.querySelector('[data-mki="prompt"]').onclick = (e) => copyText(fullPrompt(card), e.currentTarget, en ? 'Copied Prompt' : '已复制 Prompt');
+    drawer.querySelector('[data-mki="rule"]').onclick = (e) => copyText(card.ai_assets.skill_rule, e.currentTarget, en ? 'Copied Skill' : '已复制 Skill');
     drawer.querySelector('[data-mki="all"]').onclick = openPicker;
     drawer.scrollTop = 0;
     mask.classList.add('is-open');
@@ -335,35 +342,37 @@
   }
 
   function openPicker() {
+    const en = isEn();
     drawer.innerHTML = `
       <div class="mki-top">
         <div>
-          <h2 class="mki-title">MotionKit AI 资产速查</h2>
+          <h2 class="mki-title">${en ? 'MotionKit AI Spec Lookup' : 'MotionKit AI 资产速查'}</h2>
           <div class="mki-badges">
-            <span class="mki-badge mki-badge--hi">共 ${reg.count} 张跨平台资产卡</span>
-            <span class="mki-badge">安装 Skill 后 Agent 自动取用</span>
+            <span class="mki-badge mki-badge--hi">${en ? `${reg.count} cross-platform specs` : `共 ${reg.count} 张跨平台资产卡`}</span>
+            <span class="mki-badge">${en ? 'Auto-applied by AI Agents' : '安装 Skill 后 Agent 自动取用'}</span>
           </div>
         </div>
-        <button class="mki-close" aria-label="关闭">×</button>
+        <button class="mki-close" aria-label="${en ? 'Close' : '关闭'}">×</button>
       </div>
       <div class="mki-actions">
-        <button class="mki-btn mki-btn--primary" data-mki="install">复制一键安装 Agent Skill 命令</button>
-        <a class="mki-btn" href="./library.html">打开全屏资产库 →</a>
+        <button class="mki-btn mki-btn--primary" data-mki="install">${en ? 'Copy 1-Line Install Cmd' : '复制一键安装 Agent Skill 命令'}</button>
+        <a class="mki-btn" href="./library.html">${en ? 'Open Full Gallery →' : '打开全屏资产库 →'}</a>
         <a class="mki-btn" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer">★ GitHub Star</a>
       </div>
-      <input class="mki-search" type="search" placeholder="搜索效果名、性质（反馈/连续/方向/权重/材质/节奏）或关键词..." />
+      <input class="mki-search" type="search" placeholder="${en ? 'Search effect name, nature, layer, or keyword...' : '搜索效果名、性质（反馈/连续/方向/权重/材质/节奏）或关键词...'}" />
       <div class="mki-picker-list"></div>
     `;
     drawer.querySelector('.mki-close').onclick = close;
     drawer.querySelector('[data-mki="install"]').onclick = (e) =>
-      copyText('npx github:wangjian-damon/motion-kit install', e.currentTarget, '已复制 npx 安装命令');
+      copyText('npx github:wangjian-damon/motion-kit install', e.currentTarget, en ? 'Copied npx cmd' : '已复制 npx 安装命令');
+    window.MK_I18N?.syncLinks?.(drawer);
 
     const input = drawer.querySelector('.mki-search');
     const listBox = drawer.querySelector('.mki-picker-list');
     const paint = () => {
       const q = input.value.trim().toLowerCase();
       const items = reg.effects.filter((c) =>
-        !q || `${c.id} ${c.name} ${c.nature} ${c.layer} ${c.summary}`.toLowerCase().includes(q),
+        !q || `${c.id} ${c.name} ${c.name_en || ''} ${c.nature} ${c.layer} ${c.summary} ${c.summary_en || ''}`.toLowerCase().includes(q),
       );
       listBox.innerHTML = '';
       for (const c of items) {
@@ -371,13 +380,13 @@
         row.className = 'mki-picker-item';
         row.innerHTML = `
           <div class="mki-picker-main">
-            <div class="mki-picker-name">${esc(c.name)} <span style="color:#b8ff3d;font-size:11px;font-weight:500;">${esc(c.nature)}</span></div>
-            <div class="mki-picker-sub">${esc(c.summary.replace(/[`*]/g, ''))}</div>
+            <div class="mki-picker-name">${esc(cName(c))} <span style="color:#b8ff3d;font-size:11px;font-weight:500;">${esc(cNat(c))}</span></div>
+            <div class="mki-picker-sub">${esc(cSum(c).replace(/[`*]/g, ''))}</div>
           </div>
-          <button class="mki-btn" style="padding:6px 10px;font-size:11.5px;">复制 Prompt</button>
+          <button class="mki-btn" style="padding:6px 10px;font-size:11.5px;">${en ? 'Copy Prompt' : '复制 Prompt'}</button>
         `;
         row.querySelector('.mki-picker-main').onclick = () => openCard(c.id);
-        row.querySelector('button').onclick = (e) => copyText(fullPrompt(c), e.currentTarget, '已复制');
+        row.querySelector('button').onclick = (e) => copyText(fullPrompt(c), e.currentTarget, en ? 'Copied' : '已复制');
         listBox.appendChild(row);
       }
     };
@@ -389,6 +398,8 @@
 
   // 3. 自动挂载每个 [data-mk-assets] 区块的原地胶囊
   function mountInlineBars() {
+    const en = isEn();
+    document.querySelectorAll('.mki-bar').forEach((b) => b.remove());
     document.querySelectorAll('[data-mk-assets]').forEach((sec) => {
       const ids = sec.dataset.mkAssets.split(',').map((s) => s.trim()).filter((id) => byId.has(id));
       if (ids.length === 0) return;
@@ -400,11 +411,11 @@
         const pill = document.createElement('span');
         pill.className = 'mki-pill';
         pill.innerHTML = `
-          <button type="button" class="mki-pill__open" title="查看 ${esc(card.name)} 的 AI 资产与踩坑">✦ ${esc(card.name)}</button>
-          <button type="button" class="mki-pill__copy" title="一键复制去库化 AI 提示词">复制 Prompt</button>
+          <button type="button" class="mki-pill__open" title="${en ? `Inspect ${esc(cName(card))} spec & pitfalls` : `查看 ${esc(card.name)} 的 AI 资产与踩坑`}">✦ ${esc(cName(card))}</button>
+          <button type="button" class="mki-pill__copy" title="${en ? 'Copy framework-agnostic AI Prompt' : '一键复制去库化 AI 提示词'}">${en ? 'Copy Prompt' : '复制 Prompt'}</button>
         `;
         pill.querySelector('.mki-pill__open').onclick = () => openCard(id);
-        pill.querySelector('.mki-pill__copy').onclick = (e) => copyText(fullPrompt(card), e.currentTarget, '已复制');
+        pill.querySelector('.mki-pill__copy').onclick = (e) => copyText(fullPrompt(card), e.currentTarget, en ? 'Copied' : '已复制');
         bar.appendChild(pill);
       }
 
@@ -423,9 +434,17 @@
   const fab = document.createElement('button');
   fab.type = 'button';
   fab.className = 'mki-fab';
-  fab.innerHTML = `<span class="mki-fab-dot"></span>AI 资产 (${reg.count})`;
+  const syncFab = () => {
+    fab.innerHTML = `<span class="mki-fab-dot"></span>${isEn() ? `AI Specs (${reg.count})` : `AI 资产 (${reg.count})`}`;
+  };
+  syncFab();
   fab.onclick = openPicker;
   document.body.appendChild(fab);
+
+  window.addEventListener('mk-lang-change', () => {
+    syncFab();
+    mountInlineBars();
+  });
 
   // 暴露全局钩子 + 支持 URL 参数 ?asset=<id> 直达
   window.MKAssetInspector = { openCard, openPicker, renderMd };

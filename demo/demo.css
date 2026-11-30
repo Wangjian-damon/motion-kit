@@ -86,6 +86,13 @@ h2 {
 }
 .btn--ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
 .btn--accent { background: var(--accent); color: #07090d; }
+.lang-btn {
+  appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+  color: var(--muted); font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+.lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); }
 .btn .arrow { transition: transform var(--mk-dur-2) var(--mk-ease-out); }
 @media (hover: hover) { .btn--ghost:hover { border-color: rgba(255,255,255,0.22); } .btn:hover .arrow { transform: translateX(3px); } }
 

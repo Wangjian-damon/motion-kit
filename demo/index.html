@@ -372,7 +372,8 @@
 
 <script src="./motion-kit.global.js"></script>
 <script src="./registry.data.js"></script>
-<script src="./card-previews.js"></script>
+<script src="./card-previews.js?v=2"></script>
+<script src="./i18n.js?v=2"></script>
 <script>
 (() => {
   const copy = async (text, btn, done = '已复制') => {
@@ -401,13 +402,8 @@
     { id: 'voice-wave', zh: 'AI 语音对称频谱波 · 三态平滑能量 · 仅 scaleY 零重排', en: 'Symmetric AI Voice Waveform · 3-State Smooth Energy' },
   ];
 
-  const detectLang = () => {
-    const q = new URLSearchParams(location.search).get('lang');
-    if (q === 'en' || q === 'zh') return q;
-    try { const s = localStorage.getItem('mk_lang'); if (s === 'en' || s === 'zh') return s; } catch {}
-    return (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  };
-  let lang = detectLang();
+  const I18N_API = window.MK_I18N;
+  let lang = I18N_API ? I18N_API.getLang() : 'zh';
   const langBtn = document.getElementById('langToggle');
 
   const COPY = {
@@ -461,6 +457,7 @@
   }
 
   function applyLang() {
+    lang = I18N_API ? I18N_API.getLang() : lang;
     const c = COPY[lang];
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
     document.getElementById('navLib').textContent = c.navLib;
@@ -475,13 +472,10 @@
     document.getElementById('playAll').innerHTML = c.playAll;
     langBtn.textContent = c.langBtn;
     renderFeatured();
+    I18N_API?.applyPage();
   }
 
-  langBtn.onclick = () => {
-    lang = lang === 'zh' ? 'en' : 'zh';
-    try { localStorage.setItem('mk_lang', lang); } catch {}
-    applyLang();
-  };
+  window.addEventListener('mk-lang-change', () => applyLang());
   applyLang();
 })();
 </script>
