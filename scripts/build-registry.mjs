@@ -417,14 +417,16 @@ export function buildRegistry(rootDir = ROOT) {
 }
 
 /**
- * 生成给消费侧 Skill 用的精简索引表（渐进式披露，按性质分组）
+ * 生成给消费侧 Skill 用的精简索引表（渐进式披露，按性质分组，并标明 Product Core / Showcase 分层）
  */
+const PRODUCT_CORE_LAYERS = new Set(['motion', 'mobile']);
+
 export function renderSkillIndexMarkdown(registry) {
   const lines = [
     '# MotionKit 动效资产索引（自动生成）',
     '',
     '> 由 `node scripts/build-registry.mjs` 自动编译自 `effects/*.md`。请勿手改此文件。',
-    `> 当前收录：**${registry.count}** 张纯净去库化跨平台动效资产卡。`,
+    `> 当前收录：**${registry.count}** 张纯净去库化跨平台动效资产卡。日常业务 UI 默认优先选用 \`Product Core\`（\`motion\` / \`mobile\`），\`Showcase\`（\`glass\` / \`3d\` / \`webgl\` / \`fun\`）仅在明确需要展示效果时按需启用。`,
     '',
   ];
 
@@ -434,11 +436,12 @@ export function renderSkillIndexMarkdown(registry) {
     if (items.length === 0) continue;
     lines.push(`## ${nature}（${items.length}）`);
     lines.push('');
-    lines.push('| id | 名称 | 平台 | 一句话 | 消费卡 |');
-    lines.push('|---|---|---|---|---|');
+    lines.push('| id | 名称 | 分层 | 平台 | 一句话 | 消费卡 |');
+    lines.push('|---|---|---|---|---|---|');
     for (const e of items) {
       const oneLine = e.summary.replace(/\r?\n+/g, ' ').replace(/\|/g, '\\|');
-      lines.push(`| \`${e.id}\` | ${e.name} | ${e.platform} | ${oneLine} | \`./effects/${e.id}.md\` |`);
+      const tier = PRODUCT_CORE_LAYERS.has(e.layer) ? `Product (${e.layer})` : `Showcase (${e.layer})`;
+      lines.push(`| \`${e.id}\` | ${e.name} | ${tier} | ${e.platform} | ${oneLine} | \`./effects/${e.id}.md\` |`);
     }
     lines.push('');
   }
@@ -453,16 +456,19 @@ export function renderLlmsTxt(registry) {
   const lines = [
     '# MotionKit',
     '',
-    '> Cross-platform AI motion & interaction asset library. Framework-agnostic physics constants, state machines, degradation contracts, and zero-hallucination prompts (React, Vue, Tailwind, Taro, Flutter, SwiftUI, or vanilla web).',
+    '> Cross-platform UI craft baseline, static UI/motion auditor, and framework-agnostic motion specs (React, Vue, Tailwind, Taro, Flutter, SwiftUI, or vanilla web).',
     '',
-    '## Quick Install for AI Agents',
+    '## Quick Install & Audit for AI Agents',
     '',
-    '- CLI (no clone required): `npx github:wangjian-damon/motion-kit install`',
+    '- CLI install (Apply + Review skills, no clone required): `npx github:wangjian-damon/motion-kit install`',
     '- Project-level team install: `npx github:wangjian-damon/motion-kit install --project`',
-    '- Skills ecosystem: `npx skills add wangjian-damon/motion-kit --skill motion-kit-apply`',
+    '- Static UI & motion lint (P0/P1/P2): `npx github:wangjian-damon/motion-kit lint ./src`',
+    '- Built-in MCP server (5 tools: search, spec, presets, craft baseline, code audit): `npx github:wangjian-damon/motion-kit mcp`',
+    '- Skills ecosystem: `npx skills add wangjian-damon/motion-kit --skill motion-kit-apply` / `--skill motion-kit-review`',
     `- Live Interactive AI Asset Library: ${base}/demo/library.html`,
     `- Machine-Readable Registry JSON: ${base}/dist/registry.json`,
-    `- Skill Entry (SKILL.md): ${base}/.agents/skills/motion-kit-apply/SKILL.md`,
+    `- Apply Skill (UI Craft Baseline + 66 Specs): ${base}/.agents/skills/motion-kit-apply/SKILL.md`,
+    `- Review Skill (P0/P1/P2 UI Audit & Break-UI): ${base}/.agents/skills/motion-kit-review/SKILL.md`,
     '',
     `## Framework-Agnostic Effect Specs (${registry.count})`,
     '',

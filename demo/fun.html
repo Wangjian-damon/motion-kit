@@ -30,7 +30,7 @@
   .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim); }
   .top nav { display: flex; gap: 22px; font-size: 13.5px; }
   .top nav a { color: var(--muted); text-decoration: none; transition: color var(--mk-dur-2) var(--mk-ease-out); }
-  .top nav a:hover { color: var(--fg); }
+  @media (hover: hover) { .top nav a:hover { color: var(--fg); } }
   .top nav a.is-here { color: var(--accent); }
   @media (max-width: 620px) { .top nav { display: none; } }
 
@@ -64,7 +64,7 @@
     transition: background-color var(--mk-dur-2) var(--mk-ease-out), color var(--mk-dur-2) var(--mk-ease-out);
   }
   .seg button[aria-pressed='true'] { background: var(--fg); color: #07090d; }
-  .seg button:not([aria-pressed='true']):hover { color: var(--fg); }
+  @media (hover: hover) { .seg button:not([aria-pressed='true']):hover { color: var(--fg); } }
 
   .hint { font-size: 12.5px; color: var(--muted); margin-left: auto; }
   @media (max-width: 700px) { .hint { display: none; } }
@@ -129,8 +129,10 @@
     display: grid; place-items: center;
     opacity: 0; transition: opacity var(--mk-dur-2) var(--mk-ease-out), color var(--mk-dur-2) var(--mk-ease-out);
   }
-  @media (hover: hover) { .fx:hover .fx__replay { opacity: 1; } }
-  .fx__replay:hover { color: var(--accent); }
+  @media (hover: hover) {
+    .fx:hover .fx__replay { opacity: 1; }
+    .fx__replay:hover { color: var(--accent); }
+  }
   @media (hover: none) { .fx__replay { opacity: 1; } }
 
   /* ---------------- 各效果自己的舞台样式 ---------------- */
@@ -279,7 +281,7 @@
         <span class="mk-glitch demo-title" data-text="SYSTEM OK">SYSTEM OK</span>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">01</span><h3 class="fx__t">故障文字</h3></div>
+        <div class="fx__row"><span class="fx__n">01</span><h2 class="fx__t">故障文字</h2></div>
         <p class="fx__d">两份副本错位切片，只在 2.6 秒里的最后 12% 爆发一次。常亮就不叫故障了。</p>
         <code class="fx__tag">.mk-glitch</code>
       </div>
@@ -291,7 +293,7 @@
         <span class="mk-neon neon-num">88.8</span>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">02</span><h3 class="fx__t">霓虹呼吸</h3></div>
+        <div class="fx__row"><span class="fx__n">02</span><h2 class="fx__t">霓虹呼吸</h2></div>
         <p class="fx__d">三层 text-shadow 叠出灯管光晕，只让最外层呼吸 —— 全都在动会像频闪。</p>
         <code class="fx__tag">.mk-neon</code>
       </div>
@@ -303,7 +305,7 @@
         <span class="mk-outline-fill outline-word">HOVER</span>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">03</span><h3 class="fx__t">描边填充</h3></div>
+        <div class="fx__row"><span class="fx__n">03</span><h2 class="fx__t">描边填充</h2></div>
         <p class="fx__d">描边是"待激活"，悬停时把描边交还给填充 —— 像字被墨水灌满。</p>
         <code class="fx__tag">.mk-outline-fill</code>
       </div>
@@ -315,7 +317,7 @@
         <span class="bounce-word" id="bounce-demo">逐字弹起</span>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">04</span><h3 class="fx__t">逐字弹跳</h3></div>
+        <div class="fx__row"><span class="fx__n">04</span><h2 class="fx__t">逐字弹跳</h2></div>
         <p class="fx__d">悬停时从第一个字开始依次弹起、依次落回。CJK 按字切，拉丁按词切。</p>
         <code class="fx__tag">bounceText() · .mk-bounce-text</code>
       </div>
@@ -327,7 +329,7 @@
         <div class="mk-wobble wobble-box">〰</div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">05</span><h3 class="fx__t">果冻摆动</h3></div>
+        <div class="fx__row"><span class="fx__n">05</span><h2 class="fx__t">果冻摆动</h2></div>
         <p class="fx__d">和按压的区别：按压是"按一下"，这个是"被拨了一下"——阻尼振荡，越摆越小。</p>
         <code class="fx__tag">.mk-wobble</code>
       </div>
@@ -340,7 +342,7 @@
         <div class="mk-shake shake-field" id="shake-demo">邮箱格式不正确</div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">06</span><h3 class="fx__t">校验失败抖动</h3></div>
+        <div class="fx__row"><span class="fx__n">06</span><h2 class="fx__t">校验失败抖动</h2></div>
         <p class="fx__d">先移除类、强读一次 reflow、再加类 —— 否则同一帧连调两次不会重播。</p>
         <code class="fx__tag">shake(el)</code>
       </div>
@@ -352,7 +354,7 @@
         <div class="mk-pulse pulse-ring">●</div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">07</span><h3 class="fx__t">心跳光环</h3></div>
+        <div class="fx__row"><span class="fx__n">07</span><h2 class="fx__t">心跳光环</h2></div>
         <p class="fx__d">两圈错开半个周期扩散，读起来才是心跳；同相扩散只是呼吸。</p>
         <code class="fx__tag">.mk-pulse</code>
       </div>
@@ -364,7 +366,7 @@
         <div class="mk-blob blob-shape"></div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">08</span><h3 class="fx__t">液态形变</h3></div>
+        <div class="fx__row"><span class="fx__n">08</span><h2 class="fx__t">液态形变</h2></div>
         <p class="fx__d">四段 border-radius 分别动，比单纯缩放更"有机"。背景色由调用方给。</p>
         <code class="fx__tag">.mk-blob</code>
       </div>
@@ -378,7 +380,7 @@
         </div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">09</span><h3 class="fx__t">扫描线</h3></div>
+        <div class="fx__row"><span class="fx__n">09</span><h2 class="fx__t">扫描线</h2></div>
         <p class="fx__d">横纹必须静态，跟着动会变摩尔纹；动的只有那条亮带。</p>
         <code class="fx__tag">.mk-scan</code>
       </div>
@@ -393,7 +395,7 @@
         </div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">10</span><h3 class="fx__t">边框跑光</h3></div>
+        <div class="fx__row"><span class="fx__n">10</span><h2 class="fx__t">边框跑光</h2></div>
         <p class="fx__d">1px 环上转 conic 渐变，不旋转元素本身 —— 圆角矩形不会被转歪。</p>
         <code class="fx__tag">.mk-border-run</code>
       </div>
@@ -414,7 +416,7 @@
         </div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">11</span><h3 class="fx__t">3D 立方体</h3></div>
+        <div class="fx__row"><span class="fx__n">11</span><h2 class="fx__t">3D 立方体</h2></div>
         <p class="fx__d">stage 给透视，cube 自己转，六个面推到半边长处。尺寸只改一个变量。</p>
         <code class="fx__tag">.mk-cube-stage · .mk-cube</code>
       </div>
@@ -432,7 +434,7 @@
         </div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">12</span><h3 class="fx__t">堆叠卡片</h3></div>
+        <div class="fx__row"><span class="fx__n">12</span><h2 class="fx__t">堆叠卡片</h2></div>
         <p class="fx__d">纯 sticky，每项 top 往下错一格。零 JS、零滚动监听。</p>
         <code class="fx__tag">.mk-stack</code>
       </div>
@@ -447,7 +449,7 @@
         </div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">13</span><h3 class="fx__t">漂浮</h3></div>
+        <div class="fx__row"><span class="fx__n">13</span><h2 class="fx__t">漂浮</h2></div>
         <p class="fx__d">三档周期错开，避免几个元素整齐划一地上下 —— 同步的漂浮像故障。</p>
         <code class="fx__tag">.mk-float · --slow · --fast</code>
       </div>
@@ -459,7 +461,7 @@
         <button class="btn btn--accent" id="confetti-demo">点我撒花</button>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">14</span><h3 class="fx__t">撒花</h3></div>
+        <div class="fx__row"><span class="fx__n">14</span><h2 class="fx__t">撒花</h2></div>
         <p class="fx__d">90 片全走 WAAPI，播完自动摘节点。手机上自动减到 60 片。</p>
         <code class="fx__tag">confetti({ count, origin })</code>
       </div>
@@ -471,7 +473,7 @@
         <div class="mgrid-box" id="mgrid-demo"></div>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">15</span><h3 class="fx__t">磁性点阵</h3></div>
+        <div class="fx__row"><span class="fx__n">15</span><h2 class="fx__t">磁性点阵</h2></div>
         <p class="fx__d">指针靠近时点被推开，越近推得越远。几何只在 enter/resize 读一次。</p>
         <code class="fx__tag">magneticGrid(el · repelOffset())</code>
       </div>
@@ -483,7 +485,7 @@
         <p class="cursor-lab">在页面里移动鼠标<br />外圈越跟越近</p>
       </div>
       <div class="fx__meta">
-        <div class="fx__row"><span class="fx__n">16</span><h3 class="fx__t">光标跟随</h3></div>
+        <div class="fx__row"><span class="fx__n">16</span><h2 class="fx__t">光标跟随</h2></div>
         <p class="fx__d">外圈指数插值追、内点直接跟，两者的滞后差就是"有重量"的错觉。</p>
         <code class="fx__tag">cursorFollower()</code>
       </div>

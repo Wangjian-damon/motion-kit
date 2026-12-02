@@ -1,15 +1,18 @@
 # MotionKit
 
-> Cross-platform AI motion & interaction asset library. Framework-agnostic physics constants, state machines, degradation contracts, and zero-hallucination prompts (React, Vue, Tailwind, Taro, Flutter, SwiftUI, or vanilla web).
+> Cross-platform UI craft baseline, static UI/motion auditor, and framework-agnostic motion specs (React, Vue, Tailwind, Taro, Flutter, SwiftUI, or vanilla web).
 
-## Quick Install for AI Agents
+## Quick Install & Audit for AI Agents
 
-- CLI (no clone required): `npx github:wangjian-damon/motion-kit install`
+- CLI install (Apply + Review skills, no clone required): `npx github:wangjian-damon/motion-kit install`
 - Project-level team install: `npx github:wangjian-damon/motion-kit install --project`
-- Skills ecosystem: `npx skills add wangjian-damon/motion-kit --skill motion-kit-apply`
+- Static UI & motion lint (P0/P1/P2): `npx github:wangjian-damon/motion-kit lint ./src`
+- Built-in MCP server (5 tools: search, spec, presets, craft baseline, code audit): `npx github:wangjian-damon/motion-kit mcp`
+- Skills ecosystem: `npx skills add wangjian-damon/motion-kit --skill motion-kit-apply` / `--skill motion-kit-review`
 - Live Interactive AI Asset Library: https://wangjian-damon.github.io/motion-kit/demo/library.html
 - Machine-Readable Registry JSON: https://wangjian-damon.github.io/motion-kit/dist/registry.json
-- Skill Entry (SKILL.md): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/SKILL.md
+- Apply Skill (UI Craft Baseline + 66 Specs): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/SKILL.md
+- Review Skill (P0/P1/P2 UI Audit & Break-UI): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-review/SKILL.md
 
 ## Framework-Agnostic Effect Specs (66)
 

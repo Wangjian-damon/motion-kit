@@ -92,9 +92,12 @@ h2 {
   padding: 6px 10px; border-radius: 999px; cursor: pointer;
   transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
 }
-.lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); }
 .btn .arrow { transition: transform var(--mk-dur-2) var(--mk-ease-out); }
-@media (hover: hover) { .btn--ghost:hover { border-color: rgba(255,255,255,0.22); } .btn:hover .arrow { transform: translateX(3px); } }
+@media (hover: hover) {
+  .lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); }
+  .btn--ghost:hover { border-color: rgba(255,255,255,0.22); }
+  .btn:hover .arrow { transform: translateX(3px); }
+}
 
 /* ---------------- 卡片 ---------------- */
 .card {
@@ -117,6 +120,7 @@ h2 {
   background: var(--card); padding: 22px; min-height: 168px;
   display: flex; flex-direction: column; justify-content: center; gap: 12px;
 }
+.showcase h3,
 .showcase h4 { margin: 0; font-size: 15px; font-weight: 600; }
 .showcase p { margin: 0; font-size: 13px; color: var(--muted); }
 
@@ -142,4 +146,8 @@ footer.demo-foot {
   display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
 }
 footer.demo-foot a { color: var(--muted); text-decoration: none; }
-footer.demo-foot a:hover { color: var(--fg); }
+@media (hover: hover) { footer.demo-foot a:hover { color: var(--fg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-btn, .btn .arrow { transition-duration: 1ms; }
+}

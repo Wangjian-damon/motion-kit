@@ -68,13 +68,15 @@
     padding: 6px 11px; border-radius: 999px;
     transition: color 140ms ease, background 140ms ease;
   }
-  .nav a:hover { color: var(--fg); background: rgba(255,255,255,0.05); }
   .nav a.gh-star {
     display: inline-flex; align-items: center; gap: 6px;
     color: var(--fg); border: 1px solid rgba(255,255,255,0.16);
     background: rgba(255,255,255,0.04); font-weight: 540; margin-left: 4px;
   }
-  .nav a.gh-star:hover { border-color: rgba(184,255,61,0.55); background: rgba(184,255,61,0.1); color: var(--accent); }
+  @media (hover: hover) {
+    .nav a:hover { color: var(--fg); background: rgba(255,255,255,0.05); }
+    .nav a.gh-star:hover { border-color: rgba(184,255,61,0.55); background: rgba(184,255,61,0.1); color: var(--accent); }
+  }
 
   .wrap { width: min(1100px, calc(100% - 40px)); margin: 0 auto; }
 
@@ -140,9 +142,9 @@
     appearance: none; border: 0; border-radius: 999px; cursor: pointer;
     background: rgba(255,255,255,0.09); color: var(--fg);
     font: 560 12px/1 inherit; padding: 8px 14px;
-    transition: all 140ms ease;
+    transition: background-color 140ms ease, color 140ms ease;
   }
-  .cmd-copy:hover { background: var(--accent); color: #07090d; }
+  @media (hover: hover) { .cmd-copy:hover { background: var(--accent); color: #07090d; } }
   .cmd-copy.is-copied { background: #22c55e; color: #041309; }
 
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -180,7 +182,7 @@
     background: rgba(184,255,61,0.08); color: #d9ff8f;
     font: 550 12px/1 inherit; padding: 8px 12px; border-radius: 10px; cursor: pointer; flex: none;
   }
-  .mini-copy:hover { background: var(--accent); color: #07090d; }
+  @media (hover: hover) { .mini-copy:hover { background: var(--accent); color: #07090d; } }
   .mini-copy.is-copied { background: #22c55e; color: #041309; border-color: #22c55e; }
 
   /* card-previews.js 复用样式 */
@@ -194,7 +196,7 @@
     background: rgba(255,255,255,0.06); color: var(--fg);
     font: 520 11px/1 inherit; padding: 6px 10px; border-radius: 8px; cursor: pointer;
   }
-  .pv-btn:hover { border-color: rgba(184,255,61,0.45); color: var(--accent); }
+  @media (hover: hover) { .pv-btn:hover { border-color: rgba(184,255,61,0.45); color: var(--accent); } }
   .pv-corner { position: absolute; right: 8px; top: 8px; z-index: 4; }
   .pv-cta {
     appearance: none; border: 0; border-radius: 999px; cursor: pointer;
@@ -255,13 +257,15 @@
     font-size: 12.5px; color: var(--muted);
   }
   .site-foot a { color: var(--fg); text-decoration: none; }
-  .site-foot a:hover { color: var(--accent); }
   .lang-btn {
     appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,0.03);
     color: var(--muted); font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
     padding: 6px 10px; border-radius: 999px; cursor: pointer;
   }
-  .lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); }
+  @media (hover: hover) {
+    .site-foot a:hover { color: var(--accent); }
+    .lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); }
+  }
 </style>
 </head>
 <body>

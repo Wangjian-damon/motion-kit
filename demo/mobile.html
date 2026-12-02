@@ -335,12 +335,13 @@
     background: linear-gradient(90deg, rgba(184,255,61,0.22), transparent);
     border-right: 1px solid rgba(184,255,61,0.3);
   }
-  /* 进度：宽度直接跟 --mk-edge-p (0~1)，由 onProgress 写入 */
+  /* 进度：缩放直接跟 --mk-edge-p (0~1)，由 onProgress 写入（纯合成层，不触发重排） */
   .edge-fill {
-    position: absolute; left: 0; top: 0; bottom: 0;
-    width: calc(var(--mk-edge-p, 0) * 100%);
+    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(var(--mk-edge-p, 0));
     background: linear-gradient(90deg, rgba(184,255,61,0.30), rgba(184,255,61,0.06));
-    transition: width 220ms var(--mk-ease-out);
+    transition: transform 220ms var(--mk-ease-out);
   }
   .edge-stage.is-dragging .edge-fill { transition: none; }
   .edge-stage p {

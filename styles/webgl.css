@@ -23,6 +23,7 @@
   height: 100%;
   display: block;
   opacity: 0;
+  /* motion-kit-ignore max-ui-duration — WebGL 画布首帧就绪柔和淡入 */
   transition: opacity 600ms var(--mk-ease-out, ease-out);
   pointer-events: none;
 }
@@ -50,6 +51,7 @@
   background: radial-gradient(circle at 38% 34%, rgba(255, 255, 255, 0.35), transparent 30%),
               radial-gradient(circle at 50% 50%, #8b5cf6, #60a5fa 55%, #b8ff3d 100%);
   box-shadow: 0 0 40px rgba(184, 255, 61, 0.35);
+  /* motion-kit-ignore max-ui-duration — WebGL 光球降级底图柔和淡出 */
   transition: opacity 600ms ease-out;
   z-index: -1;
 }

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * motion-kit CLI — 零依赖开源分发入口。
+ * motion-kit CLI — 零依赖开源分发与 UI 工艺审计入口。
  *
- * 任何外部开发者无需克隆仓库，直接一行安装：
- *   npx github:wangjian-damon/motion-kit install
+ * 任何外部开发者无需克隆仓库，直接一行安装或审计：
+ *   npx github:wangjian-damon/motion-kit install             # 全局安装 Apply + Review 双 Skill
  *   npx github:wangjian-damon/motion-kit install --project   # 安装到当前项目的 .agents/skills/
- *   npx github:wangjian-damon/motion-kit list                # 查看全部 21 个跨平台动效资产
+ *   npx github:wangjian-damon/motion-kit lint ./src          # 静态扫描 P0/P1/P2 UI 工艺与动效问题
+ *   npx github:wangjian-damon/motion-kit list                # 查看全部 66 张跨平台动效资产
  *   npx github:wangjian-damon/motion-kit show bottom-sheet   # 直接输出去库化 AI 提示词
+ *   npx github:wangjian-damon/motion-kit mcp                 # 启动内置零依赖 MCP Server
  *   npx github:wangjian-damon/motion-kit uninstall           # 卸载全局 Skill
  */
 
@@ -15,40 +17,88 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMcpServer } from './mcp.mjs';
+import { lintSource, formatLintReport, SUPPORTED_EXTENSIONS } from '../src/lint.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const SKILL_NAME = 'motion-kit-apply';
-const SKILL_SRC = path.join(ROOT, '.agents', 'skills', SKILL_NAME);
+const CONSUMER_SKILLS = ['motion-kit-apply', 'motion-kit-review'];
 const REGISTRY_PATH = path.join(ROOT, 'dist', 'registry.json');
+const IGNORE_DIRS = new Set([
+  'node_modules',
+  '.git',
+  'dist',
+  'build',
+  'out',
+  '.next',
+  '.nuxt',
+  'coverage',
+  'vendor',
+  '.playwright-cli',
+  '.agents',
+  '.claude',
+  '.cursor',
+]);
 
 const argv = process.argv.slice(2);
-const cmd = argv.find((a) => !a.startsWith('-')) || 'install';
-const flags = new Set(argv.filter((a) => a.startsWith('-')));
+const positional = [];
+const flags = new Set();
+const flagValues = {};
+
+for (let i = 0; i < argv.length; i++) {
+  const arg = argv[i];
+  if (arg.startsWith('--')) {
+    const eq = arg.indexOf('=');
+    if (eq !== -1) {
+      flags.add(arg.slice(0, eq));
+      flagValues[arg.slice(0, eq)] = arg.slice(eq + 1);
+    } else if (arg === '--lang' && i + 1 < argv.length && !argv[i + 1].startsWith('-')) {
+      flags.add(arg);
+      flagValues[arg] = argv[++i];
+    } else {
+      flags.add(arg);
+    }
+  } else if (arg.startsWith('-')) {
+    flags.add(arg);
+  } else {
+    positional.push(arg);
+  }
+}
+
+const cmd = positional[0] || 'install';
 
 function printHelp() {
   console.log(`
-MotionKit · 跨平台 AI 动效资产库 CLI
+MotionKit · UI 工艺基线、跨平台动效资产库与静态审计 CLI
 
 用法:
-  motion-kit install             安装自包含 Skill 到本机已有的 AI Agent（Antigravity / Claude / Cursor / Codex）
-  motion-kit install --project   安装到当前项目的 .agents/skills/${SKILL_NAME}（团队随 Git 共享）
-  motion-kit list                按六大性质列出全部动效资产
+  motion-kit install             全局安装双 Skill（motion-kit-apply + motion-kit-review）到本机 AI Agent
+  motion-kit install --project   安装到当前项目的 .agents/skills/（团队随 Git 共享）
+  motion-kit lint [path]         静态扫描 CSS/HTML/Vue/React/Tailwind 的 P0/P1/P2 UI 与动效问题
+                                 选项：--lang zh|en  --json  --strict（存在 P1 即返回非零退出码）
+  motion-kit list                按六大性质列出全部跨平台动效资产
   motion-kit show <id>           输出指定效果的去库化 AI 提示词（可直接管道给 pbcopy）
-  motion-kit mcp                 启动零依赖内置 MCP Server（stdio，供 Claude Code / Cursor / Antigravity 按需检索）
-  motion-kit uninstall           卸载本机全局安装的 Skill
+  motion-kit mcp                 启动零依赖内置 MCP Server（5 个工具：检索/规格/预设/工艺宪法/代码审计）
+  motion-kit uninstall           卸载本机全局安装的 MotionKit Skills
 
 快速示例:
   npx github:wangjian-damon/motion-kit install
+  npx github:wangjian-damon/motion-kit lint ./src --lang zh
   npx github:wangjian-damon/motion-kit mcp
-  npx skills add wangjian-damon/motion-kit --skill ${SKILL_NAME}
+  npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
 `);
 }
 
-function getGlobalTargets() {
+function getGlobalTargets({ forUninstall = false } = {}) {
   const home = os.homedir();
   const candidates = [
-    { name: 'Antigravity', parent: path.join(home, '.gemini', 'config', 'skills'), always: true },
+    { name: 'Universal (.agents)', parent: path.join(home, '.agents', 'skills'), always: true },
+    {
+      name: 'Antigravity (~/.gemini/config)',
+      parent: path.join(home, '.gemini', 'config', 'skills'),
+      detect: forUninstall
+        ? path.join(home, '.gemini', 'config', 'skills')
+        : path.join(home, '.gemini', 'config', 'skills'),
+    },
     { name: 'Claude Code', parent: path.join(home, '.claude', 'skills'), detect: path.join(home, '.claude') },
     { name: 'Cursor', parent: path.join(home, '.cursor', 'skills'), detect: path.join(home, '.cursor') },
     { name: 'Codex', parent: path.join(home, '.codex', 'skills'), detect: path.join(home, '.codex') },
@@ -67,56 +117,148 @@ function removeIfExists(p) {
   }
 }
 
+function installOne(src, dest, useSymlink) {
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  removeIfExists(dest);
+  if (useSymlink) fs.symlinkSync(src, dest, 'dir');
+  else fs.cpSync(src, dest, { recursive: true });
+}
+
 function installSkill() {
-  if (!fs.existsSync(SKILL_SRC)) {
-    console.error(`错误：未找到 Skill 源目录 ${SKILL_SRC}`);
+  for (const name of CONSUMER_SKILLS) {
+    const src = path.join(ROOT, '.agents', 'skills', name);
+    if (!fs.existsSync(src)) {
+      console.error(`错误：未找到 Skill 源目录 ${src}`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  // 远程 npx 运行在临时缓存目录中，默认用拷贝模式确保清理缓存后仍长期有效；本地仓库可用 --link 软链
+  const useSymlink = flags.has('--link');
+
+  if (flags.has('--project')) {
+    for (const name of CONSUMER_SKILLS) {
+      const src = path.join(ROOT, '.agents', 'skills', name);
+      const dest = path.join(process.cwd(), '.agents', 'skills', name);
+      installOne(src, dest, useSymlink);
+      console.log(`✓ 已安装到当前项目：${dest}`);
+    }
+    console.log('  团队成员拉取仓库后，Agent 将自动应用 MotionKit UI 工艺基线、动效规范与评审流。');
+    return;
+  }
+
+  const targets = getGlobalTargets();
+  for (const t of targets) {
+    for (const name of CONSUMER_SKILLS) {
+      const src = path.join(ROOT, '.agents', 'skills', name);
+      const dest = path.join(t.parent, name);
+      installOne(src, dest, useSymlink);
+      console.log(`✓ 已安装 [${t.name}] → ${dest}`);
+    }
+  }
+
+  console.log('\n安装完成！现在在任意前端项目中：');
+  console.log('  · motion-kit-apply  自动提供 UI 工艺与动效物理底线 + 66 张跨平台动效规格');
+  console.log('  · motion-kit-review 自动提供交付前 P0/P1/P2 审查、Break-UI 压测与静态 Lint 引导');
+}
+
+function uninstallSkill() {
+  const targets = getGlobalTargets({ forUninstall: true });
+  let removed = 0;
+  for (const t of targets) {
+    for (const name of CONSUMER_SKILLS) {
+      const dest = path.join(t.parent, name);
+      if (removeIfExists(dest)) {
+        console.log(`✓ 已卸载 [${t.name}] ${dest}`);
+        removed++;
+      }
+    }
+  }
+  if (flags.has('--project')) {
+    for (const name of CONSUMER_SKILLS) {
+      const projDest = path.join(process.cwd(), '.agents', 'skills', name);
+      if (removeIfExists(projDest)) {
+        console.log(`✓ 已卸载 [当前项目] ${projDest}`);
+        removed++;
+      }
+    }
+  }
+  if (!removed) console.log('未发现已安装的 MotionKit Skills。');
+}
+
+function collectFiles(targetPath) {
+  const resolved = path.resolve(process.cwd(), targetPath || '.');
+  if (!fs.existsSync(resolved)) {
+    throw new Error(`路径不存在：${targetPath}`);
+  }
+  const st = fs.statSync(resolved);
+  if (st.isFile()) return [resolved];
+
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (IGNORE_DIRS.has(entry.name)) continue;
+        walk(path.join(dir, entry.name));
+      } else if (entry.isFile()) {
+        const ext = path.extname(entry.name).toLowerCase();
+        if (SUPPORTED_EXTENSIONS.has(ext)) {
+          files.push(path.join(dir, entry.name));
+        }
+      }
+    }
+  };
+  walk(resolved);
+  return files.sort();
+}
+
+function runLint(targetArg) {
+  const lang = flagValues['--lang'] || 'en';
+  const asJson = flags.has('--json');
+  const strict = flags.has('--strict');
+
+  let files;
+  try {
+    files = collectFiles(targetArg || '.');
+  } catch (e) {
+    console.error(e.message);
     process.exitCode = 1;
     return;
   }
 
-  // 远程 npx 运行在临时缓存目录中，默认用拷贝模式确保清理缓存后仍长期有效
-  const useSymlink = flags.has('--link');
-
-  if (flags.has('--project')) {
-    const dest = path.join(process.cwd(), '.agents', 'skills', SKILL_NAME);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    removeIfExists(dest);
-    if (useSymlink) fs.symlinkSync(SKILL_SRC, dest, 'dir');
-    else fs.cpSync(SKILL_SRC, dest, { recursive: true });
-    console.log(`✓ 已安装到当前项目：${dest}`);
-    console.log('  团队成员拉取仓库后，Agent 将自动识别并取用 MotionKit 动效资产。');
+  if (!files.length) {
+    console.log(lang === 'zh' ? '未找到可审计的前端文件（.css/.scss/.html/.vue/.jsx/.tsx/.svelte）。' : 'No supported frontend files found (.css/.scss/.html/.vue/.jsx/.tsx/.svelte).');
     return;
   }
 
-  const targets = getGlobalTargets();
-  for (const t of targets) {
-    fs.mkdirSync(t.parent, { recursive: true });
-    const dest = path.join(t.parent, SKILL_NAME);
-    removeIfExists(dest);
-    if (useSymlink) fs.symlinkSync(SKILL_SRC, dest, 'dir');
-    else fs.cpSync(SKILL_SRC, dest, { recursive: true });
-    console.log(`✓ 已安装 [${t.name}] → ${dest}`);
+  const results = files.map((abs) => {
+    const rel = path.relative(process.cwd(), abs) || path.basename(abs);
+    const code = fs.readFileSync(abs, 'utf8');
+    return lintSource(code, { filename: rel, lang });
+  });
+
+  if (asJson) {
+    const totals = results.reduce(
+      (acc, r) => ({
+        files: acc.files + 1,
+        total: acc.total + r.summary.total,
+        P0: acc.P0 + r.summary.P0,
+        P1: acc.P1 + r.summary.P1,
+        P2: acc.P2 + r.summary.P2,
+      }),
+      { files: 0, total: 0, P0: 0, P1: 0, P2: 0 },
+    );
+    console.log(JSON.stringify({ summary: totals, results: results.filter((r) => r.findings.length) }, null, 2));
+  } else {
+    console.log(formatLintReport(results, { lang }));
   }
 
-  console.log('\n安装完成！之后在任意项目里直接提动效/手势/液态玻璃需求，Agent 会自动按 MotionKit 标准复现，无需手动复制提示词。');
-}
-
-function uninstallSkill() {
-  const targets = getGlobalTargets();
-  let removed = 0;
-  for (const t of targets) {
-    const dest = path.join(t.parent, SKILL_NAME);
-    if (removeIfExists(dest)) {
-      console.log(`✓ 已卸载 [${t.name}] ${dest}`);
-      removed++;
-    }
+  const hasP0 = results.some((r) => r.summary.P0 > 0);
+  const hasP1 = results.some((r) => r.summary.P1 > 0);
+  if (hasP0 || (strict && hasP1)) {
+    process.exitCode = 1;
   }
-  const projDest = path.join(process.cwd(), '.agents', 'skills', SKILL_NAME);
-  if (flags.has('--project') && removeIfExists(projDest)) {
-    console.log(`✓ 已卸载 [当前项目] ${projDest}`);
-    removed++;
-  }
-  if (!removed) console.log('未发现已安装的 MotionKit Skill。');
 }
 
 function loadRegistry() {
@@ -162,11 +304,12 @@ if (flags.has('-h') || flags.has('--help') || cmd === 'help') {
   installSkill();
 } else if (cmd === 'uninstall') {
   uninstallSkill();
+} else if (cmd === 'lint') {
+  runLint(positional[1]);
 } else if (cmd === 'list') {
   listEffects();
 } else if (cmd === 'show') {
-  const id = argv.filter((a) => !a.startsWith('-'))[1];
-  showEffect(id);
+  showEffect(positional[1]);
 } else if (cmd === 'mcp') {
   startMcpServer();
 } else {

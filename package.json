@@ -15,6 +15,7 @@
   "scripts": {
     "build": "node scripts/build-registry.mjs",
     "test": "node test/run.mjs",
+    "lint": "node bin/cli.mjs lint",
     "check": "node scripts/build-registry.mjs && node test/run.mjs"
   },
   "files": [
@@ -22,6 +23,7 @@
     "dist/registry.json",
     "effects/",
     ".agents/skills/motion-kit-apply/",
+    ".agents/skills/motion-kit-review/",
     "src/",
     "styles/",
     "README.md",

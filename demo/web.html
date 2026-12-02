@@ -94,18 +94,20 @@
   }
   .top nav { display: flex; gap: 26px; font-size: 14px; }
   .top nav a { color: var(--muted); text-decoration: none; transition: color var(--mk-dur-2) var(--mk-ease-out); }
-  .top nav a:hover { color: var(--fg); }
   .top nav a.nav-fun { color: #ff78dc; }
-  .top nav a.nav-fun:hover { color: #ffb0ea; }
   .top nav a.nav-3d { color: #6ea8ff; }
-  .top nav a.nav-3d:hover { color: #a7caff; }
   .lang-btn {
     appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,0.04);
     color: var(--muted); font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
     padding: 7px 11px; border-radius: 999px; cursor: pointer;
     transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
   }
-  .lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); }
+  @media (hover: hover) {
+    .top nav a:hover { color: var(--fg); }
+    .top nav a.nav-fun:hover { color: #ffb0ea; }
+    .top nav a.nav-3d:hover { color: #a7caff; }
+    .lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); }
+  }
   @media (max-width: 640px) { .top nav { display: none; } }
 
   /* ---------------- Hero ---------------- */
@@ -133,9 +135,11 @@
     background: transparent; color: var(--fg);
     border: 1px solid var(--line);
   }
-  .btn--ghost:hover { border-color: rgba(255,255,255,0.22); }
   .btn .arrow { transition: transform var(--mk-dur-2) var(--mk-ease-out); }
-  @media (hover: hover) { .btn:hover .arrow { transform: translateX(3px); } }
+  @media (hover: hover) {
+    .btn--ghost:hover { border-color: rgba(255,255,255,0.22); }
+    .btn:hover .arrow { transform: translateX(3px); }
+  }
 
   /* ---------------- 能力卡（stagger） ---------------- */
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -311,6 +315,7 @@
     max-width: 380px;
     box-shadow: 0 24px 50px -24px rgba(0,0,0,0.9);
   }
+  .popover h3,
   .popover h4 { margin: 0 0 6px; font-size: 14px; }
   .popover p { margin: 0; font-size: 13px; color: var(--muted); }
 
@@ -322,7 +327,7 @@
     display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
   footer a { color: var(--muted); text-decoration: none; }
-  footer a:hover { color: var(--fg); }
+  @media (hover: hover) { footer a:hover { color: var(--fg); } }
 
   /* 代码标注 */
   .tag {
@@ -355,6 +360,7 @@
     background: var(--card); padding: 22px; min-height: 168px;
     display: flex; flex-direction: column; justify-content: center; gap: 12px;
   }
+  .showcase h3,
   .showcase h4 { margin: 0; font-size: 15px; font-weight: 600; }
   .showcase p { margin: 0; font-size: 13px; color: var(--muted); }
 
@@ -654,7 +660,7 @@
       </p>
 
       <div class="showcase" style="margin-top:16px">
-        <h4>里程表（odometer）</h4>
+        <h3>里程表（odometer）</h3>
         <p>不逐帧重绘文本，只给每位数设一次 <span class="tag">translateY</span>，滑动交给 CSS。</p>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px">
           <div class="stat-v" style="display:flex;align-items:baseline">
@@ -728,7 +734,7 @@
         <button class="btn btn--ghost mk-press" @click="reset">重置全部</button>
       </div>
       <div v-show="popOpen" class="popover mk-pop">
-        <h4>为什么不用 JS 动画库</h4>
+        <h3>为什么不用 JS 动画库</h3>
         <p>进出场只需要「从初始态过渡到终态」。浏览器原生支持后，少一个依赖、少一次布局查询，还能自动跟随系统主题变化。</p>
       </div>
     </div>
@@ -770,7 +776,7 @@
 
       <div class="split-2" style="margin-top:16px">
         <div class="showcase">
-          <h4>点击涟漪</h4>
+          <h3>点击涟漪</h3>
           <p>在点击点插一个圆，动画结束自动移除节点。</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn btn--accent" v-mk-ripple>点我试试</button>
@@ -779,7 +785,7 @@
         </div>
 
         <div class="showcase">
-          <h4>弹性按压</h4>
+          <h3>弹性按压</h3>
           <p><span class="tag">--mk-ease-overshoot</span> 的回弹更明显，适合营销页主 CTA。</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn mk-squish">按住看看</button>
@@ -790,7 +796,7 @@
 
       <div class="split-2" style="margin-top:16px">
         <div class="showcase">
-          <h4>3D 翻转卡</h4>
+          <h3>3D 翻转卡</h3>
           <p>悬停整张卡绕 Y 轴翻面，两面都用 <span class="tag">backface-visibility</span> 裁掉背面。</p>
           <div class="mk-flip flip-card">
             <div class="mk-flip__inner">
@@ -805,7 +811,7 @@
         </div>
 
         <div class="showcase mk-group">
-          <h4>组内变暗</h4>
+          <h3>组内变暗</h3>
           <p>悬停某一项时其余降到 55% 不透明度，注意力被强制收敛。</p>
           <div class="group-demo">
             <div class="card mk-group__item"><h3>入场</h3></div>
@@ -855,14 +861,14 @@
         </div>
 
         <div class="showcase" style="min-height:210px">
-          <h4>流光渐变文字</h4>
+          <h3>流光渐变文字</h3>
           <p class="grad-demo mk-gradient-text">有分寸的动</p>
           <p style="margin-top:10px"><span class="tag">background-clip: text</span> + 位移渐变</p>
         </div>
       </div>
 
       <div class="showcase" style="margin-top:16px">
-        <h4>骨架屏微光</h4>
+        <h3>骨架屏微光</h3>
         <p>加载态不要用 spinner，用形状先占位，内容到位后位移不跳。</p>
         <div class="skeleton">
           <div class="sk-line mk-shimmer" style="width:78%"></div>
@@ -915,7 +921,7 @@
 
       <div class="split-2" style="margin-top:16px">
         <div class="showcase">
-          <h4>SVG 线条描绘</h4>
+          <h3>SVG 线条描绘</h3>
           <div class="draw-wrap">
             <svg width="150" height="100" viewBox="0 0 150 100" v-mk-draw="{ len: 420 }">
               <path d="M8 84 L52 40 L86 68 L142 12" />
@@ -928,7 +934,7 @@
         </div>
 
         <div class="showcase">
-          <h4>模糊入场</h4>
+          <h3>模糊入场</h3>
           <div class="mk-enter mk-enter--blur" v-mk-enter="{ variant: 'blur' }">
             <div class="blur-demo">blur 12px → 0 <span>比纯位移更「贵气」</span></div>
           </div>
@@ -937,7 +943,7 @@
       </div>
 
       <div class="showcase" style="margin-top:16px">
-        <h4>逐词拆分入场</h4>
+        <h3>逐词拆分入场</h3>
         <p class="split-demo" v-mk-split="'word'">好的动效不是让元素飞起来，而是让人知道东西从哪来。</p>
         <p style="margin-top:12px">
           <span class="tag">v-mk-split="'word'"</span>
@@ -960,7 +966,7 @@
 
       <!-- Dock -->
       <div class="showcase" style="margin-bottom:16px">
-        <h4>停靠栏放大</h4>
+        <h3>停靠栏放大</h3>
         <p>
           指针横向移动时，最近的图标最大，左右按<span class="tag">平方衰减</span>小下去。
           JS 只写 <span class="tag">--mk-dock-s</span>，一个公式管一整排。
@@ -979,7 +985,7 @@
       <div class="split-2">
         <!-- Segmented -->
         <div class="showcase">
-          <h4>分段控件</h4>
+          <h3>分段控件</h3>
           <p>胶囊滑过去，而不是各选项自己亮一下 —— 滑动本身说明"从哪来到哪去"。</p>
           <div class="mk-seg" v-mk-seg="{ onChange: (i) => (segOn = i) }">
             <span class="mk-seg__pill"></span>
@@ -995,7 +1001,7 @@
 
         <!-- Scramble -->
         <div class="showcase">
-          <h4>乱序解码</h4>
+          <h3>乱序解码</h3>
           <p>从一堆乱码里"解"成正文，左边先定，右边还在抖。</p>
           <div class="scramble-stage mk-scramble" v-mk-scramble="scrambleWord"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
@@ -1007,7 +1013,7 @@
 
       <!-- Scroll stack -->
       <div class="showcase" style="margin-top:16px">
-        <h4>滚动堆叠</h4>
+        <h3>滚动堆叠</h3>
         <p>
           每张 <span class="tag">position: sticky</span>，<span class="tag">top</span> 逐张错开，
           滚到底时压成一叠牌。只粘住、不缩放 —— 一缩放高度也在变，后面的卡会跟着跳。
@@ -1038,7 +1044,7 @@
 
       <div class="split-2">
         <div class="showcase">
-          <h4>堆叠轻提示（Sonner 手感）</h4>
+          <h3>堆叠轻提示（Sonner 手感）</h3>
           <p>连续点下面按钮叠几条；鼠标移上整摞展开并暂停计时，横向一甩消除。</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
             <button class="btn btn--accent mk-press" style="padding:8px 14px;font-size:13px" @click="pushStackToast(false)">+ 推一条提示</button>
@@ -1056,7 +1062,7 @@
         </div>
 
         <div class="showcase">
-          <h4>态变按钮（Family / Linear 手感）</h4>
+          <h3>态变按钮（Family / Linear 手感）</h3>
           <p>四态叠在同一个 grid 格子里：切换全程宽度像素级不变，60ms 接口也会撑满 400ms 不闪屏。</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px">
             <button type="button" class="btn btn--accent mk-press" v-mk-state-btn="runOkAction">
@@ -1078,7 +1084,7 @@
 
       <div class="split-2" style="margin-top:18px">
         <div class="showcase">
-          <h4>滚动长大（CSS 原生）</h4>
+          <h3>滚动长大（CSS 原生）</h3>
           <div class="mk-scroll-grow" style="height:110px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,rgba(90,160,255,0.18),rgba(184,255,61,0.14));border:1px solid var(--line)">
             <small style="color:var(--muted)">滚过我</small>
           </div>
@@ -1086,7 +1092,7 @@
         </div>
 
         <div class="showcase">
-          <h4>单条轻提示</h4>
+          <h3>单条轻提示</h3>
           <p>从下方 16px 弹入，收起时反向。不打断操作。</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button class="btn mk-press" @click="toast">显示提示</button>

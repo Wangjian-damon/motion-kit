@@ -6,8 +6,9 @@ MotionKit 是两件事的合体：
 
 ## 可用项目级 Skills
 
-- `.agents/skills/motion-kit-curator/SKILL.md`：外部动效采集、过六道关卡、逆向抽八栏卡片与入库维护。
-- `.agents/skills/motion-kit-apply/SKILL.md`：按六大性质检索资产并在任意技术栈中零幻觉复现。
+- `.agents/skills/motion-kit-apply/SKILL.md`：日常 UI 工艺与动效默认宪法（Step 0）+ 按 Product Core / Showcase 两档与六大性质检索资产并在任意技术栈中零幻觉复现。
+- `.agents/skills/motion-kit-review/SKILL.md`：已有页面与组件的分级审查（先跑 `motion-kit lint` 确定性扫描，再按 P0/P1/P2 与 Break-UI 压测做精修）。
+- `.agents/skills/motion-kit-curator/SKILL.md`：外部动效采集、过六道关卡、逆向抽八栏卡片与入库维护（仅仓库维护用，不随外部 `install` 分发）。
 
 ## 核心红线
 

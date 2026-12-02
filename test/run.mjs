@@ -21,8 +21,10 @@ import { nextButtonState, loadingRemaining } from '../src/core/state-button.js';
 import { barRatio, barStagger, valueDelta, sparklineGeometry } from '../src/core/data.js';
 import { cappedDpr, advanceSimTime, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions } from '../src/core/shader.js';
 import { tooltipDelay, clampHeight, pillStateSpec, scrollFadeStops, voiceBarHeight, isNearBottom } from '../src/core/ui-motion.js';
+import fs from 'node:fs';
 import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
 import { handleMcpMessage, formatParametricOverride } from '../bin/mcp.mjs';
+import { lintSource, formatLintReport, getUiCraftBaseline } from '../src/lint.js';
 
 let pass = 0;
 const t = (name, fn) => {
@@ -1250,7 +1252,7 @@ t('MCP Server：initialize / tools/list / search / get(含自定义调参注入)
   assert.equal(init.result.serverInfo.name, 'motion-kit');
 
   const list = handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, registry);
-  assert.equal(list.result.tools.length, 3);
+  assert.equal(list.result.tools.length, 5);
 
   const search = handleMcpMessage({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_motion_specs', arguments: { query: 'globe', layer: 'webgl' } } }, registry);
   assert.ok(search.result.content[0].text.includes('shader-globe'));
@@ -1266,11 +1268,112 @@ t('MCP Server：initialize / tools/list / search / get(含自定义调参注入)
 
   const presets = handleMcpMessage({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'list_motion_presets', arguments: {} } }, registry);
   assert.ok(presets.result.content[0].text.includes('webgl-3d'));
+  assert.ok(presets.result.content[0].text.includes('[Product Core]') && presets.result.content[0].text.includes('[Showcase]'));
+
+  const baselineEn = handleMcpMessage({ jsonrpc: '2.0', id: 51, method: 'tools/call', params: { name: 'get_ui_craft_baseline', arguments: {} } }, registry);
+  assert.equal(/[\u4e00-\u9fff]/.test(baselineEn.result.content[0].text), false, 'baseline 默认英文不含中文');
+  assert.equal(PRIVATE_ID_RE.test(baselineEn.result.content[0].text), false, 'baseline 不泄露私有标识');
+
+  const baselineZh = handleMcpMessage({ jsonrpc: '2.0', id: 52, method: 'tools/call', params: { name: 'get_ui_craft_baseline', arguments: { lang: 'zh' } } }, registry);
+  assert.ok(/[\u4e00-\u9fff]/.test(baselineZh.result.content[0].text), 'baseline lang=zh 应返回中文');
+  assert.equal(PRIVATE_ID_RE.test(baselineZh.result.content[0].text), false, 'baseline zh 不泄露私有标识');
+
+  const auditBad = handleMcpMessage({
+    jsonrpc: '2.0',
+    id: 53,
+    method: 'tools/call',
+    params: { name: 'audit_ui_code', arguments: { filename: 'Modal.css', code: '.modal:hover { transition: all 600ms ease-in; transform: scale(0) }' } },
+  }, registry);
+  const auditText = auditBad.result.content[0].text;
+  assert.ok(auditText.includes('no-unscoped-hover') && auditText.includes('no-transition-all') && auditText.includes('no-scale-zero'));
+
+  const auditEmpty = handleMcpMessage({ jsonrpc: '2.0', id: 54, method: 'tools/call', params: { name: 'audit_ui_code', arguments: { code: '   ' } } }, registry);
+  assert.equal(auditEmpty.result.isError, true);
 
   const miss = handleMcpMessage({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'get_motion_spec', arguments: { id: 'not-exist' } } }, registry);
   assert.equal(miss.result.isError, true);
 
   assert.equal(formatParametricOverride({ tempoScale: 1, intensity: 1 }), '');
+});
+
+console.log('\n静态 UI 工艺与动效审计（lint.js）');
+
+t('lintSource(CSS)：精准捕获常见违规且不漏掉无分号末尾声明', () => {
+  const css = [
+    '.dialog:hover { color: red; }',
+    '.panel {',
+    '  transition: all 600ms ease-in;',
+    '  transition-property: height;',
+    '  background: linear-gradient(135deg, #6366f1, #3b82f6);',
+    '  transform: scale(0)',
+    '}',
+  ].join('\n');
+  const res = lintSource(css, { filename: 'dialog.css' });
+  const rules = new Set(res.findings.map((f) => f.rule));
+  assert.ok(rules.has('no-unscoped-hover'));
+  assert.ok(rules.has('no-transition-all'));
+  assert.ok(rules.has('max-ui-duration'));
+  assert.ok(rules.has('no-ease-in-enter'));
+  assert.ok(rules.has('no-layout-transition'));
+  assert.ok(rules.has('anti-slop-patterns'));
+  assert.ok(rules.has('no-scale-zero'));
+  assert.ok(rules.has('require-reduced-motion'));
+  assert.equal(res.summary.total, res.findings.length);
+});
+
+t('lintSource(CSS)：合法写法、注释示例与行级抑制零误报', () => {
+  const css = [
+    '/* 反例说明：不要写 transition: all 800ms ease-in; transform: scale(0); */',
+    '.bar { transform: scaleX(0); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 500ms; }',
+    '.panel.is-closing { transition: opacity 160ms ease-in; }',
+    '.card { transition: border-color 180ms ease-in-out, opacity 180ms ease-out; line-height: 1.5; }',
+    '.acc { /* motion-kit-ignore no-layout-transition */ transition: height 240ms ease-out; }',
+    '@media (hover: hover) { .card:hover { transform: translateY(-2px); } }',
+    '@media (prefers-reduced-motion: reduce) { .bar, .panel, .card, .card:hover, .acc { transition-duration: 1ms; transform: none; } }',
+  ].join('\n');
+  const res = lintSource(css, { filename: 'clean.css' });
+  assert.equal(res.findings.length, 0, JSON.stringify(res.findings));
+});
+
+t('lintSource(React/Vue/Tailwind)：捕获截断缺 min-w-0、AI 套路、跳级标题与 Vue <style> 行号', () => {
+  const vue = [
+    '<template>',
+    '  <div class="flex">',
+    '    <span class="flex-1 truncate">Very long title</span>',
+    '    <span class="flex-1 min-w-0 truncate">Safe title</span>',
+    '  </div>',
+    '  <div class="bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-700 scale-0 ease-in">',
+    '    <div class="pointer-events-none absolute rounded-full blur-3xl"></div>',
+    '    <h1>Hero</h1>',
+    '    <h4>Skipped Heading</h4>',
+    '  </div>',
+    '</template>',
+    '<style>',
+    '.btn:hover { opacity: 0.8; }',
+    '</style>',
+  ].join('\n');
+  const res = lintSource(vue, { filename: 'Card.vue', lang: 'zh' });
+  const rules = new Set(res.findings.map((f) => f.rule));
+  assert.ok(rules.has('truncate-needs-min-w-0'));
+  assert.equal(res.findings.filter((f) => f.rule === 'truncate-needs-min-w-0').length, 1, '带 min-w-0 的行不应误报');
+  assert.ok(rules.has('no-transition-all'));
+  assert.ok(rules.has('max-ui-duration'));
+  assert.ok(rules.has('no-scale-zero'));
+  assert.ok(rules.has('no-ease-in-enter'));
+  assert.ok(rules.has('anti-slop-patterns'));
+  const hoverFinding = res.findings.find((f) => f.rule === 'no-unscoped-hover');
+  assert.ok(hoverFinding && hoverFinding.line === 13, `Vue <style> 行号应为 13，实际 ${hoverFinding?.line}`);
+  const report = formatLintReport(res, { lang: 'zh' });
+  assert.ok(report.includes('Card.vue') && report.includes('P1'));
+});
+
+t('对外双 Skill（apply & review）与 Craft Baseline 均零私有标识泄露', () => {
+  const applyMd = fs.readFileSync(new URL('../.agents/skills/motion-kit-apply/SKILL.md', import.meta.url), 'utf8');
+  const reviewMd = fs.readFileSync(new URL('../.agents/skills/motion-kit-review/SKILL.md', import.meta.url), 'utf8');
+  assert.equal(PRIVATE_ID_RE.test(applyMd), false, 'motion-kit-apply SKILL.md 泄露私有标识');
+  assert.equal(PRIVATE_ID_RE.test(reviewMd), false, 'motion-kit-review SKILL.md 泄露私有标识');
+  assert.ok(getUiCraftBaseline('en').includes('cubic-bezier(0.22, 1, 0.36, 1)'));
+  assert.ok(getUiCraftBaseline('zh').includes('tabular-nums'));
 });
 
 t('validateCard：第 8 栏泄露本库私有类名会被拦截', () => {

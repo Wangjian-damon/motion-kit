@@ -488,6 +488,7 @@
   margin: calc(var(--mk-cursor-size, 30px) / -2) 0 0 calc(var(--mk-cursor-size, 30px) / -2);
   border: 1px solid var(--mk-cursor-color, rgba(184, 255, 61, 0.75));
   border-radius: 50%;
+  /* motion-kit-ignore no-layout-transition — 光标外圈保持 1px 清晰描边，避免 scale 放大描边发糊 */
   transition:
     width var(--mk-dur-2) var(--mk-ease-out),
     height var(--mk-dur-2) var(--mk-ease-out),

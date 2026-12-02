@@ -1,41 +1,92 @@
 ---
 name: motion-kit-apply
 description: >-
-  Automatically apply battle-tested, framework-agnostic UI motion, gesture,
-  transition, and liquid glass specifications in ANY project (React, Vue,
-  Tailwind, Taro, Flutter, SwiftUI, or vanilla web). Activate automatically
-  whenever the user asks to build or polish interactive UI effects such as
-  bottom sheets, snap sheets, swipe actions, pull-to-refresh, tap/press
-  feedback, long-press, context menus, edge-back gestures, sticky headers,
-  segmented controls, detent sliders, dock magnification, number count-up /
-  odometer, text reveal / split animations, ripples, popovers, shared-element
-  transitions, or liquid glass / edge refraction — even if the user never
-  mentions MotionKit by name.
+  Product-grade UI craft, anti-AI-slop discipline, and framework-agnostic motion
+  specifications for ANY frontend stack (React, Vue, Tailwind, Taro, Mini Program,
+  Flutter, SwiftUI, or vanilla HTML/CSS). Activate automatically whenever building
+  or polishing UI components, pages, modals, drawers, dropdowns, forms, dashboards,
+  AI chat/voice interfaces, data visualizations, or interactive animations — including
+  state buttons, toast stacks, fluid-height containers, tooltip groups, dynamic pills,
+  scroll fades, AI streaming text, voice waves, live table flashes, count-up/odometer,
+  bottom/snap sheets, swipe/pull/edge-back gestures, shared-element transitions,
+  liquid glass refraction, or 3D/WebGL visuals — even if MotionKit is never mentioned.
 ---
 
-# MotionKit 跨平台动效自动复用指南 (Apply)
+# MotionKit · UI Craft & Cross-Platform Motion Guide (Apply)
 
-这是一个**自包含、完全去库化**的跨平台动效资产 Skill。用户提出任何交互动效需求时，**无需用户手动复制提示词或提及 MotionKit**，直接按以下三步自动取用并落地到当前项目技术栈：
+This is a **self-contained, zero-library-leak** skill that combines two layers:
+1. **Always-on UI Craft & Motion Baseline (Step 0)** — ensures every everyday component, dialog, list, form, and dashboard looks intentional, feels physically right, and survives real-world edge cases.
+2. **66 Cross-Platform Motion Specs (Steps 1–3)** — progressive-disclosure physics constants, state machines, degradation contracts, and browser pitfall protections loaded only on demand.
 
-## 1. 按「性质」速查资产索引
+---
 
-先读取 [references/registry-index.md](./references/registry-index.md)，按交互意图定位最匹配的卡片 `id`：
+## Step 0 · UI Craft & Motion Baseline (Always Active)
 
-- **反馈**（输入是否被接收）：`tap` / `ripple` / `long-press` / `context-menu` / `glass-tap`
-- **连续**（元素变形与层级连贯）：`bottom-sheet` / `pop` / `shared-element` / `seg`
-- **方向**（空间来去隐喻）：`edge-back` / `swipe` / `sticky-title`
-- **权重**（跟手阻尼、惯性与阈值）：`pull-refresh` / `detent` / `dock` / `snap-sheet`
-- **材质**（玻璃、折射、高光）：`glass-base` / `refraction`
-- **节奏**（多元素进场时序）：`enter` / `count-up` / `split`
+Apply these defaults to **every** UI you build or edit — even when no specific effect card is needed. When working inside an existing codebase or brand system (`DESIGN.md`, Tailwind tokens, Figma spec), inherit its palette and typography; use these rules as craft, physics, and resilience standards.
 
-## 2. 按需读取单张去库化消费卡
+### 1. Motion Restraint & Physics
+- **Decide whether to animate before how**: high-frequency interactions (typing, tab switching, bulk checkboxes, rapid filtering) use **no animation or ≤100ms**; reserve transitions (`160–300ms`) for low-frequency state changes (modals, drawers, toasts, destructive confirmations).
+- **Tempo scale**: `80ms` press/color → `160ms` high-frequency micro-interaction cap → `240ms` default enter/popover → `380ms` panel/sheet. Routine UI transitions must stay **≤400ms**.
+- **Strict easing discipline**:
+  - Entrances & popovers: **must use `ease-out`** (default `cubic-bezier(0.22, 1, 0.36, 1)`). **Never use `ease-in` for entrances.**
+  - On-screen position/layout morphs: use `ease-in-out` (`cubic-bezier(0.65, 0, 0.35, 1)`).
+  - **Never use `linear`** for UI interaction transitions (only for continuous loaders/marquees).
+- **Restrained scale & anchor origin**: modals, dropdowns, and popovers **never start from `scale(0)`**. Start from `scale(0.95)` + `opacity: 0` and align `transform-origin` to the trigger element.
+- **Compositor-only & interruptible**:
+  - Animate `transform` and `opacity` only. **Never write `transition: all`**.
+  - Never transition layout properties (`width`, `height`, `top`, `left`). For accordions/expanding containers, use `grid-template-rows: 0fr -> 1fr` or a measured inner wrapper (`fluid-height` spec).
+  - Every interaction animation must be interruptible mid-flight. Clear entrance `transition-delay` once mounted so later hover/press feedback is never delayed.
+- **Pointer & reduced-motion hygiene**:
+  - Wrap **all** `:hover` rules in `@media (hover: hover)` so touch devices never get sticky hover states.
+  - Honor `prefers-reduced-motion: reduce` with the right contract: **reduce** core UI motion (1ms / zero displacement, keep subtle opacity fade), **turn off** decorative/3D animations, and **freeze** static glass/material surfaces (keep material styling, stop motion).
 
-只读取命中的 [references/effects/\<id\>.md](./references/effects/)。每张消费卡均已剥离框架样板代码与私有类名，直接包含：
-- **原理与精确常量**（如 `28%`、`0.55px/ms`、`480ms`、`6px blur`）
-- **硬要求与降级契约**（`prefers-reduced-motion` 下是“减”“关”还是“冻”，以及 `pointercancel` 等边界处理）
-- **可观测验收标准**与**禁止做法**
+### 2. Interface Craft & Edge-Case Resilience (Design Engineering)
+- **Subtle hierarchy**: prefer low-opacity hairlines and gentle elevation (`1px solid rgba(0, 0, 0, 0.08)` / `ring-1 ring-black/5` on light surfaces; `rgba(255, 255, 255, 0.10)` on dark surfaces) over harsh high-contrast borders.
+- **Stable numbers**: add `font-variant-numeric: tabular-nums` to all changing numbers (prices, counters, timers, table metrics, progress percentages) to eliminate horizontal jitter.
+- **Break-UI protection**: design for worst-case data, never ideal short mock strings:
+  - Long titles/usernames must explicitly use `truncate` or `line-clamp`, **and flex/grid children using truncation must include `min-w-0`**.
+  - Always handle **empty, loading, disabled, error, and `:focus-visible`** states, plus long-list scroll containment.
+  - On mobile/touch interfaces, interactive hit targets must be **≥44×44px** (do not bloat dense desktop toolbars unnecessarily).
 
-## 3. 零幻觉翻译到目标技术栈
+### 3. Anti-AI-Slop Floor
+Unless explicitly requested by the user or required by an existing brand spec, **never generate**:
+- Cliché purple-to-blue gradients, meaningless diffuse glow blobs, or gratuitous glassmorphism stacked on ordinary business cards.
+- Cookie-cutter "3 centered columns + soft circular icon + heading + 2 filler sentences" feature grids.
+- Decorative pills/badges and emoji scattered across headings, labels, or buttons.
+- Cramped inner padding or skipped semantic heading levels (e.g., `h1` jumping straight to `h4`).
 
-- 将消费卡中的物理模型、状态机与常量直接翻译为当前项目所用的技术栈（React / Vue / Tailwind / Taro / Flutter / SwiftUI / 原生 CSS+JS）。
-- 严格克制：不引入多余重型动画运行时；逐条对照「验收」与「禁止做法」自检后再交付。
+---
+
+## Step 1 · Route by Tier & Nature (Load Specs Only When Relevant)
+
+When the task involves specific interactive motions, gestures, AI interfaces, data visuals, or spatial surfaces, read [references/registry-index.md](./references/registry-index.md) and match the exact `id`.
+
+**Respect the two-tier boundary — do not inject showcase flair into routine business UI:**
+- **Tier 1 · Product Core (Default for Apps, SaaS, Forms, AI Chat, Mobile)**: `motion` and `mobile` layers.
+  - **Feedback**: `tap`, `ripple`, `long-press`, `context-menu`, `state-button`, `tooltip-group`, `cell-flash`, `voice-wave`
+  - **Continuity**: `bottom-sheet`, `pop`, `seg`, `shared-element`, `toast-stack`, `fluid-height`, `dynamic-pill`
+  - **Direction**: `edge-back`, `swipe`, `sticky-title`, `scroll-fade`
+  - **Weight**: `pull-refresh`, `detent`, `dock`, `snap-sheet`, `rubber-band`, `magnetic`
+  - **Rhythm**: `enter`, `count-up`, `split`, `bar-grow`, `sparkline-draw`, `ai-stream`, `scramble`
+- **Tier 2 · Showcase / Spatial / Shaders (Opt-in Only — use only when explicitly requested or building a creative/marketing showcase)**:
+  - **Glass (`glass`)**: `glass-base`, `refraction`, `glass-tap`
+  - **True Z-axis 3D (`3d`)**: `depth`, `tilt`, `spotlight`, `card-deck`, `coverflow`, `book-3d`, `holo-card`, `flip-clock`, `bar-3d`, `fold`, `fan`, `ring`, `sphere`, `orbit`, `tunnel`
+  - **Native WebGL Shaders (`webgl`, 0 Three.js)**: `shader-aurora`, `shader-orb`, `shader-ripple`, `shader-globe`, `shader-terrain`, `shader-metaballs`, `shader-dna`, `shader-particles`, `shader-torus`
+  - **Playful (`fun`)**: `confetti`, `blob`, `border-run`, `bounce-text`, `cube`, `glitch`, `mgrid`
+
+---
+
+## Step 2 · Read Only the Matched Consumer Card
+
+Open only the matched [references/effects/\<id\>.md](./references/effects/) file(s). Each consumer card is stripped of library boilerplate and private identifiers, giving you:
+- **Core physics principle & exact constants** (e.g., `28%`, `0.55px/ms`, `480ms`, `400ms` min loading, `6px` blur)
+- **Hard constraints & degradation contract** (`prefers-reduced-motion`, `pointercancel`, Safari/iOS quirks)
+- **Observable acceptance criteria** and **anti-patterns to avoid**
+
+---
+
+## Step 3 · Zero-Hallucination Translation & Pre-Ship Check
+
+1. Translate the baseline rules and matched spec constants natively into the project's stack (React, Vue, Tailwind, Taro, Mini Program, Flutter, SwiftUI, or vanilla CSS/JS) — never pull in heavy animation runtimes unless the project already uses them.
+2. Never emit private library class or variable names from any reference repo.
+3. Before finishing substantial UI work, verify against Step 0 and card acceptance criteria — or run `motion-kit lint <path>` / activate `motion-kit-review` to catch static issues objectively.

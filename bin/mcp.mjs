@@ -6,10 +6,12 @@
  *   npx github:wangjian-damon/motion-kit mcp
  *   node bin/mcp.mjs
  *
- * 提供 3 个极省 Token 的按需检索工具：
- *   1. search_motion_specs  — 按中英文关键词、场景、性质或代码层检索 66 张动效卡
- *   2. get_motion_spec      — 按 id 读取完整去库化实现规范 + 可选自定义参数覆盖（品牌色/节奏/强度）
- *   3. list_motion_presets  — 列出精选场景套件（AI 对话、原生 WebGL 3D、液态玻璃、移动端手势等）
+ * 提供 5 个极省 Token 的按需检索与审计工具：
+ *   1. search_motion_specs   — 按中英文关键词、场景、性质或代码层检索 66 张动效卡
+ *   2. get_motion_spec       — 按 id 读取完整去库化实现规范 + 可选自定义参数覆盖（品牌色/节奏/强度）
+ *   3. list_motion_presets   — 列出精选场景套件（区分 Product Core 日常业务层与 Showcase 展示层）
+ *   4. get_ui_craft_baseline — 获取精简版 UI 工艺、动效克制与反 AI 廉价味默认宪法
+ *   5. audit_ui_code         — 对 CSS / HTML / Vue / React / Tailwind 代码跑静态 P0/P1/P2 审计
  *
  * 兼容 Content-Length LSP 帧与换行分隔 JSON-RPC 2.0（适配 Claude Code / Cursor / Antigravity / Windsurf）。
  */
@@ -17,19 +19,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lintSource, formatLintReport, getUiCraftBaseline } from '../src/lint.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const REGISTRY_PATH = path.join(ROOT, 'dist', 'registry.json');
 
 export const MCP_PRESETS = [
-  { id: 'ai-interfaces', name: 'AI Chat & Voice Pack', ids: ['ai-stream', 'voice-wave', 'dynamic-pill', 'shader-orb', 'fluid-height'] },
-  { id: 'product-micro', name: 'Product Micro-Interactions', ids: ['tooltip-group', 'fluid-height', 'dynamic-pill', 'scroll-fade', 'state-button', 'toast-stack'] },
-  { id: 'webgl-3d', name: 'Native WebGL 3D Shaders (0 Three.js)', ids: ['shader-aurora', 'shader-orb', 'shader-ripple', 'shader-torus', 'shader-particles', 'shader-globe', 'shader-terrain', 'shader-metaballs', 'shader-dna'] },
-  { id: 'spatial-3d', name: '3D & Spatial Showcase', ids: ['shader-metaballs', 'shader-dna', 'shader-globe', 'shader-terrain', 'shader-torus', 'shader-particles', 'holo-card', 'card-deck', 'flip-clock', 'book-3d', 'coverflow', 'bar-3d'] },
-  { id: 'liquid-glass', name: 'Apple Liquid Glass', ids: ['glass-base', 'refraction', 'glass-tap'] },
-  { id: 'mobile-gestures', name: 'iOS Touch Gestures', ids: ['tap', 'long-press', 'context-menu', 'bottom-sheet', 'snap-sheet', 'swipe', 'pull-refresh', 'edge-back', 'rubber-band'] },
-  { id: 'saas-data', name: 'SaaS Data Dashboard', ids: ['bar-grow', 'bar-3d', 'cell-flash', 'sparkline-draw', 'count-up', 'state-button', 'toast-stack'] },
+  { id: 'product-micro', tier: 'product', name: 'Product Micro-Interactions', ids: ['tooltip-group', 'fluid-height', 'dynamic-pill', 'scroll-fade', 'state-button', 'toast-stack'] },
+  { id: 'ai-interfaces', tier: 'product', name: 'AI Chat & Voice Pack', ids: ['ai-stream', 'voice-wave', 'dynamic-pill', 'shader-orb', 'fluid-height'] },
+  { id: 'mobile-gestures', tier: 'product', name: 'iOS Touch Gestures', ids: ['tap', 'long-press', 'context-menu', 'bottom-sheet', 'snap-sheet', 'swipe', 'pull-refresh', 'edge-back', 'rubber-band'] },
+  { id: 'saas-data', tier: 'product', name: 'SaaS Data Dashboard', ids: ['bar-grow', 'bar-3d', 'cell-flash', 'sparkline-draw', 'count-up', 'state-button', 'toast-stack'] },
+  { id: 'liquid-glass', tier: 'showcase', name: 'Apple Liquid Glass', ids: ['glass-base', 'refraction', 'glass-tap'] },
+  { id: 'spatial-3d', tier: 'showcase', name: '3D & Spatial Showcase', ids: ['shader-metaballs', 'shader-dna', 'shader-globe', 'shader-terrain', 'shader-torus', 'shader-particles', 'holo-card', 'card-deck', 'flip-clock', 'book-3d', 'coverflow', 'bar-3d'] },
+  { id: 'webgl-3d', tier: 'showcase', name: 'Native WebGL 3D Shaders (0 Three.js)', ids: ['shader-aurora', 'shader-orb', 'shader-ripple', 'shader-torus', 'shader-particles', 'shader-globe', 'shader-terrain', 'shader-metaballs', 'shader-dna'] },
 ];
 
 const NATURE_ALIAS = {
@@ -82,8 +85,31 @@ export const MCP_TOOLS = [
   },
   {
     name: 'list_motion_presets',
-    description: 'List curated MotionKit scenario bundles (AI interfaces, native WebGL 3D shaders, Liquid Glass, mobile gestures, SaaS dashboards).',
+    description: 'List curated MotionKit scenario bundles grouped into Product Core (everyday UI) and Showcase (opt-in spatial/glass/3D).',
     inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'get_ui_craft_baseline',
+    description: 'Return the concise, framework-agnostic MotionKit UI Craft & Motion Engineering baseline (restraint rules, easing/duration scale, edge-case resilience, and anti-AI-slop floor).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        lang: { type: 'string', enum: ['en', 'zh'], description: 'Output language (default "en")' },
+      },
+    },
+  },
+  {
+    name: 'audit_ui_code',
+    description: 'Statically audit CSS, HTML, Vue, JSX/TSX, or Tailwind code for P0/P1/P2 UI craft and motion defects (transition: all, layout transitions, scale(0), ease-in entrances, unscoped :hover, missing prefers-reduced-motion, sluggish >450ms transitions, flex truncate without min-w-0, and AI-slop tropes).',
+    inputSchema: {
+      type: 'object',
+      required: ['code'],
+      properties: {
+        code: { type: 'string', description: 'Source code or stylesheet text to audit' },
+        filename: { type: 'string', description: 'Optional filename hint (e.g., "Modal.tsx", "Card.vue", "styles.css")' },
+        lang: { type: 'string', enum: ['en', 'zh'], description: 'Report language (default "en")' },
+      },
+    },
   },
 ];
 
@@ -137,8 +163,27 @@ export function handleMcpMessage(msg, registry) {
     const args = params?.arguments || {};
 
     if (toolName === 'list_motion_presets') {
-      const text = MCP_PRESETS.map((p) => `- **${p.id}** (${p.name}): ${p.ids.join(', ')}`).join('\n');
+      const text = MCP_PRESETS.map((p) => `- [${p.tier === 'product' ? 'Product Core' : 'Showcase'}] **${p.id}** (${p.name}): ${p.ids.join(', ')}`).join('\n');
       return ok({ content: [{ type: 'text', text }] });
+    }
+
+    if (toolName === 'get_ui_craft_baseline') {
+      const text = getUiCraftBaseline(args.lang || 'en');
+      return ok({ content: [{ type: 'text', text }] });
+    }
+
+    if (toolName === 'audit_ui_code') {
+      const code = String(args.code || '');
+      if (!code.trim()) {
+        return ok({
+          isError: true,
+          content: [{ type: 'text', text: 'Missing required parameter "code".' }],
+        });
+      }
+      const lang = args.lang || 'en';
+      const result = lintSource(code, { filename: String(args.filename || ''), lang });
+      const report = formatLintReport(result, { lang });
+      return ok({ content: [{ type: 'text', text: report }] });
     }
 
     if (toolName === 'search_motion_specs') {

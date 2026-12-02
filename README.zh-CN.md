@@ -6,7 +6,7 @@
 [![AI Effect Cards](https://img.shields.io/badge/AI%20动效资产卡-66%20张实时可交互-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)
 [![Native WebGL 3D](https://img.shields.io/badge/原生%20WebGL%203D-9%20款%20(0%20Three.js)-a78bfa.svg)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)
 [![Zero Runtime](https://img.shields.io/badge/运行时依赖-0-22c55e.svg)](#方式-2作为零依赖前端原语引入vue-3--taro--原生-web)
-[![Tests](https://img.shields.io/badge/Tests-152%20passing-22c55e.svg)](#开发与校验)
+[![Tests](https://img.shields.io/badge/Tests-157%20passing-22c55e.svg)](#开发与校验)
 
 <p align="center">
   <a href="https://wangjian-damon.github.io/motion-kit/demo/?lang=zh">
@@ -55,19 +55,23 @@
 
 ## 快速开始
 
-### 方式 1：作为 AI 动效资产使用（推荐，任意技术栈，一行安装）
+### 方式 1：作为 AI UI 工艺与动效 Skills 安装（推荐，任意技术栈，一行安装）
 
-执行一次安装，本机所有项目里的 AI Agent（**Cursor / Claude Code / Antigravity / Codex**）在遇到动效、手势、AI 对话流、数据看板、液态玻璃或 WebGL 3D 需求时，会自动按 MotionKit 标准复现，**无需手动复制提示词**：
+执行一次安装，本机所有项目里的 AI Agent（**Cursor / Claude Code / Antigravity / Codex**）即同时获得 **`motion-kit-apply`**（日常写 UI 立刻生效的工艺与动效物理底线 + 反 AI 模板味 + 66 张跨平台动效规格）和 **`motion-kit-review`**（交付前 P0/P1/P2 分级审查 + Break-UI 抗压自检 + 静态 Lint 引导）：
 
 ```bash
-# 全局安装（无需克隆仓库，自动探测本机 Agent）
+# 全局安装双 Skill（motion-kit-apply + motion-kit-review，无需克隆仓库）
 npx github:wangjian-damon/motion-kit install
 
 # 团队项目级安装（写入当前仓库 .agents/skills/，随 Git 共享）
 npx github:wangjian-damon/motion-kit install --project
 
+# 对任意前端项目跑零依赖静态 UI 工艺与动效审计（抓 P0/P1/P2 问题）
+npx github:wangjian-damon/motion-kit lint ./src --lang zh
+
 # 兼容开放 Skills 生态
 npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
+npx skills add wangjian-damon/motion-kit --skill motion-kit-review
 
 # 终端速查 & 直接导出某张卡的去库化 Prompt
 npx github:wangjian-damon/motion-kit list
@@ -76,9 +80,9 @@ npx github:wangjian-damon/motion-kit show shader-globe
 
 也可以直接把 [`https://wangjian-damon.github.io/motion-kit/llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt) 喂给 **Cursor `@Docs`** / **Claude** / **Windsurf**。
 
-### 方式 2：作为零依赖 MCP Server 挂载（按需检索，0 常驻上下文浪费）
+### 方式 2：作为零依赖 MCP Server 挂载（按需检索 + 代码审计，0 上下文浪费）
 
-内置零依赖 stdio MCP Server（提供 `search_motion_specs`、`get_motion_spec` 自定义配色/速度/强度参数覆盖、`list_motion_presets` 三个工具）：
+内置零依赖 stdio MCP Server（提供 5 个工具：`search_motion_specs`、`get_motion_spec` 自定义参数覆盖、`list_motion_presets` 区分业务核心/展示层、`get_ui_craft_baseline` 工艺默认宪法、`audit_ui_code` 静态代码审计）：
 
 ```bash
 # Claude Code 一行挂载 MCP

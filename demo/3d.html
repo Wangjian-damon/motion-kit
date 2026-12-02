@@ -32,7 +32,7 @@
   .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff78dc; box-shadow: 0 0 0 4px rgba(255,120,220,0.14); }
   .top nav { display: flex; gap: 22px; font-size: 13.5px; }
   .top nav a { color: var(--muted); text-decoration: none; transition: color var(--mk-dur-2) var(--mk-ease-out); }
-  .top nav a:hover { color: var(--fg); }
+  @media (hover: hover) { .top nav a:hover { color: var(--fg); } }
   .top nav a.is-here { color: #ff78dc; }
   @media (max-width: 700px) { .top nav { display: none; } }
 
@@ -118,8 +118,10 @@
     display: grid; place-items: center;
     opacity: 0; transition: opacity var(--mk-dur-2) var(--mk-ease-out), color var(--mk-dur-2) var(--mk-ease-out);
   }
-  @media (hover: hover) { .sc:hover .sc__replay { opacity: 1; } }
-  .sc__replay:hover { color: #ff78dc; }
+  @media (hover: hover) {
+    .sc:hover .sc__replay { opacity: 1; }
+    .sc__replay:hover { color: #ff78dc; }
+  }
   @media (hover: none) { .sc__replay { opacity: 1; } }
 
   /* ---------------- 各场景自己的舞台 ---------------- */
@@ -159,7 +161,7 @@
     width: 100%; border-radius: 14px; padding: 16px 18px;
     border: 1px solid var(--line); background: rgba(255,255,255,0.025);
   }
-  .fold-card h4 { margin: 0; font-size: 14px; font-weight: 600; }
+  .fold-card h3 { margin: 0; font-size: 14px; font-weight: 600; }
   .fold-card .mk-fold__head small { color: var(--muted); font-size: 11.5px; }
   .fold-card .mk-fold__panel { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line); }
   .fold-card .mk-fold__panel p { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
@@ -187,7 +189,7 @@
     background: rgba(7,9,13,0.72); color: var(--fg); font: 550 11.5px/1 inherit;
     padding: 7px 11px; border-radius: 8px;
   }
-  .bar3d-btn:hover { border-color: rgba(184,255,61,0.55); color: #b8ff3d; }
+  @media (hover: hover) { .bar3d-btn:hover { border-color: rgba(184,255,61,0.55); color: #b8ff3d; } }
   .sc__badge {
     font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
     color: #b8ff3d; background: rgba(184,255,61,0.12);
@@ -239,7 +241,7 @@
         <div class="webgl-stage" id="shader-metaballs"></div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">01</span><h3 class="sc__t">WebGL 3D 液态水银融合球</h3><span class="sc__badge">NEW · WebGL 3D</span></div>
+        <div class="sc__row"><span class="sc__n">01</span><h2 class="sc__t">WebGL 3D 液态水银融合球</h2><span class="sc__badge">NEW · WebGL 3D</span></div>
         <p class="sc__d">多项式 Smooth-Min 将 5 颗 3D 轨道球与 1 颗随鼠标游走的引力液滴实时融合成拉丝水银，42 步射线步进 + 虹彩环境反射。</p>
         <code class="sc__tag">shaderMetaballs(host) · .mk-shader--metaballs</code>
         <div class="sc__asset" data-mk-assets="shader-metaballs"></div>
@@ -252,7 +254,7 @@
         <div class="webgl-stage" id="shader-dna"></div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">02</span><h3 class="sc__t">WebGL 3D DNA 双螺旋粒子链</h3><span class="sc__badge">NEW · WebGL 3D</span></div>
+        <div class="sc__row"><span class="sc__n">02</span><h2 class="sc__t">WebGL 3D DNA 双螺旋粒子链</h2><span class="sc__badge">NEW · WebGL 3D</span></div>
         <p class="sc__d">单次 gl.POINTS 渲染双螺旋主链与碱基横桥：静态 VBO 一次上传，顶点着色器并行自转斜倾，按景深自动区分前景高亮与后景柔焦。</p>
         <code class="sc__tag">shaderDna(host, { pairs: 44 })</code>
         <div class="sc__asset" data-mk-assets="shader-dna"></div>
@@ -276,7 +278,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">03</span><h3 class="sc__t">3D 全息折射炫彩卡</h3><span class="sc__badge">NEW · 3D</span></div>
+        <div class="sc__row"><span class="sc__n">03</span><h2 class="sc__t">3D 全息折射炫彩卡</h2><span class="sc__badge">NEW · 3D</span></div>
         <p class="sc__d">3D 倾斜角同步驱动彩虹光栅角度、背景偏移与镜面高光点，配合 color-dodge 混合与 translateZ(24px) 浮雕内容，还原实体烫金收藏卡。</p>
         <code class="sc__tag">holoCard(el, { max: 16 }) · .mk-holo</code>
         <div class="sc__asset" data-mk-assets="holo-card"></div>
@@ -307,7 +309,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">04</span><h3 class="sc__t">3D 物理甩牌堆叠卡组</h3><span class="sc__badge">NEW · 3D</span></div>
+        <div class="sc__row"><span class="sc__n">04</span><h2 class="sc__t">3D 物理甩牌堆叠卡组</h2><span class="sc__badge">NEW · 3D</span></div>
         <p class="sc__d">顶牌 1:1 跟手拖拽并耦合 3D 偏航与倾角，拉过阈值松手干脆飞出循环回底；显式兜底 pointercancel 防止系统手势打断卡死半空。</p>
         <code class="sc__tag">cardDeck(el, { threshold: 82 }) · .mk-deck</code>
         <div class="sc__asset" data-mk-assets="card-deck"></div>
@@ -320,7 +322,7 @@
         <div class="webgl-stage" id="shader-globe"></div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">05</span><h3 class="sc__t">WebGL 3D 交互全息地球</h3><span class="sc__badge">WebGL 3D</span></div>
+        <div class="sc__row"><span class="sc__n">05</span><h2 class="sc__t">WebGL 3D 交互全息地球</h2><span class="sc__badge">WebGL 3D</span></div>
         <p class="sc__d">零 Three.js、零地球贴图。用球面解析求交 z = √(R²-r²) 实时渲染经纬网格、点阵发光大陆、城市脉动信标与大气 Fresnel 辉光。</p>
         <code class="sc__tag">shaderGlobe(host) · .mk-shader--globe</code>
         <div class="sc__asset" data-mk-assets="shader-globe"></div>
@@ -333,7 +335,7 @@
         <div class="webgl-stage" id="shader-terrain"></div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">06</span><h3 class="sc__t">WebGL 3D 赛博地形波浪线框</h3><span class="sc__badge">WebGL 3D</span></div>
+        <div class="sc__row"><span class="sc__n">06</span><h2 class="sc__t">WebGL 3D 赛博地形波浪线框</h2><span class="sc__badge">WebGL 3D</span></div>
         <p class="sc__d">单次 gl.LINES 绘制 28×28 线框山脉：静态 VBO 一次上传，顶点着色器多频行波实时起伏并按海拔从深蓝渐变至荧光绿山脊。</p>
         <code class="sc__tag">shaderTerrain(host, { cols: 28, rows: 28 })</code>
         <div class="sc__asset" data-mk-assets="shader-terrain"></div>
@@ -347,7 +349,7 @@
         <div id="flip-clock"></div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">07</span><h3 class="sc__t">3D 机械翻页时钟 / 翻牌器</h3></div>
+        <div class="sc__row"><span class="sc__n">07</span><h2 class="sc__t">3D 机械翻页时钟 / 翻牌器</h2></div>
         <p class="sc__d">经典 Braun / 机场出发屏翻牌：四层结构两段 90° 接力下翻，经过中缝自动压暗折角阴影，且仅变动位触发翻折。</p>
         <code class="sc__tag">flipClock(el, { value, pad: 3 }) · .mk-flap</code>
         <div class="sc__asset" data-mk-assets="flip-clock"></div>
@@ -377,7 +379,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">08</span><h3 class="sc__t">3D 精装立书封面开合</h3></div>
+        <div class="sc__row"><span class="sc__n">08</span><h2 class="sc__t">3D 精装立书封面开合</h2></div>
         <p class="sc__d">封面、书脊、封底、纸纹书口与内页五面 preserve-3d 拼合：悬停封面微启 24° 邀请交互，点击绕左侧书脊平滑翻开 132° 展读。</p>
         <code class="sc__tag">book3d(el) · .mk-book</code>
         <div class="sc__asset" data-mk-assets="book-3d"></div>
@@ -390,7 +392,7 @@
         <div class="webgl-stage" id="shader-torus"></div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">09</span><h3 class="sc__t">WebGL 3D 液态扭环射线步进</h3><span class="sc__badge">WebGL 3D</span></div>
+        <div class="sc__row"><span class="sc__n">09</span><h2 class="sc__t">WebGL 3D 液态扭环射线步进</h2><span class="sc__badge">WebGL 3D</span></div>
         <p class="sc__d">零 Three.js、零网格顶点。一个全屏三角形里跑 44 步 SDF 射线步进 + 中心差分法线 + 虹彩 Fresnel，滑过鼠标平滑 3D 转向。</p>
         <code class="sc__tag">shaderTorus(host) · .mk-shader--torus</code>
         <div class="sc__asset" data-mk-assets="shader-torus"></div>
@@ -403,7 +405,7 @@
         <div class="webgl-stage" id="shader-particles"></div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">10</span><h3 class="sc__t">WebGL 3D GPU 星尘粒子星云</h3><span class="sc__badge">WebGL 3D</span></div>
+        <div class="sc__row"><span class="sc__n">10</span><h2 class="sc__t">WebGL 3D GPU 星尘粒子星云</h2><span class="sc__badge">WebGL 3D</span></div>
         <p class="sc__d">单次 gl.POINTS 渲染 1,500 颗三旋臂 3D 粒子：顶点着色器并行旋转与透视缩放，加法混合叠出星核辉光，离屏自动停帧。</p>
         <code class="sc__tag">shaderParticles(host, { count: 1500 })</code>
         <div class="sc__asset" data-mk-assets="shader-particles"></div>
@@ -424,7 +426,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">11</span><h3 class="sc__t">3D 封面流画廊</h3></div>
+        <div class="sc__row"><span class="sc__n">11</span><h2 class="sc__t">3D 封面流画廊</h2></div>
         <p class="sc__d">经典 Apple Cover Flow：中心卡前突正对，左右侧卡对称内扣 ±42° 依次隐入纵深。支持点击侧卡、横向轻拖与左右方向键。</p>
         <code class="sc__tag">coverflow(el, { active: 2 }) · .mk-coverflow</code>
         <div class="sc__asset" data-mk-assets="coverflow"></div>
@@ -440,7 +442,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">12</span><h3 class="sc__t">3D 等轴立体数据柱图</h3></div>
+        <div class="sc__row"><span class="sc__n">12</span><h2 class="sc__t">3D 等轴立体数据柱图</h2></div>
         <p class="sc__d">前/右/顶三面真 preserve-3d 拼合的实心立柱，三档受光阶差，改一个高度变量即整体平滑升降；数值标签反旋保持正面锐利。</p>
         <code class="sc__tag">bar3d(el, { values }) · .mk-bar3d</code>
         <div class="sc__asset" data-mk-assets="bar-3d"></div>
@@ -463,7 +465,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">13</span><h3 class="sc__t">景深卡片</h3></div>
+        <div class="sc__row"><span class="sc__n">13</span><h2 class="sc__t">景深卡片</h2></div>
         <p class="sc__d">容器按指针转，里面每层 translateZ 站在不同深度。位移差是透视算的，不是我写死的偏移。</p>
         <code class="sc__tag">trackTilt() · .mk-3d-layer</code>
         <div class="sc__asset" data-mk-assets="depth"></div>
@@ -479,7 +481,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">14</span><h3 class="sc__t">环形轮播</h3></div>
+        <div class="sc__row"><span class="sc__n">14</span><h2 class="sc__t">环形轮播</h2></div>
         <p class="sc__d">六张卡绕 Y 轴排成一圈，拖拽带惯性。拖拽角度和自动旋转写的是同一个变量，所以不会二次加速。</p>
         <code class="sc__tag">ring(el, { radius, auto })</code>
         <div class="sc__asset" data-mk-assets="ring"></div>
@@ -492,7 +494,7 @@
         <span class="mk-3d-text extrude">MOTION</span>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">15</span><h3 class="sc__t">等距挤出的立体字</h3></div>
+        <div class="sc__row"><span class="sc__n">15</span><h2 class="sc__t">等距挤出的立体字</h2></div>
         <p class="sc__d">十一层 text-shadow 沿同一向量叠起来就是厚度。悬停时向量翻号 —— 等于换了光源方向，字自己"转"过去。</p>
         <code class="sc__tag">.mk-3d-text · --mk-3d-text-side</code>
       </div>
@@ -506,7 +508,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">16</span><h3 class="sc__t">无限隧道</h3></div>
+        <div class="sc__row"><span class="sc__n">16</span><h2 class="sc__t">无限隧道</h2></div>
         <p class="sc__d">十圈同心框沿 Z 轴飞过来。错开靠负的 animation-delay，不靠各自不同的 transform —— 后者一改周期就得全重算。</p>
         <code class="sc__tag">tunnel(el) · .mk-tunnel__ring</code>
         <div class="sc__asset" data-mk-assets="tunnel"></div>
@@ -521,7 +523,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">17</span><h3 class="sc__t">点阵球体</h3></div>
+        <div class="sc__row"><span class="sc__n">17</span><h2 class="sc__t">点阵球体</h2></div>
         <p class="sc__d">斐波那契格点铺满球面，没有极点堆积。角度算一次写进变量，之后整球匀速自转，点不再动。</p>
         <code class="sc__tag">sphere(el, { count, radius })</code>
         <div class="sc__asset" data-mk-assets="sphere"></div>
@@ -540,7 +542,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">18</span><h3 class="sc__t">扇形卡组</h3></div>
+        <div class="sc__row"><span class="sc__n">18</span><h2 class="sc__t">扇形卡组</h2></div>
         <p class="sc__d">每张绕底边中点转，角度按"离中心多远"算 —— 中间那张永远是正的。张开是纯 CSS 悬停，一个系数搞定。</p>
         <code class="sc__tag">fan(el) · .mk-fan__card</code>
         <div class="sc__asset" data-mk-assets="fan"></div>
@@ -560,7 +562,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">19</span><h3 class="sc__t">轨道卫星</h3></div>
+        <div class="sc__row"><span class="sc__n">19</span><h2 class="sc__t">轨道卫星</h2></div>
         <p class="sc__d">公转后再反向自转一次，卫星才是正的 —— 少了这一步，它们会跟着一起倒转，字全倒着。</p>
         <code class="sc__tag">.mk-orbit · .mk-orbit__sat</code>
         <div class="sc__asset" data-mk-assets="orbit"></div>
@@ -586,7 +588,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">20</span><h3 class="sc__t">跟手立方体</h3></div>
+        <div class="sc__row"><span class="sc__n">20</span><h2 class="sc__t">跟手立方体</h2></div>
         <p class="sc__d">复用六面立方体，把自动旋转换成跟手。基准俯角 -18° 必须保留 —— 从正上方俯视立方体是什么都看不见的。</p>
         <code class="sc__tag">.mk-cube--manual</code>
       </div>
@@ -598,7 +600,7 @@
         <div class="mk-fold fold-card" id="fold">
           <div class="mk-fold__head">
             <div>
-              <h4>高级设置</h4>
+              <h3>高级设置</h3>
               <small>点这里展开</small>
             </div>
             <span class="mk-fold__chev">⌄</span>
@@ -610,7 +612,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">21</span><h3 class="sc__t">折纸面板</h3></div>
+        <div class="sc__row"><span class="sc__n">21</span><h2 class="sc__t">折纸面板</h2></div>
         <p class="sc__d">角度交给 CSS 的 .is-open，JS 只管状态和 aria。收起后面板设 inert —— 看不见的东西不该还能聚焦。</p>
         <code class="sc__tag">fold(el) · .mk-fold</code>
         <div class="sc__asset" data-mk-assets="fold"></div>
@@ -626,7 +628,7 @@
         </div>
       </div>
       <div class="sc__meta">
-        <div class="sc__row"><span class="sc__n">22</span><h3 class="sc__t">透视网格地面</h3></div>
+        <div class="sc__row"><span class="sc__n">22</span><h2 class="sc__t">透视网格地面</h2></div>
         <p class="sc__d">rotateX 压到地上的方格纸。动的是伪元素的 translateY 而非 background-position —— 后者每帧重绘被旋转的区域，低端机立刻掉帧。</p>
         <code class="sc__tag">.mk-grid-floor</code>
       </div>

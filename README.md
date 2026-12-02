@@ -6,7 +6,7 @@
 [![AI Effect Cards](https://img.shields.io/badge/AI%20Motion%20Specs-66%20Live-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)
 [![Native WebGL 3D](https://img.shields.io/badge/Native%20WebGL%203D-9%20Shaders%20(0%20Three.js)-a78bfa.svg)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)
 [![Zero Runtime](https://img.shields.io/badge/Runtime%20Deps-0-22c55e.svg)](#2-use-as-zero-dependency-primitives-vue-3--taro--vanilla-web)
-[![Tests](https://img.shields.io/badge/Tests-152%20passing-22c55e.svg)](#development--verification)
+[![Tests](https://img.shields.io/badge/Tests-157%20passing-22c55e.svg)](#development--verification)
 
 <p align="center">
   <a href="https://wangjian-damon.github.io/motion-kit/demo/?lang=en">
@@ -55,19 +55,23 @@
 
 ## Quick Start
 
-### 1. Install as an AI Agent Skill (Recommended — Any Stack, 1 Command)
+### 1. Install as AI Agent Skills (Recommended — Any Stack, 1 Command)
 
-Install once so your AI coding agents (**Cursor, Claude Code, Antigravity, Codex**) automatically apply MotionKit's physics constants, state machines, and edge-case protections whenever you ask for gestures, sheets, AI streaming UI, Liquid Glass, or WebGL 3D — **no manual prompt copying required**:
+Install once so your AI coding agents (**Cursor, Claude Code, Antigravity, Codex**) gain both an always-on **UI Craft & Motion Engineering baseline** (restraint, easing/scale physics, edge-case resilience, anti-AI-slop floor) + **66 cross-platform motion specs** (`motion-kit-apply`) and a **pre-ship P0/P1/P2 UI & motion auditor** (`motion-kit-review`):
 
 ```bash
-# Global install (no repo clone needed, auto-detects installed Agents)
+# Global install (installs both motion-kit-apply + motion-kit-review, no repo clone needed)
 npx github:wangjian-damon/motion-kit install
 
-# Team / project-level install (writes .agents/skills/motion-kit-apply for Git sharing)
+# Team / project-level install (writes .agents/skills/ for Git sharing)
 npx github:wangjian-damon/motion-kit install --project
+
+# Run the zero-dependency static UI craft & motion linter on any project
+npx github:wangjian-damon/motion-kit lint ./src
 
 # Open Skills ecosystem compatible
 npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
+npx skills add wangjian-damon/motion-kit --skill motion-kit-review
 
 # Inspect or export any framework-agnostic prompt directly from CLI
 npx github:wangjian-damon/motion-kit list
@@ -76,9 +80,9 @@ npx github:wangjian-damon/motion-kit show shader-globe
 
 Or drop [`https://wangjian-damon.github.io/motion-kit/llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt) directly into **Cursor `@Docs`**, **Claude**, or **Windsurf**.
 
-### 2. Connect as a Zero-Dependency MCP Server (On-Demand Retrieval, 0 Context Bloat)
+### 2. Connect as a Zero-Dependency MCP Server (On-Demand Retrieval + Static Audit)
 
-MotionKit ships a built-in stdio MCP server (`search_motion_specs`, `get_motion_spec` with custom accent/tempo/intensity overrides, and `list_motion_presets`) so your AI coding agent fetches only the exact spec it needs:
+MotionKit ships a built-in stdio MCP server with 5 tools: `search_motion_specs`, `get_motion_spec` (with custom accent/tempo/intensity overrides), `list_motion_presets` (Product Core vs Showcase tiers), `get_ui_craft_baseline`, and `audit_ui_code`:
 
 ```bash
 # Claude Code (1-line MCP registration)
@@ -133,7 +137,7 @@ Full auto-synced index by nature and code layer: [`effects/INDEX.md`](./effects/
 ## Development & Verification
 
 ```bash
-# Compile all 66 effect cards -> dist/registry.json, demo/registry.data.js, effects/INDEX.md, llms.txt & self-contained Skill, then run all 151 unit + zero-leak tests
+# Compile all 66 effect cards -> dist/registry.json, demo/registry.data.js, effects/INDEX.md, llms.txt & self-contained Skills, then run all 157 unit, lint, MCP & zero-leak tests
 npm run check
 
 # Rebundle browser showcase global script

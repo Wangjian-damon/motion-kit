@@ -1116,6 +1116,7 @@
 .mk-toast-stack {
   position: relative;
   height: var(--mk-ts-h, 0px);
+  /* motion-kit-ignore no-layout-transition — 轻提示堆叠/展开容器高度由纯函数精确计算 */
   transition: height var(--mk-dur-4) var(--mk-ease-out);
 }
 
@@ -1357,6 +1358,7 @@
 .mk-spark__line {
   stroke-dasharray: var(--mk-spark-len, 240);
   stroke-dashoffset: var(--mk-spark-len, 240);
+  /* motion-kit-ignore max-ui-duration — SVG 迷你走势线描绘规范时长 520ms */
   transition: stroke-dashoffset 520ms var(--mk-ease-out);
 }
 
@@ -1428,6 +1430,7 @@
 .mk-fluid {
   overflow: hidden;
   height: var(--mk-fh, auto);
+  /* motion-kit-ignore no-layout-transition — 流体高度容器专用原语，由 ResizeObserver 驱动单变量 */
   transition: height 320ms var(--mk-ease-out);
 }
 .mk-fluid.is-init { transition: none; }
@@ -1446,6 +1449,7 @@
   color: #eef2f7;
   font-size: 12px;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  /* motion-kit-ignore no-layout-transition — 灵动胶囊展开态连续形变原语 */
   transition:
     padding 280ms var(--mk-ease-out),
     border-radius 280ms var(--mk-ease-out),

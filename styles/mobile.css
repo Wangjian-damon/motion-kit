@@ -246,6 +246,7 @@
 
 .mk-ptr-list.is-refreshing .mk-ptr {
   height: 44px;
+  /* motion-kit-ignore no-layout-transition — 下拉刷新头部收拢需推动列表同步回位 */
   transition: height var(--mk-dur-3) var(--mk-ease-out);
 }
 
@@ -546,7 +547,7 @@
   border-radius: 50%;
   background: var(--fg, #eef2f7);
   box-shadow: 0 4px 12px -4px #000;
-  /* 只在松手回吸到刻度时才过渡；拖动中 JS 会临时关掉 */
+  /* motion-kit-ignore no-layout-transition — 百分比相对轨道总宽而非旋钮自身宽，仅松手回吸时启用 */
   transition: left var(--mk-dur-2) var(--mk-ease-snap);
 }
 
