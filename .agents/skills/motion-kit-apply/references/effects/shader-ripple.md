@@ -1,45 +1,45 @@
 ---
 id: shader-ripple
-name: WebGL 光学水波纹折射
-nature: 反馈
+name: WebGL Optical Water Ripples
+layer: webgl
+nature: Feedback
 platform: both
-source: 光学水面涟漪折射（6 槽环形池 + 正弦高斯波包位移 + 波峰高光与轻微色散，零 Three.js）
+source: Native WebGL optical water refraction (6 concurrent wave slots + dispersion)
 ---
 
-# WebGL 光学水波纹折射 (shader-ripple)
+# WebGL Optical Water Ripples (shader-ripple)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现零 Three.js 依赖的原生 WebGL 光学水波纹折射效果（Optical Water Ripple Shader）。
+Core Principle:
+Zero-Three.js native WebGL optical water ripple refraction (Optical Water Ripple Shader). Maintain a fixed 6-slot uniform array `vec3 u_rip[6]` (`x, y, startTime`); in the fragment shader, sum the Gaussian-windowed sine wave packets of each active ripple into a radial UV displacement that refracts the underlying texture, layered with crest highlights and subtle chromatic dispersion.
 
-原理一句话：维护 6 槽固定 uniform vec3 u_rip[6]（x, y, startTime），片元着色器将每道活跃水波的高斯正弦波包合成径向 UV 位移来折弯底层纹理，并叠加波峰高光与轻微色散。
+Implementation:
+1. Pure slot-management functions (lifetime `LIFE = 2.2s`):
+   - `rippleSlot(starts, now, life = 2.2)`: prefer an empty slot (`< 0`) or expired slot (`now - s >= life`); if all slots are busy, overwrite the oldest slot.
+   - `rippleEnvelope(age, life = 2.2)`: return `(1 - age / life)²` when `age` is in `[0, life)`, otherwise `0`.
+2. Pointer coordinate conversion (critical: Y-axis flip):
+   - On `pointerdown`, compute `x = (e.clientX - rect.left) / rect.width`, `y = 1 - (e.clientY - rect.top) / rect.height`, and write `(x, y, currentTimeSec)` into the selected slot.
+3. Fragment shader (`DPR <= 1.5`, offscreen/background dual pausing, context release on unmount):
+   - `asp = u_res.x / u_res.y`; iterate the 6 slots, skipping inactive or expired entries.
+   - `d = (uv - rp.xy) * vec2(asp, 1.0)`; `dist = length(d)`; `k = dist - age * 0.42`;
+   - `fade = 1.0 - age / 2.2`; `env = exp(-k * k * 120.0) * fade * fade`; `w = sin(k * 70.0) * env`;
+   - `disp += (d / max(dist, 1e-4)) * w * 0.02`; `hi += env * max(w, 0.0)`;
+   - Sample the underlying texture/procedural stripes at `suv = uv + disp`, adding subtle chromatic dispersion and `hi * 0.55` crest specular.
 
-做法：
-1. 纯函数槽位管理（寿命 LIFE = 2.2s）：
-   - rippleSlot(starts, now, life = 2.2)：优先返回空槽（< 0）或已过期槽（now - s >= life），若全忙则覆盖最早的槽。
-   - rippleEnvelope(age, life = 2.2)：age 在 [0, life) 内返回 (1 - age / life)²，否则 0。
-2. 指针坐标换算（关键：Y 轴翻转）：
-   - pointerdown 时算 x = (e.clientX - rect.left) / rect.width，y = 1 - (e.clientY - rect.top) / rect.height，写入选中槽位 (x, y, currentTimeSec)。
-3. 片元着色器（DPR <= 1.5，离屏/后台双停帧，卸载释放 context）：
-   - asp = u_res.x / u_res.y；遍历 6 槽跳过无效或超时项。
-   - d = (uv - rp.xy) * vec2(asp, 1.0)；dist = length(d)；k = dist - age * 0.42；
-   - fade = 1.0 - age / 2.2；env = exp(-k * k * 120.0) * fade * fade；w = sin(k * 70.0) * env；
-   - disp += (d / max(dist, 1e-4)) * w * 0.02；hi += env * max(w, 0.0)；
-   - 用 suv = uv + disp 采样底层纹理/程序化条纹，叠加轻微色散与 hi * 0.55 高光。
+Hard Constraints:
+- Must flip the Y coordinate (`1 - clientY_norm`) and aspect-correct the distance vector so hit points align accurately and ripples remain true circles.
+- Division at the ripple center must use `max(dist, 1e-4)` to prevent `NaN` black pixels.
+- Concurrent slots must have a fixed cap (6 slots); dynamically growing unbounded loops are forbidden.
+- Must include `DPR <= 1.5`, offscreen/background pausing, `loseContext()` on unmount, CSS static fallback, and animation stop under `prefers-reduced-motion`.
 
-硬要求：
-- 必须翻转 Y 坐标（1 - clientY_norm）并按宽高比修正距离向量，保证触点精准且波纹为正圆。
-- 波心除法必须用 max(dist, 1e-4) 防止 NaN 黑点。
-- 并发槽数固定上限（6 槽），严禁动态无限增长循环。
-- 必须含 DPR<=1.5、离屏/后台停帧、卸载 loseContext 与 CSS 静态兜底；prefers-reduced-motion 下停止动画。
+Acceptance Criteria:
+- Clicking anywhere on the canvas spawns a strictly circular ripple expanding outward from the exact click point for `2.2s`, visibly bending the underlying texture at wave crests with a soft sheen.
+- Clicking rapidly more than 6 times blends multiple interfering ripples smoothly with no stutter or overflow, recycling the oldest slot seamlessly.
+- `rAF` stops when scrolled offscreen or backgrounded; falls back cleanly to CSS static styling when WebGL is unsupported.
 
-验收：
-- 点击画布任意位置，严格正圆水波精准从点击点向外扩散 2.2s，肉眼可见底层纹理被波峰折弯并带柔和光泽。
-- 连续快点 6 次以上，多道波纹自然叠加干涉、不卡顿不溢出，最老槽平滑复用。
-- 滚出视口或切后台 rAF 停止；不支持 WebGL 时平滑回退 CSS 静态底纹。
+## Do NOT Do
 
-## 禁止做法
-
-- 别忘了翻转 Y 坐标 —— 否则点上半区水波从下半区炸出来。
-- 别在非正方形画布里省掉 `aspect` 修正 —— 水波会被拉扁成椭圆。
-- 别在波心直接写 `normalize(d)` 或 `d / length(d)` —— 中心点 `0/0` 会冒出一个永久黑像素。
+- Do NOT forget to flip the Y coordinate — otherwise clicking the upper half makes ripples erupt from the lower half.
+- Do NOT omit the `aspect` correction on non-square canvases — ripples will be squashed into ellipses.
+- Do NOT write `normalize(d)` or `d / length(d)` at the ripple origin — `0/0` produces a permanent black pixel at the center.

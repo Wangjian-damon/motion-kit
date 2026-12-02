@@ -1,43 +1,44 @@
 ---
 id: blob
-name: 液态有机变形体
-nature: 材质
+name: Organic Morphing Blob
+layer: fun
+nature: Material
 platform: both
-source: 有机流体形态（8 值斜杠圆角语法 a b c d / e f g h，纯 CSS 零 SVG 路径计算）
+source: Pure CSS 8-radius organic droplet morphing (zero SVG, zero JS)
 ---
 
-# 液态有机变形体 (blob)
+# Organic Morphing Blob (blob)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现纯 CSS（零 JS / 零 SVG）的液态有机变形体（Organic Fluid Blob）。
+Implement a pure CSS (zero JS / zero SVG) organic fluid morphing blob (Organic Fluid Blob).
 
-原理一句话：利用 CSS 原生 8 值 border-radius（四个角横纵半径独立取值在 32%–68% 之间互补配对），通过 8s ease-in-out 循环插值产生无缝流体呼吸变形。
+Core Principle: Use native CSS 8-value border-radius (four corners with independent horizontal and vertical radii paired complementarily between 32%–68%) interpolated in an 8s ease-in-out infinite loop for seamless fluid breathing morphs.
 
-做法：
-1. 关键帧（0% 与 100% 相同保证无缝循环，每组横向与纵向相邻值之和贴近 100%）：
+Implementation:
+1. Keyframes (0% and 100% identical for seamless looping; adjacent horizontal and vertical pairs sum close to 100%):
    @keyframes blob-morph {
      0%, 100% { border-radius: 62% 38% 54% 46% / 44% 58% 42% 56%; }
      33%      { border-radius: 42% 58% 36% 64% / 58% 40% 60% 42%; }
      66%      { border-radius: 54% 46% 66% 34% / 38% 62% 38% 62%; }
    }
-2. 元素样式：
+2. Element styling:
    - .blob { animation: blob-morph 8s ease-in-out infinite; background: radial-gradient(circle at 30% 30%, #b8ff3d, #3b82f6); }
-3. 降级：
+3. Reduced motion:
    - @media (prefers-reduced-motion: reduce) { .blob { animation: none; border-radius: 58% 42% 54% 46% / 44% 56% 42% 58%; } }
 
-硬要求：
-- 必须使用 8 值斜杠语法 border-radius（x1 x2 x3 x4 / y1 y2 y3 y4），数值约束在 30%–70%。
-- 循环首尾必须连续无跳帧。
-- prefers-reduced-motion: reduce 下停止动画但保留静态有机轮廓。
+Hard Constraints:
+- Must use 8-value slash syntax border-radius (x1 x2 x3 x4 / y1 y2 y3 y4) with values constrained between 30%–70%.
+- Loop start and end states must match continuously with zero frame jump.
+- Under prefers-reduced-motion: reduce, stop the animation while preserving a static organic silhouette.
 
-验收：
-- 元素像水滴一样平滑连续呼吸变形，无尖角、无循环边界跳帧。
-- 全程零 JS、零 SVG 路径重绘。
-- 开启减弱动效后停留在柔和静态水滴形状。
+Acceptance Criteria:
+- The element breathes and morphs smoothly like a liquid droplet with no sharp corners and no loop-boundary frame jump.
+- Zero JS and zero SVG path redraws throughout.
+- With reduced motion enabled, it rests in a soft static droplet shape.
 
-## 禁止做法
+## Do NOT Do
 
-- 别为了一个流体水滴引入 SVG Morph 动画库或 Canvas。
-- 别把周期设小于 3 秒 —— 变形太快会显得焦虑廉价。
-- 别只写 4 值 `border-radius` —— 缺少横向/纵向非对称张力就不像液体。
+- Do NOT pull in an SVG Morph animation library or Canvas just for a fluid droplet.
+- Do NOT set the cycle duration below 3 seconds — overly fast morphing looks anxious and cheap.
+- Do NOT use only 4-value `border-radius` — without asymmetric horizontal/vertical tension, it loses the liquid feel.

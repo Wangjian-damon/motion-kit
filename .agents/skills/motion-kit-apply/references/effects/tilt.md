@@ -1,46 +1,44 @@
 ---
 id: tilt
-name: 3D 倾斜与光泽
-nature: 材质
+name: 3D Card Tilt & Glare
+layer: motion
+nature: Material
 platform: web
-source: Aceternity 全息卡 + Apple TV 卡片视角倾斜（rAF lerp 到位即停 + 触屏自动关闭）
+source: Apple TV / Stripe interactive tilt (auto-settling rAF + touch guard)
 ---
 
-# 3D 倾斜与光泽 (tilt)
+# 3D Card Tilt & Glare (tilt)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现桌面端 3D 倾斜 + 镜面光泽跟随卡片（零动画库依赖）。
+Core Principle:
+Zero-animation-library desktop 3D tilt and specular glare card. Normalize pointer coordinates to `[-1, 1]`, interpolate via `rAF` lerp (`0.22`/frame) into CSS variables `--tilt-x`, `--tilt-y`, `--glare-x`, and `--glare-y`, let CSS compose `perspective` + `rotateX/Y` + `scale`, and halt the loop once settled.
 
-原理一句话：指针归一化到 [-1, 1] 后用 rAF lerp（0.22/帧）写入 CSS 变量 --tilt-x / --tilt-y / --glare-x / --glare-y，由 CSS 拼装 perspective + rotateX/Y + scale，收敛到位即停帧。
+Implementation:
+1. Capability gate: if `prefers-reduced-motion: reduce` or `matchMedia('(hover: none), (pointer: coarse)')` matches, register neither pointer listeners nor `rAF`.
+2. Pointer mapping (`max = 10deg`, `scale = 1.02`):
+   - `pointermove`: `px = clamp((clientX - rect.left) / rect.width, 0, 1)`, same for `py`; targets `tx = px * 2 - 1`, `ty = py * 2 - 1`; glare coordinates `--glare-x = px * 100%`, `--glare-y = py * 100%`, `--glare-o = 1`.
+   - `pointerleave` / `pointercancel`: `active = false`, `tx = 0`, `ty = 0`, `--tilt-scale = 1`, `--glare-o = 0`.
+3. Settle-and-stop `rAF` loop:
+   - Each frame: `cx += (tx - cx) * 0.22`, `cy += (ty - cy) * 0.22`;
+   - Write `--tilt-x = (-cy * max)deg`, `--tilt-y = (cx * max)deg` (note `rotateX` uses `-cy` to match physical press-in direction);
+   - Schedule next frame only while `active || |tx - cx| > 0.001 || |ty - cy| > 0.001`; otherwise clear `raf` and stop.
+4. CSS composition:
+   - Container: `transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--tilt-scale, 1));`.
+   - Glare layer `::after`: `pointer-events: none; background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255,255,255,0.22), transparent 60%); opacity: var(--glare-o, 0);`.
 
-做法：
-1. 能力门禁：若 prefers-reduced-motion: reduce 或 matchMedia('(hover: none), (pointer: coarse)') 命中，直接不注册指针监听与 rAF。
-2. 指针映射（max = 10deg, scale = 1.02）：
-   - pointermove：px = clamp((clientX - rect.left) / rect.width, 0, 1)，py 同理；
-     目标 tx = px * 2 - 1，ty = py * 2 - 1；
-     光泽坐标 --glare-x = px * 100%，--glare-y = py * 100%，--glare-o = 1。
-   - pointerleave / pointercancel：active = false，tx = 0，ty = 0，--tilt-scale = 1，--glare-o = 0。
-3. 到位即停的 rAF 循环：
-   - 每帧 cx += (tx - cx) * 0.22，cy += (ty - cy) * 0.22；
-   - 写入 --tilt-x = (-cy * max)deg，--tilt-y = (cx * max)deg（注意 rotateX 取 -cy 才符合按压物理方向）；
-   - 仅当 active || |tx - cx| > 0.001 || |ty - cy| > 0.001 时继续预约下一帧，否则清零 raf 停止循环。
-4. CSS 拼装：
-   - 容器 transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--tilt-scale, 1));
-   - 光泽层 ::after：pointer-events: none; background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255,255,255,0.22), transparent 60%); opacity: var(--glare-o, 0);
+Hard Constraints:
+- JS must never overwrite `el.style.transform` directly; write CSS custom properties only.
+- Must implement settle-and-stop so `rAF` callbacks drop to zero after the pointer leaves and the card returns to rest.
+- Must skip automatically on touch devices and under reduced motion without leaving a tilted state.
 
-硬要求：
-- JS 严禁直接覆盖 el.style.transform，必须只写 CSS 变量。
-- 必须做到「到位即停」，鼠标移开回正后 rAF 回调数归零。
-- 触屏与减弱动效下必须自动跳过，不留歪斜态。
+Acceptance Criteria:
+- Moving the pointer toward the top-left corner dips that corner inward and places the specular glare there; on exit, the card settles smoothly back flat within `~300ms` and stops `rAF`.
+- Text and buttons inside the card remain clickable without being blocked by the glare pseudo-element.
+- Tapping the card under touch emulation leaves zero residual tilt.
 
-验收：
-- 鼠标移向卡片左上角时，左上角向内微倾、高光落在左上；移开后在 ~300ms 内平滑回正并停止 rAF。
-- 卡片内文字与按钮点击正常，不被光泽伪元素拦截。
-- 在触屏模拟环境下点击卡片不产生歪斜残留。
+## Do NOT Do
 
-## 禁止做法
-
-- 别把最大倾角设超过 `15deg` —— 卡片文字会明显畸变发糊。
-- 别在 `pointermove` 里直接赋值角度不加插值 —— 鼠标微抖或离开瞬间会生硬跳回。
-- 别让 rAF 在静止页面上 60fps 空转。
+- Do NOT set the max tilt angle above `15deg` — card typography will visibly distort and blur.
+- Do NOT assign angles directly inside `pointermove` without interpolation — tiny cursor jitters or exits will snap abruptly.
+- Do NOT leave `rAF` spinning at 60fps on an idle page.

@@ -1,62 +1,55 @@
 ---
 id: count-up
-name: 数字滚动 / 里程表
-nature: 节奏
+name: Number Count-Up & Odometer
+layer: motion
+nature: Rhythm
 platform: both
-source: 大屏看板与营销页的数字登场（count-up.js）+ 机场翻牌/里程表的"每位一列"
+source: Stripe / Apple metrics (rAF count-up + CSS 0–9 column odometer)
 ---
 
-# 数字滚动 / 里程表 (count-up)
+# Number Count-Up & Odometer (count-up)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现两条数字动画，同一文件里二选一。
+Implement two numeric animation strategies in the same module (pick one per use case).
 
-原理一句话：数值插值。两种做法二选一 —— 每帧算一个数并重绘文字，或只写一次 transform 让合成器补齐。前者通用，后者能扛几十个同时跳。
+Core Principle: Numeric interpolation via two selectable approaches — computing a value and updating text every frame, or writing transform once and letting the compositor finish the glide. The former is general-purpose; the latter handles dozens of simultaneous counters.
 
-A. countUp（逐帧计算，通用）：
-- easeOutCubic：v = from + (to-from) * (1 - Math.pow(1-t, 3))，t = 已过时长/总时长。
-- 时长 900ms，rAF 驱动。
-- 每帧回调 onUpdate(格式化后的字符串)；格式化交给调用方传 format。
-- 最后一帧必须直接写 format(to)（精确值），不许让浮点误差显示成 99.9987。
-- 返回 { cancel, promise }：cancel 停帧并 resolve；promise 在完成后 resolve，
-  调用方用来串后续动作。
-- prefers-reduced-motion：不启动 rAF，第一帧直接 onUpdate(最终值)，
-  promise 立即 resolve。
+Implementation:
+A. countUp (per-frame calculation, general-purpose):
+- easeOutCubic: v = from + (to - from) * (1 - Math.pow(1 - t, 3)), where t = elapsed / duration.
+- Duration 900ms, driven by rAF.
+- Invoke onUpdate(formattedString) every frame; formatting is supplied by the caller via format.
+- The final frame must write format(to) directly (exact value); floating-point drift must never display 99.9987.
+- Return { cancel, promise }: cancel stops frames and resolves; promise resolves upon completion so callers can chain subsequent actions.
+- prefers-reduced-motion: do not start rAF; invoke onUpdate(finalValue) immediately on frame 1 and resolve promise right away.
 
-B. odometer（翻牌列，高性能）：
-- 把值转成字符串，每个字符一列；数字位建一列 0-9 再补一个回绕的 0（共 11 格），
-  transform: translateY(-digit em)；小数点/逗号/负号是静态占位不滚动。
-- 只写一次 transform，滑动交给 CSS transition（560ms ease-out）。
-- 容器 height: 1em、line-height: 1、每个格子 flex-basis: 1em ——
-  em 单位要求整条内 font-size 统一。
-- 重建/挂载时先加 .static（transition: none），下一帧再摘 ——
-  否则新列会从 0 滑到目标位，看起来像在倒转。
-- update(next)：字符串长度不变 → 就地改各列 transform；
-  长度变了 → 整体重建（调用方应先用等长占位起步）。
-- prefers-reduced-motion：transition 恒为 none。
+B. odometer (rolling digit columns, high performance):
+- Convert value to string, one column per character; each digit slot builds a column of 0-9 plus a wrapping 0 (11 cells total), positioned with transform: translateY(-digit em); decimal points, commas, and minus signs are static non-scrolling slots.
+- Write transform once and let CSS transition (560ms ease-out) handle the slide.
+- Container height: 1em, line-height: 1, each cell flex-basis: 1em — em units require a uniform font-size across the entire strip.
+- On rebuild/mount, apply .static (transition: none) first and remove it on the next frame — otherwise new columns slide from 0 to target and look like they are spinning backward.
+- update(next): if string length is unchanged -> update column transforms in place; if length changed -> rebuild the whole strip (callers should initialize with equal-length placeholders).
+- prefers-reduced-motion: transition is always none.
 
-格式化（两路共用）：
-- 千分位 + 小数位 + 前后缀；只接受 number 入参。
-- 所有数字展示必须 tabular-nums（font-variant-numeric），
-  否则变宽会把右边排版推来推去。
+Formatting (shared by both):
+- Thousands separators + decimal places + prefix/suffix; accept number input only.
+- All numeric displays must use font-variant-numeric: tabular-nums, otherwise variable digit widths jostle layout to the right.
 
-硬要求：
-- 两条路都不做增减方向动画（+绿/-红）；那是调用方的展示层。
-- Web 端每帧回调；小程序/Taro 端的节流放在适配层，核心不感知平台。
-- reduced 下两条路都要立即呈现终值。
+Hard Constraints:
+- Neither mode animates increase/decrease color direction (+green/-red); that belongs to the caller's presentation layer.
+- Web invokes the callback every frame; throttling for mini-programs/Taro belongs in the adapter layer, keeping the core platform-agnostic.
+- Under prefers-reduced-motion: reduce, both modes must render the final value immediately.
 
-验收：
-- countUp 到 100：最后一帧显示值恰好是 format(to)，无 99.9987。
-- odometer 从 9 滚到 0：该位向下顺滑回绕，不向上倒转。
-- 同屏 40 个 odometer 同时 update：无掉帧（rAF 期间无额外 DOM 写入）。
-- reduced：数字直接出现，无任何动画帧。
-- 金额 1234567.891，decimals 2 → "1,234,567.89"。
+Acceptance Criteria:
+- countUp to 100: final frame displays exact format(to), never 99.9987.
+- odometer rolling from 9 to 0: that digit wraps smoothly downward rather than reversing upward.
+- 40 simultaneous odometer updates on screen: zero dropped frames (no extra DOM writes during rAF).
+- Reduced motion: numbers appear immediately with zero animation frames.
+- Amount 1234567.891 with decimals 2 -> "1,234,567.89".
 
-## 禁止做法
+## Do NOT Do
 
-- 别在 format 里做副作用（写 DOM、发请求）——它每帧被调，副作用会被放大 60 倍。
-- 别给 countUp 用弹簧/过冲——数字"超过目标再回来"读起来是显示错误，
-  过冲留给 `detent` 那类物理控件。
-- 别把 odometer 的列数做成响应式重建——位数变化才重建，
-  每次 update 都重建等于放弃了它"只写一次 transform"的全部优势。
+- Do NOT perform side effects (DOM writes, network requests) inside `format` — it runs every frame, amplifying side effects 60×.
+- Do NOT use spring/overshoot easing on `countUp` — numbers overshooting past the target and bouncing back read as a display bug; save overshoot for physical controls like `detent`.
+- Do NOT rebuild `odometer` columns on every update — rebuild only when digit count changes; rebuilding on every `update` throws away the entire benefit of writing `transform` once.

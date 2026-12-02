@@ -1,44 +1,44 @@
 ---
 id: tooltip-group
-name: 热身提示组
-nature: 反馈
+name: Warmup Tooltip Group
+layer: motion
+nature: Feedback
 platform: web
-source: Radix Tooltip / Base UI / Rauno Freiberg（首次延迟 400ms 防误触 + 300ms 热身窗内相邻按钮 0ms 瞬切）
+source: Radix Tooltip / Base UI / Rauno (400ms cold delay + 300ms instant warmup)
 ---
 
-# 热身提示组 (tooltip-group)
+# Warmup Tooltip Group (tooltip-group)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现零依赖的热身提示组（Warmup Tooltip Group）。
+Core Principle:
+Zero-dependency warmup tooltip group (Warmup Tooltip Group). Trigger buttons in the same group share a single floating tooltip bubble and a `lastCloseAt` timestamp: a cold hover waits `400ms` to prevent accidental flashes, while sliding onto any sibling button within the `300ms` warmup window switches text and position in `0ms` and automatically clamps inside container bounds.
 
-原理一句话：同组触发按钮共享一个悬浮提示气泡与上次关闭时间戳；冷启动悬停等待 400ms 防误触，300ms 热身窗内滑到同组任意相邻按钮时 0ms 瞬切定位并自动钳制在容器边界内。
+Implementation:
+1. Pure function `tooltipDelay(lastCloseAt, now, { openDelay = 400, warmup = 300 })`:
+   - Return `openDelay` if `lastCloseAt` is invalid or `< 0`;
+   - Compute `elapsed = now - lastCloseAt` and return `0` if `0 <= elapsed <= warmup`, otherwise `openDelay`.
+2. Shared bubble controller:
+   - Create one shared `role="tooltip"` overlay (`pointer-events: none`) inside the group container, positioning strictly via CSS variables `--tip-x` and `--tip-y` with `transform: translate3d(var(--tip-x), var(--tip-y), 0)`.
+   - Coordinate math: center horizontally over the trigger button while clamping within `[4, containerWidth - tipWidth - 4]` to avoid left/right clipping; place vertically above the button with `gap = 8px`.
+   - Bind `pointerenter` / `focus` to `show(btn)`: call `clearTimeout` first; if already open or `tooltipDelay(...) === 0`, update content and coordinates immediately; otherwise delay `400ms`.
+   - Bind `pointerleave` / `blur` / `keydown(Escape)` to `hide()`: call `clearTimeout` immediately; if currently open, record `lastCloseAt = performance.now()` and hide.
+3. CSS transition & fallback:
+   - Closed state: `opacity: 0`, shifted `4px` downward with `scale(0.95)`; open state: `opacity: 1`, `scale(1)` (`150–180ms ease-out`).
+   - Under `prefers-reduced-motion: reduce`, compress transition duration to `1ms` while keeping warmup timing and full tooltip content intact.
 
-做法：
-1. 纯函数 tooltipDelay(lastCloseAt, now, { openDelay = 400, warmup = 300 })：
-   - 若 lastCloseAt 无效或 < 0，返回 openDelay；
-   - 计算 elapsed = now - lastCloseAt，若 0 <= elapsed <= warmup 返回 0，否则返回 openDelay。
-2. 共享气泡控制器：
-   - 在组容器内创建一个共享 role="tooltip" 浮层（pointer-events: none），定位只写 --tip-x / --tip-y 两个 CSS 变量，transform: translate3d(var(--tip-x), var(--tip-y), 0)。
-   - 坐标计算：水平居中于触发按钮，同时钳制在 [4, containerWidth - tipWidth - 4] 内防左右裁切；垂直位于按钮上方 gap = 8px。
-   - 绑定 pointerenter / focus 触发 show(btn)：先 clearTimeout；若当前已打开或 tooltipDelay(...) === 0 则立刻更新文案与坐标；否则延迟 400ms 显示。
-   - 绑定 pointerleave / blur / keydown(Escape) 触发 hide()：立刻 clearTimeout；若当前打开则记录 lastCloseAt = performance.now() 并隐藏。
-3. CSS 过渡与降级：
-   - 未打开时 opacity: 0，垂直下偏 4px 且 scale(0.95)；打开态 opacity: 1、scale(1) 归位（150–180ms ease-out）。
-   - prefers-reduced-motion: reduce 将过渡压至 1ms，保留热身逻辑与完整提示内容。
+Hard Constraints:
+- Must call `clearTimeout` immediately on pointer leave to prevent delayed ghost tooltips after the cursor sweeps away.
+- Tooltip overlay must set `pointer-events: none`, and must support keyboard `focus`/`blur` plus `Escape` dismissal.
+- Never maintain isolated, non-communicating delay timers per button.
 
-硬要求：
-- 离开按钮时必须立即 clearTimeout，防止鼠标划走后延迟幽灵弹出。
-- 提示浮层必须设 pointer-events: none，且必须支持键盘 focus/blur 与 Escape 关闭。
-- 严禁为每个按钮各自维护互不通信的独立延迟。
+Acceptance Criteria:
+- First hover on any button reveals the tooltip smoothly after `400ms`; sweeping quickly across buttons triggers zero ghost flashes.
+- Moving from an open tooltip to a sibling button switches text and position instantly in `0ms`, and edge buttons stay unclipped inside the container.
+- `Tab`-focusing a button shows the tooltip, pressing `Escape` dismisses it immediately, and unmounting cleans up all timers and event listeners.
 
-验收：
-- 首次悬停任一按钮 400ms 后平滑浮现提示；快速扫过按钮不闪现任何幽灵提示。
-- 提示打开后移向同组相邻按钮，0ms 无延迟瞬切文案与位置，边缘按钮提示不被容器裁切。
-- 按 Tab 聚焦按钮可触发提示，按 Escape 立即关闭；组件卸载后清理定时器与事件监听。
+## Do NOT Do
 
-## 禁止做法
-
-- 别把所有提示延迟都设成 `0ms` —— 鼠标路过工具栏时满屏黑框闪现极度吵闹。
-- 别给每个按钮做孤立的 400ms 延迟 —— 连续扫读一排图标时会卡得让人崩溃。
-- 别忘了 `pointer-events: none` —— 浮层一旦挡住指针会反复触发闪烁。
+- Do NOT set all tooltip delays to `0ms` — sweeping a pointer past a toolbar floods the screen with noisy flashing boxes.
+- Do NOT give each button an isolated `400ms` delay — scanning across a row of icons feels maddeningly sluggish.
+- Do NOT forget `pointer-events: none` — if the tooltip intercepts the pointer, it will trigger endless hover flicker.

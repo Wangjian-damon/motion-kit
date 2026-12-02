@@ -1,63 +1,47 @@
 ---
 id: ripple
-name: 点击涟漪
-nature: 反馈
+name: Origin-Aware Click Ripple
+layer: motion
+nature: Feedback
 platform: both
-source: Material Design 的涟漪（按压点扩散 + 淡出）的轻量版
+source: Material Design Ripple (exact pointer origin + auto-cleanup)
 ---
 
-# 点击涟漪 (ripple)
+# Origin-Aware Click Ripple (ripple)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现点击涟漪。原生 Pointer Events + CSS keyframes，不引依赖。
+Core Principle:
+Build an Origin-Aware Click Ripple using native Pointer Events + CSS keyframes with zero dependencies. Inserts an absolutely positioned circle at the tap/click coordinates, scales and fades it out via CSS `@keyframes`, and removes the node upon completion; JS only spawns and cleans up the element.
 
-原理一句话：在点击坐标插一个绝对定位的圆，用 CSS keyframes 放大并淡出，动画结束移除节点。JS 只负责起一个元素。
+Implementation:
+1. CSS:
+   - `.ripple-host { position: relative; overflow: hidden; }`
+   - `.ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); opacity: 0.28; animation: ripple 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }`
+   - `@keyframes ripple { to { transform: scale(1); opacity: 0; } }`
+2. JS (`pointerdown` listener, zero idle overhead):
+   - `diameter = Math.max(hostWidth, hostHeight) * 2` so clicks from any corner reach the opposite corner.
+   - Position (`left`/`top`) = click point relative to host minus `radius`.
+   - When coordinates are absent (keyboard `Enter` activation where `clientX` is `undefined`), fall back to host center. Check explicitly for `undefined` rather than `e.clientX || center`—when an element touches the left viewport edge, `clientX === 0` is valid and falling back to center is wrong.
+   - Default color is `currentColor` (inherits text color for automatic light/dark adaptation), overridable via `opts.color`.
+   - Insert `span.ripple`, remove on `animationend` (`{ once: true }`), plus a fallback `setTimeout` at `duration + 400` in case the animation is interrupted and `animationend` never fires.
+   - `teardown()`: detach listener and clear all remaining `.ripple` nodes.
 
-CSS：
-  .ripple-host { position: relative; overflow: hidden; }
-  .ripple {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    transform: scale(0);
-    opacity: 0.28;
-    animation: ripple 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+Hard Constraints:
+- Host must have `position: relative` and `overflow: hidden` (the ripple intentionally extends beyond host bounds).
+- Trigger on `pointerdown`, not `click`—ripples are press feedback that must start on the same frame without `300ms` double-tap delay.
+- Rapid consecutive clicks must layer multiple concurrent ripples without deduplication.
+- Under `prefers-reduced-motion: reduce`, compress duration (handled by global motion tokens) while preserving the feedback itself—it confirms the tap landed rather than being purely decorative.
 
-JS（pointerdown 监听，不常驻额外开销）：
-- 直径 = max(宿主宽, 宿主高) * 2 —— 从任意角点击都能盖住对角。
-- 位置 = 点击点 - 半径（left/top），宿主内相对坐标。
-- 点击点缺失（键盘 Enter 激活，clientX 为 undefined）→ 回退宿主中心。
-  注意判断要用显式比较，不要 e.clientX || 中心 —— clientX 为 0 时
-  元素贴着视口左边缘，回退到中心是错的。
-- 颜色默认 currentColor（继承文字色，深浅底自动适配），可传 opts.color 覆盖。
-- 插入 span.ripple，animationend 时 remove（once 监听）；
-  另设 duration + 400 的兜底 setTimeout —— 动画被中断时 animationend 不来。
-- teardown：摘监听 + 清掉所有残留的 .ripple 节点。
+Acceptance Criteria:
+- Clicking any corner expands a circle from that click point across the entire element, fades out, and removes the node (`el.querySelectorAll('.ripple').length === 0` after 1 second).
+- Activating via keyboard `Tab` + `Enter` expands a ripple from the center with no errors.
+- Clicking rapidly 5 times spawns 5 simultaneous ripples that fade out independently.
+- White text on a dark button yields a white ripple; dark text on a light button automatically yields a dark ripple.
+- Rounded hosts clip the ripple cleanly inside their border radius (`overflow: hidden` takes effect).
 
-硬要求：
-- 宿主必须有 position: relative 和 overflow: hidden（涟漪会超出宿主）。
-- 用 pointerdown 不要用 click —— 涟漪是按压反馈，必须同帧；
-  click 有 300ms 双击判定延迟。
-- 快速连点叠加多个涟漪，不去重。
-- prefers-reduced-motion 下时长压缩即可（全局 token 会自动处理），
-  反馈本身保留 —— 它是"点到了"的确认，不是装饰。
+## Do NOT Do
 
-验收：
-- 点击元素任意角：圆从点击点扩散覆盖全元素后淡出，节点被移除
-  （1 秒后 el.querySelectorAll('.ripple').length === 0）。
-- 键盘 Tab + Enter 激活：涟漪从中心扩散，不报错。
-- 快速连点 5 次：5 个涟漪同时扩散，各自独立淡出。
-- 深底白字按钮：涟漪是白色的；换成浅底黑字自动变黑。
-- 宿主是圆角元素：涟漪被裁在圆角内（overflow hidden 生效）。
-
-## 禁止做法
-
-- 别在 pointerup 才开始播——Material 的两段式（按住悬停、松手继续）
-  需要状态机，轻量版从 pointerdown 播完即可。
-- 别用 box-shadow 或伪元素做扩散——多个涟漪叠加时伪元素只有两个名额，
-  且无法按点击点定位。
-- 别把涟漪和按压形变绑成同一个效果——两种反馈语言，列表行用涟漪、
-  按钮用形变，一个节点选一种。
+- Do NOT wait until `pointerup` to start the ripple — Material's two-stage hold-and-release ripple requires a state machine, whereas a lightweight ripple should play directly from `pointerdown`.
+- Do NOT use `box-shadow` or pseudo-elements for ripple expansion — pseudo-elements only provide two slots and cannot be positioned at arbitrary click points.
+- Do NOT combine ripple and press-scale deformation on the same element — they are two distinct feedback languages (list rows use ripple, buttons use scale); pick one per node.

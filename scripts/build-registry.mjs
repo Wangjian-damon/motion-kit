@@ -10,6 +10,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  NATURE_EN_MAP,
+  renderConsumerCardMarkdown,
+  renderSkillIndexMarkdown,
+} from '../src/consumer-card.js';
+
+export { renderConsumerCardMarkdown, renderSkillIndexMarkdown };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -173,36 +180,8 @@ export function buildSkillRule(card) {
 }
 
 /**
- * 为对外分发的自包含 Skill 包编译纯净、去库化的消费卡片（省 token，0 私有标识）
- */
-export function renderConsumerCardMarkdown(card) {
-  const lines = [
-    '---',
-    `id: ${card.id}`,
-    `name: ${card.name}`,
-    `nature: ${card.nature}`,
-    `platform: ${card.platform}`,
-    `source: ${card.source}`,
-    '---',
-    '',
-    `# ${card.name} (${card.id})`,
-    '',
-    '## 跨平台实现规范',
-    '',
-    card.ai_assets.prompt,
-  ];
-  if (card.ai_assets.dont_do) {
-    lines.push('', '## 禁止做法', '', card.ai_assets.dont_do);
-  }
-  lines.push('');
-  return lines.join('\n');
-}
-
-/**
  * 合成 100% 去库化的英文 Skill Rule（严格只消费英文版 prompt_en / dont_do_en，0 私有标识）
  */
-const NATURE_EN_MAP = { '反馈': 'Feedback', '连续': 'Continuity', '方向': 'Direction', '权重': 'Weight', '材质': 'Material', '节奏': 'Rhythm' };
-
 function extractEnSection(promptEn, heading) {
   const re = new RegExp(`(?:^|\\r?\\n)${heading}:?\\s*\\r?\\n([\\s\\S]*?)(?=\\r?\\n(?:Core Principle|Implementation|Hard Constraints|Acceptance Criteria):?|$)`, 'i');
   const m = promptEn.match(re);
@@ -414,38 +393,6 @@ export function buildRegistry(rootDir = ROOT) {
     },
     errors: allErrors,
   };
-}
-
-/**
- * 生成给消费侧 Skill 用的精简索引表（渐进式披露，按性质分组，并标明 Product Core / Showcase 分层）
- */
-const PRODUCT_CORE_LAYERS = new Set(['motion', 'mobile']);
-
-export function renderSkillIndexMarkdown(registry) {
-  const lines = [
-    '# MotionKit 动效资产索引（自动生成）',
-    '',
-    '> 由 `node scripts/build-registry.mjs` 自动编译自 `effects/*.md`。请勿手改此文件。',
-    `> 当前收录：**${registry.count}** 张纯净去库化跨平台动效资产卡。日常业务 UI 默认优先选用 \`Product Core\`（\`motion\` / \`mobile\`），\`Showcase\`（\`glass\` / \`3d\` / \`webgl\` / \`fun\`）仅在明确需要展示效果时按需启用。`,
-    '',
-  ];
-
-  const order = ['反馈', '连续', '方向', '权重', '材质', '节奏'];
-  for (const nature of order) {
-    const items = registry.effects.filter((e) => e.nature === nature);
-    if (items.length === 0) continue;
-    lines.push(`## ${nature}（${items.length}）`);
-    lines.push('');
-    lines.push('| id | 名称 | 分层 | 平台 | 一句话 | 消费卡 |');
-    lines.push('|---|---|---|---|---|---|');
-    for (const e of items) {
-      const oneLine = e.summary.replace(/\r?\n+/g, ' ').replace(/\|/g, '\\|');
-      const tier = PRODUCT_CORE_LAYERS.has(e.layer) ? `Product (${e.layer})` : `Showcase (${e.layer})`;
-      lines.push(`| \`${e.id}\` | ${e.name} | ${tier} | ${e.platform} | ${oneLine} | \`./effects/${e.id}.md\` |`);
-    }
-    lines.push('');
-  }
-  return lines.join('\n');
 }
 
 /**

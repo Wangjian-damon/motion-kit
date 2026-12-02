@@ -1,46 +1,46 @@
 ---
 id: split
-name: 逐词逐字入场
-nature: 节奏
+name: Split Word / Char Reveal
+layer: motion
+nature: Rhythm
 platform: both
-source: GSAP SplitText 的标题级联入场，内置 CJK/拉丁混排分词器且零运行时依赖
+source: Editorial SplitText reveal (CJK-aware tokenizer + CSS stagger)
 ---
 
-# 逐词逐字入场 (split)
+# Split Word / Char Reveal (split)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现一个支持中英混排的文字逐词/逐字入场动效（零依赖，替代 SplitText）。
+Core Principle:
+Zero-dependency mixed-script (CJK + Latin) word/character split text reveal (a lightweight SplitText replacement). At initialization, a mixed-script tokenizer splits text once into `<span>` elements carrying index `--i`, cascading upward via pure CSS `transition-delay: calc(var(--i) * 28ms)` with no runtime animation loop.
 
-原理一句话：初始化时用中英混排分词器一次性把文本拆成带索引 --i 的 <span>，纯靠 CSS transition-delay: calc(var(--i) * 28ms) 级联升起，不碰运行时动画循环。
+Implementation:
+1. Pure tokenizer `splitTokens(text, by = 'word')`:
+   - When `by === 'char'`, split by Unicode code points using `Array.from(text)` (never `split('')`, which breaks emoji).
+   - When `by === 'word'`, use regex to emit each CJK character (`[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\uf900-\ufaff]`) individually, keep contiguous non-whitespace non-CJK runs as whole words/numbers, and preserve whitespace runs separately.
+   - Punctuation attachment: full-width/CJK punctuation (`[\u3000-\u303f\ufe10-\ufe1f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]+`) must not form standalone tokens; append it directly to the end of the preceding non-whitespace token.
+2. One-time DOM split on mount:
+   - Keep whitespace tokens as plain `TextNode`s without incrementing `--i`.
+   - Wrap non-whitespace tokens in `<span class="split-unit" style="--i: <index>" aria-hidden="true">`.
+   - Set `aria-label="<original text>"` on the container for coherent screen-reader narration, and provide `restore()` to revert to plain text.
+3. CSS animation:
+   - Initial state: `display: inline-block; opacity: 0; transform: translate3d(0, 14px, 0);`.
+   - Transition: `transition: opacity 380ms cubic-bezier(0.22,1,0.36,1), transform 380ms cubic-bezier(0.22,1,0.36,1); transition-delay: calc(var(--i, 0) * 28ms);`.
+   - Triggered state (`.is-in`, added once by `IntersectionObserver` then `unobserve`): `opacity: 1; transform: none;`.
 
-做法：
-1. 纯函数分词器 splitTokens(text, by = 'word')：
-   - by === 'char'：使用 Array.from(text) 按 Unicode 码点切分（禁止用 split('')，会劈开 emoji）。
-   - by === 'word'：用正则将 CJK 字符（[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\uf900-\ufaff]）逐字切出、连续非空白非 CJK 作为一个英文/数字词、空白单独保留。
-   - 标点归并：全角/中文标点（[\u3000-\u303f\ufe10-\ufe1f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]+）不单独成片，直接拼接到前一个非空白片段末尾。
-2. DOM 拆分（挂载时只执行一次）：
-   - 空白片段保留为普通 TextNode，不递增索引。
-   - 非空白片段包裹为 <span class="split-unit" style="--i: <index>" aria-hidden="true">。
-   - 给原容器设置 aria-label="<原始文本>" 保证无障碍朗读连贯，并提供 restore() 还原原始文本。
-3. CSS 动画：
-   - 初始态：display: inline-block; opacity: 0; transform: translate3d(0, 14px, 0);
-   - 过渡：transition: opacity 380ms cubic-bezier(0.22,1,0.36,1), transform 380ms cubic-bezier(0.22,1,0.36,1); transition-delay: calc(var(--i, 0) * 28ms);
-   - 触发态（.is-in，由 IntersectionObserver 加一次即 unobserve）：opacity: 1; transform: none;
+Hard Constraints:
+- Split the DOM only once at initialization; zero measurement or DOM rebuilding during scroll or resize.
+- Line mode splits only on explicit `\n` newlines; never read `offsetTop` or `getBoundingClientRect` to measure soft line wraps.
+- Under `prefers-reduced-motion: reduce`, zero out displacement, duration, and delay so headings are immediately readable.
 
-硬要求：
-- 仅在初始化拆一次 DOM，滚动与 resize 期间零计算、零重建。
-- line 模式仅按显式换行符 \n 切分，严禁读取 offsetTop/getBoundingClientRect 测量软换行。
-- prefers-reduced-motion: reduce 下将位移归零、时长与延迟清零，确保标题立即可读。
+Acceptance Criteria:
+- Input `"Hello <CJK1><CJK2>，2026！"` (two CJK ideographs with full-width comma and exclamation mark) in `word` mode outputs `["Hello", " ", "<CJK1>", "<CJK2>，", "2026！"]` (5 tokens, 4 indexed spans; the space gets no index).
+- CJK characters rise one by one, English words rise as whole words, and the trailing full-width comma rises attached to `<CJK2>`.
+- Screen readers read the full sentence continuously rather than pausing per token.
+- Under reduced motion, text is immediately visible with zero displacement.
 
-验收：
-- 输入「Hello 世界，2026！」在 word 模式下输出 ["Hello", " ", "世", "界，", "2026！"]（5 片，其中 4 个有效索引，空格不占索引）。
-- 中文逐字依次升起、英文整词升起、逗号紧随「界」一起升起。
-- 屏幕阅读器朗读完整句子而非逐字停顿。
-- 减弱动效模式下文字无位移、立即可见。
+## Do NOT Do
 
-## 禁止做法
-
-- 别用 `split(' ')` 当分词器 —— 中文会彻底失效。
-- 别用 `split('')` 拆字 —— emoji 和生僻字会裂成乱码。
-- 别在 `scroll` 或 `resize` 事件里重新拆 DOM —— 会引起剧烈重排与闪烁。
+- Do NOT use `split(' ')` as a tokenizer — CJK text without spaces will fail completely.
+- Do NOT use `split('')` to split characters — emoji and surrogate-pair glyphs will shatter into mojibake.
+- Do NOT re-split the DOM inside `scroll` or `resize` handlers — it triggers severe layout thrashing and flicker.

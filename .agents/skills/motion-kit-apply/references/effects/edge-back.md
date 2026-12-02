@@ -1,58 +1,48 @@
 ---
 id: edge-back
-name: 边缘返回
-nature: 方向
+name: Left-Edge Swipe Back
+layer: mobile
+nature: Direction
 platform: touch
-source: iOS 7+ 的交互式返回（左边缘起手，页面跟手右移，过阈值松手才返回）
+source: iOS UINavigationController interactive pop gesture (20px edge + 1/3 width / velocity)
 ---
 
-# 边缘返回 (edge-back)
+# Left-Edge Swipe Back (edge-back)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现 iOS 风格的左边缘返回手势。原生 Pointer Events，不引依赖。
+Implement an iOS-style left-edge swipe-back gesture using native Pointer Events, zero dependencies.
 
-原理一句话：左边缘带内的 pointerdown 起手 → 判方向 → 看位移或末速决定是否返回。全部是指针数学，没有任何动画引擎。
+Core Principle: pointerdown inside the left-edge strip -> determine direction -> decide back navigation from displacement or end velocity. Pure pointer math with zero animation engine.
 
-行为：
-- 只在触屏/粗指针上生效：matchMedia('(pointer: coarse)')。
-  桌面鼠标不要挂（不然用户从窗口左边缘往外拖想开侧栏，会把页面返回掉）。
-- 起手必须落在容器左边缘 20px 内（edge = 20）；
-  不在带内，这整次手势都不参与，连方向判定都不做。
-- 位移达到 8px 才判方向：水平位移 >= 垂直位移 → 横滑，接管；
-  否则这次手势永久交给页面滚动（标记是粘性的，不每帧重算）。
-- 横滑期间每帧回调 onProgress(clamp(dx / (容器宽 * 0.33), 0, 1))。
-  宽度用容器 getBoundingClientRect().width，不要用 window.innerWidth ——
-  在平板分栏或桌面上手势区可能只是半屏。
-- 松手判定（纯函数）：
-    返回 = (dx > 0) && (dx > 容器宽 * 0.33 || velocity > 0.5 /* px/ms，向右为正 */)
-- dx 用 Math.max(0, ...) 钳死为非负：负值会让使用方的 calc() 算出负宽度。
-- 速度复用同一个 pointer 拖拽器算出来的那份（px/ms，e.timeStamp 做分母），
-  不要另算一份 —— 两份速度在帧率抖动时一定会出现分歧。
-- 返回 teardown：摘掉全部监听 + 把进度归零。
+Implementation:
+- Activate only on touch/coarse pointers: matchMedia('(pointer: coarse)'). Never attach on desktop mice (otherwise dragging out from the left window edge to open a sidebar would accidentally navigate back).
+- Gesture must start within 20px of the container's left edge (edge = 20); if outside this strip, the entire gesture does not participate—not even direction detection.
+- Determine direction only once displacement reaches 8px: horizontal displacement >= vertical displacement -> horizontal swipe, claim gesture; otherwise permanently yield this gesture to page scrolling (the flag is sticky and never recomputed per frame).
+- During horizontal swipe, call onProgress(clamp(dx / (containerWidth * 0.33), 0, 1)) every frame. Measure width from the container's getBoundingClientRect().width, never window.innerWidth — on split-screen tablets or desktop panes the gesture area may only be half-screen.
+- Release decision (pure function):
+    goBack = (dx > 0) && (dx > containerWidth * 0.33 || velocity > 0.5 /* px/ms, positive rightward */)
+- Clamp dx to non-negative via Math.max(0, ...): negative values would cause caller calc() expressions to evaluate negative widths.
+- Reuse the velocity computed by the shared pointer tracker (px/ms with e.timeStamp as denominator) rather than computing a second one — two velocity values inevitably diverge under frame-rate jitter.
+- Return teardown: removes all listeners and resets progress to 0.
+- State machine has strictly four fields: armed (started in edge strip) / horizontal (null = undecided, true = horizontal, false = yielded) / dx / w. Do not introduce a fifth state.
 
-状态机只有四个字段：armed（起手在带内）/ horizontal（null=未判、true=横、false=已放弃）/
-dx / w。不要引入第五个状态。
+Hard Constraints:
+- pointercancel must not run the release decision; reset progress directly to 0 (when the browser steals the gesture, the user did not release).
+- onProgress is the sole output — the component never touches the DOM; how progress is rendered (page translation / edge progress bar) is decided by the caller using that number.
+- When mounted on a scrollable page container, the container must allow vertical scrolling to pass through (never set touch-action: none on the whole container).
 
-硬要求：
-- pointercancel 不走松手判定，直接归零（已实现；浏览器抢手势时用户没有松手）。
-- onProgress 是唯一出口 —— 组件不碰 DOM，怎么画（页面位移 / 侧边进度条）
-  由使用方用这个数字决定。
-- 挂载在会滚动的页面容器上时，容器必须允许竖向滚动穿透
-  （不要给整个容器设 touch-action: none）。
+Acceptance Criteria:
+- Dragging horizontally from 5px inside the left edge to 40% and releasing -> onBack fires exactly once.
+- Same drag starting 50px from the left edge -> does not trigger.
+- Scrolling vertically 30px then dragging diagonally right -> does not trigger (gesture already yielded to scrolling).
+- Dragging to 50%, sliding back left to 0, then releasing -> does not trigger.
+- Same drag with a desktop mouse -> does not trigger.
+- After 100 mount/unmount cycles, zero dangling listeners remain (teardown removes all).
 
-验收：
-- 左边缘 5px 起手横拖到 40% 松手 → onBack 恰好一次。
-- 左边缘 50px 起手同样的拖动 → 不触发。
-- 竖向滚 30px 再斜着往右拖 → 不触发（这次手势已经交还给滚动）。
-- 拖到 50% 往左拖回 0 再松手 → 不触发。
-- 桌面鼠标同样的拖动 → 不触发。
-- 100 次挂载/卸载后不残留监听器（teardown 全摘）。
 
-## 禁止做法
+## Do NOT Do
 
-- 别用 `touchstart/touchmove` —— 拿不到鼠标端的统一行为，也拿不到 `setPointerCapture`。
-- 别在 `pointermove` 里每帧 `preventDefault()`，那会让 passive 监听器优化失效、
-  滚动掉帧。方向判定用"不接管"而不是"拦下来"。
-- 别把"返回"直接绑成 `history.back()` 写死在组件里 —— 回调是使用方的，
-  组件只报告"该返回了"。
+- Do NOT use `touchstart/touchmove` — you lose unified mouse/pointer behavior and `setPointerCapture`.
+- Do NOT call `preventDefault()` every frame in `pointermove` — that breaks passive listener optimizations and drops scroll frames; handle direction by choosing not to claim the gesture instead of blocking it.
+- Do NOT hardcode `history.back()` inside the component — navigation is the caller's callback; the component only reports that it is time to go back.

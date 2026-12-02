@@ -1,45 +1,43 @@
 ---
 id: spotlight
-name: 指针光斑与描边聚光
-nature: 材质
+name: Pointer Spotlight & Border Glow
+layer: motion
+nature: Material
 platform: web
-source: Magic UI / Linear 卡片指针柔光斑（纯 2D 零形变，可与任意 transform 叠加）
+source: Linear / Stripe spotlight cards (transform-free radial glow + border light)
 ---
 
-# 指针光斑与描边聚光 (spotlight)
+# Pointer Spotlight & Border Glow (spotlight)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现 Linear / Magic UI 风格的指针柔光斑卡片（支持整面柔光与 1px 描边聚光变体，零动画库依赖）。
+Core Principle:
+Zero-animation-library pointer-tracking spotlight card in Linear / Magic UI style (supporting both full-surface glow and 1px border-glow variants). Without touching `transform`, drive a `::before` radial gradient by writing `--spot-x`, `--spot-y`, and `--spot-o` via dual `rAF` lerps (position `0.18`, opacity `0.16`), stopping the loop as soon as opacity fades back to zero.
 
-原理一句话：不碰 transform，仅用 rAF 双 lerp（位置 0.18、透明度 0.16）写入 --spot-x / --spot-y / --spot-o 驱动 ::before 径向渐变，淡出归零即停帧。
+Implementation:
+1. Capability gate: if `prefers-reduced-motion: reduce` or `matchMedia('(hover: none), (pointer: coarse)')` matches, set `--spot-o: 0` and return immediately without attaching listeners.
+2. Pointer tracking & dual lerp loop:
+   - `pointermove`: read `getBoundingClientRect()` (return early if width or height is `0`), compute percentage targets `tx` / `ty`, set `to = 0.85`, `hovering = true`, and wake `rAF`.
+   - `pointerleave` / `pointercancel`: set `hovering = false`, `to = 0`, and wake `rAF`.
+   - Loop: `cx += (tx - cx) * 0.18`; `cy += (ty - cy) * 0.18`; `o += (to - o) * 0.16`; write `--spot-x/y/o`; continue requesting frames only while `hovering || o > 0.002`, otherwise write `--spot-o: 0` and stop.
+3. CSS rendering:
+   - Card: `position: relative; overflow: hidden;`.
+   - `::before`: `content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--spot-o, 0); background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(184,255,61,0.16), transparent 70%);`.
+   - Border-glow variant (illuminates only the 1px rim): `padding: 1px` + dual masks (`content-box, border-box`) + `-webkit-mask-composite: xor; mask-composite: exclude;`.
 
-做法：
-1. 能力门禁：若 prefers-reduced-motion: reduce 或 matchMedia('(hover: none), (pointer: coarse)') 命中，写 --spot-o: 0 后直接返回，不挂监听。
-2. 指针与双 lerp 循环：
-   - pointermove：读取 getBoundingClientRect()（宽高为 0 直接返回），计算百分比目标 tx / ty，置 to = 0.85, hovering = true，唤醒 rAF。
-   - pointerleave / pointercancel：hovering = false, to = 0，唤醒 rAF。
-   - loop：cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; o += (to - o) * 0.16; 写入 --spot-x/y/o；仅当 hovering || o > 0.002 时继续下一帧，否则写 --spot-o: 0 并停帧。
-3. CSS 渲染：
-   - 卡片 position: relative; overflow: hidden;
-   - ::before：content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-     opacity: var(--spot-o, 0);
-     background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(184,255,61,0.16), transparent 70%);
-   - 描边聚光变体（仅亮 1px 边框）：padding: 1px + 双 mask（content-box, border-box）+ -webkit-mask-composite: xor; mask-composite: exclude;
+Hard Constraints:
+- Never modify `transform`—guaranteeing clean composition with press, entrance, and 3D tilt effects.
+- Must stop `rAF` completely once the glow fades to zero; never leave `rAF` spinning idle.
+- Pseudo-element must set `pointer-events: none`.
+- Automatically disable the spotlight on touch devices and under reduced motion.
 
-硬要求：
-- 严禁修改 transform —— 保证能与按压、入场、3D 倾斜自由叠加。
-- 光斑淡出归零后必须彻底停止 rAF，不能常驻空转。
-- 伪元素必须带 pointer-events: none。
-- 触屏与减弱动效下直接关闭光斑。
+Acceptance Criteria:
+- Moving the cursor across the card yields a smoothly trailing soft glow that fades out gracefully on exit and halts `rAF`.
+- The border-glow variant illuminates only the 1px outer ring in both Chrome and Safari without washing out the card interior.
+- Links and buttons inside the card remain fully clickable with zero interception.
 
-验收：
-- 鼠标滑过卡片，柔光斑平滑追随；移开后柔和淡出并停止 rAF。
-- 描边变体在 Chrome 与 Safari 下均只照亮 1px 外圈，中间不发白。
-- 卡片内部链接与按钮点击畅通，无遮挡。
+## Do NOT Do
 
-## 禁止做法
-
-- 别在 `pointermove` 里直接改 `background` 字符串 —— 触发样式重解析且无插值阻尼，只写 3 个 CSS 变量。
-- 别在触屏设备上开启 —— 会留下点按后的静态亮斑。
-- 别忘了 Safari 的 `-webkit-mask-composite: xor`（描边变体漏写会整块糊白）。
+- Do NOT mutate the `background` string directly inside `pointermove` — it triggers style re-parsing with zero damping; only write the 3 CSS custom properties.
+- Do NOT enable this on touch devices — it leaves a stale bright spot stuck at the last tap point.
+- Do NOT forget Safari's `-webkit-mask-composite: xor` (omitting it on the border-glow variant turns the entire card white).

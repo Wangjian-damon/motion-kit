@@ -1,49 +1,49 @@
 ---
 id: state-button
-name: 态变按钮
-nature: 反馈
+name: Zero-Jitter Multi-State Button
+layer: motion
+nature: Feedback
 platform: both
-source: Family App / Linear / Emil Kowalski 的四态提交按钮（零宽跳 + 400ms 防闪 + 防连点）
+source: Family App / Linear submit button (grid-area 1/1 + 400ms min loading)
 ---
 
-# 态变按钮 (state-button)
+# Zero-Jitter Multi-State Button (state-button)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现一个四态提交按钮（idle → loading → success / error → idle），零动画库依赖。
+Core Principle:
+Zero-animation-library four-state submit button (`idle → loading → success / error → idle`). Stack all four state labels inside the same CSS Grid cell (`grid-area: 1 / 1`) to naturally lock the widest width, while a pure state machine prevents duplicate submissions and guarantees at least `400ms` in `loading` to prevent flicker.
 
-原理一句话：四态文案全部叠在同一个 CSS Grid 格子里（grid-area: 1 / 1）天然锁定最宽宽度，状态机纯函数防重复提交并保证 loading 至少停留 400ms 防闪屏。
+Implementation:
+1. Pure state machine `nextButtonState(state, event)`:
+   - `submit`: transitions only `idle / error → loading` (clicks during `loading` or `success` are ignored to prevent double submit; clicking in `error` immediately retries).
+   - `resolve`: only `loading → success`; `reject`: only `loading → error`; `reset`: only `success / error → idle`.
+   - `loadingRemaining(startedAt, now, min = 400) = Math.max(0, min - (now - startedAt))`.
+2. Zero-jitter layout CSS:
+   - Button container: `display: inline-grid; place-items: center; overflow: hidden;`.
+   - All four state nodes `[data-for="idle|loading|success|error"]`: `grid-area: 1 / 1; white-space: nowrap; pointer-events: none;`.
+   - Inactive states: `opacity: 0; transform: translate3d(0, 0.7em, 0); filter: blur(2px); transition: 240ms cubic-bezier(0.22,1,0.36,1);`.
+   - Active state (matching container `data-state`): `opacity: 1; transform: none; filter: none;`.
+   - Exiting previous state gets `.is-leaving`: `transform: translate3d(0, -0.7em, 0); transition-duration: 160ms` (exits faster than entrance so two labels never smear together).
+   - Error state gets `.is-shaking`: `360ms` damped horizontal shake (`0/100%: 0, 20%: -4px, 40%: 4px, 60%: -3px, 80%: 2px`) using the standalone CSS `translate` property rather than `transform`.
+3. Interaction & accessibility:
+   - On click, drive state to `loading`, record `t0 = performance.now()`, `await` async `action()`, then wait `loadingRemaining(t0, performance.now(), 400)` before entering `success` or `error`.
+   - Auto-reset to `idle` after `1600ms` on `success` or `2400ms` on `error`. Set `aria-disabled="true"` during `loading` / `success` (avoid native `disabled` so keyboard focus is preserved), set `aria-busy="true"` during `loading`, and set `aria-hidden="true"` on non-active state labels.
 
-做法：
-1. 纯函数状态机 nextButtonState(state, event)：
-   - submit：仅 idle / error → loading（loading 和 success 态下点击一律吃掉，防重复提交；error 态点一下即重试）。
-   - resolve：仅 loading → success；reject：仅 loading → error；reset：仅 success / error → idle。
-   - loadingRemaining(startedAt, now, min = 400) = Math.max(0, min - (now - startedAt))。
-2. 布局与零宽跳 CSS：
-   - 按钮容器：display: inline-grid; place-items: center; overflow: hidden;
-   - 四个状态文案节点 [data-for="idle|loading|success|error"] 全部 grid-area: 1 / 1; white-space: nowrap; pointer-events: none;
-   - 非当前态：opacity: 0; transform: translate3d(0, 0.7em, 0); filter: blur(2px); transition: 240ms cubic-bezier(0.22,1,0.36,1);
-   - 当前态（容器 data-state 匹配）：opacity: 1; transform: none; filter: none;
-   - 刚离开的旧态加 .is-leaving：transform: translate3d(0, -0.7em, 0); transition-duration: 160ms（退得比进快，避免两行字叠糊）。
-   - 失败态加 .is-shaking：360ms 阻尼横抖（0/100%: 0, 20%: -4px, 40%: 4px, 60%: -3px, 80%: 2px），用独立 CSS 属性 translate 而非 transform。
-3. 交互与无障碍：
-   - 点击时驱动状态机切到 loading，记录 t0 = performance.now()，await 业务 action()；返回后等待 loadingRemaining(t0, performance.now(), 400) 再切入 success / error。
-   - success 停留 1600ms、error 停留 2400ms 后自动 reset 回 idle；loading / success 期间设 aria-disabled="true"（不用原生 disabled 防止丢键盘焦点），loading 设 aria-busy="true"，非当前态文案设 aria-hidden="true"。
+Hard Constraints:
+- Never animate `width` or measure text widths in JS during state switches—sharing one Grid cell eliminates width jitter naturally.
+- Never lock loading state with the native `disabled` attribute (it drops keyboard focus); use `aria-disabled` plus state-machine gating.
+- Before replaying `.is-shaking` on consecutive errors, remove `.is-shaking` and force a reflow first.
+- Under `prefers-reduced-motion: reduce`, remove translation, blur, and shake, and change the spinner rotation into a `1.2s` opacity pulse.
 
-硬要求：
-- 严禁在状态切换时动画 width 或用 JS 测量文字宽度 —— 四态同格 grid 天然零宽跳。
-- 严禁使用原生 disabled 属性锁加载态（会踢掉键盘焦点）；必须用 aria-disabled + 状态机拦截。
-- 连续失败重播抖动前必须先摘 .is-shaking 并触发一次 reflow。
-- prefers-reduced-motion: reduce 下去掉位移、模糊与抖动，加载圈由旋转改为 1.2s 透明度呼吸。
+Acceptance Criteria:
+- Across all four state transitions, button width stays pixel-identical (`getBoundingClientRect().width` delta equals `0`).
+- When the API resolves in under `30ms`, `loading` still holds cleanly for the full `400ms` before transitioning to `success` with zero single-frame flash.
+- Spam-clicking during `loading` or `success` executes `action` only once; clicking in `error` immediately triggers a fresh `loading` retry.
+- Focusing via `Tab` and submitting with `Enter` preserves focus throughout the entire lifecycle.
 
-验收：
-- 四个状态切换全程按钮宽度像素级不变（前后 getBoundingClientRect().width 差为 0）。
-- 接口 30ms 内返回时，loading 态仍稳定停留满 400ms 后再切到 success，无一帧闪烁。
-- loading 或 success 期间狂点按钮，action 仅执行 1 次；error 态点击立即进入新一轮 loading 重试。
-- 键盘 Tab 聚焦后按 Enter 提交，全程焦点不丢失。
+## Do NOT Do
 
-## 禁止做法
-
-- 别用 `v-if` / 条件渲染把旧文案直接卸掉 —— 节点没了就失去退场过渡，且按钮宽度会随着当前文案长度来回跳动。
-- 别让抖动动画写 `transform: translateX()` —— 会和按钮按压的 `scale()` 互相覆盖。
-- 别在接口秒回时跳过 loading 直接闪一帧转圈 —— 要么不进 loading，进了就撑满 400ms。
+- Do NOT use `v-if` or conditional rendering to unmount old labels — removing the node kills the exit transition and causes button width to jump between label lengths.
+- Do NOT write `transform: translateX()` for the shake animation — it overwrites press `scale()`.
+- Do NOT skip loading or flash a single-frame spinner when the API returns instantly — either stay out of loading or hold it for the full `400ms`.

@@ -1,58 +1,48 @@
 ---
 id: detent
-name: 拖动刻度
-nature: 权重
+name: Discrete Detent Slider
+layer: mobile
+nature: Weight
 platform: both
-source: iOS `UIDatePicker` / 相机曝光滑块的刻度感（拖动中每过一格给一次确认）
+source: iOS / Apple Watch Crown discrete detents (immediate notch commit + haptic tick)
 ---
 
-# 拖动刻度 (detent)
+# Discrete Detent Slider (detent)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现一个「拖动刻度」控件：离散 N 格、拖动跟手、每跨一格立刻提交并给一次轻触觉。
+Implement a discrete detent slider control: N discrete stops, direct pointer tracking, immediate commit on each step crossing, and a subtle haptic pulse.
 
-原理一句话：把连续的指针位置量化成整数档位，松手吸附过去。没有惯性物理，只有"位置→最近档"的取整和一个很短的过渡。
+Core Principle: Quantize continuous pointer position into integer steps and snap on release. No inertia physics — only "position -> nearest step" rounding and a very short snap transition.
 
-结构：
   <div class="detent" data-n="5" data-value="2">
     <div class="detent__track"><i class="detent__fill"></i></div>
     <i class="detent__knob"></i>
   </div>
 
-行为：
-- 进度只有一种表达：CSS 变量 --p ∈ [0,1]，JS 只写这个变量。
-  填充条 width: calc(var(--p) * 100%)，旋钮 left: calc(var(--p) * 100%)。
-- 拖动中：按指针相对轨道的绝对位置算当前格 Math.round(t * (n-1))，
-  不要累加 dx（贴边时会攒误差）。用 Pointer Events + setPointerCapture。
-- 跨格即刻调用 onSnap(i)：不等松手。拖满 5 格应依次收到 1,2,3,4（0 起手）。
-- 所有状态变更必须走同一个 set(i) 函数：里面做钳制、查 changed、写变量、
-  写 data-value、跨格时才 buzz(6) + onSnap。松手时再调 set(当前格) 收尾——
-  若拖动中已落格，这次调用必须是空操作。
-- 拖动中给容器加 .dragging：旋钮的吸附过渡（160ms，轻微过冲）此时必须关掉，
-  同时旋钮 scale(1.18) 表示"抓住了"；松手摘类恢复过渡。
-- 刻度线用一条 repeating-linear-gradient 画完 N-1 条，不要生成 N 个节点；
-  最后一条贴边的用 mask 裁掉。
-- 触觉是加分项：navigator.vibrate 存在才调（6ms），iOS 静默。
-  prefers-reduced-motion 下不震、吸附过渡改瞬移，其余全保留。
+Implementation:
+- Progress has only one representation: CSS variable --p ∈ [0, 1], the only variable JS writes. Fill bar width: calc(var(--p) * 100%), knob left: calc(var(--p) * 100%).
+- While dragging: compute current step from pointer's absolute position relative to the track via Math.round(t * (n - 1)); never accumulate dx (accumulates error at track edges). Use Pointer Events + setPointerCapture.
+- Call onSnap(i) immediately upon crossing a step without waiting for release. Dragging across all 5 steps from 0 should fire 1, 2, 3, 4 sequentially.
+- All state changes must route through one set(i) function: clamp, check changed, write CSS variable, update data-value, and trigger buzz(6) + onSnap only when the step actually changes. Call set(currentStep) on release to finalize — if already settled on that step during drag, this call must be a no-op.
+- Add .dragging to the container while dragging: the knob's snap transition (160ms, slight overshoot) must be disabled during drag, while the knob applies scale(1.18) to show it is grabbed; remove the class on release to restore the transition.
+- Draw all N - 1 tick marks using a single repeating-linear-gradient rather than creating N DOM nodes; clip the final edge tick with a mask.
+- Haptics are a progressive enhancement: call navigator.vibrate(6) only when present (silent on iOS). Under prefers-reduced-motion, do not vibrate and make the snap transition instant while preserving everything else.
 
-硬要求：
-- 状态只有一个真相（set 内部的 cur），任何地方不得绕过 set 直接改值。
-- onSnap 在挂载设初始值时不触发；初始值读 data-value。
-- 桌面鼠标也能拖（这是控件，不是手势）。
-- teardown 摘掉全部监听。
+Hard Constraints:
+- Single source of truth for state (cur inside set); nowhere may value be mutated bypassing set.
+- onSnap must not fire when setting the initial value on mount; read initial value from data-value.
+- Must also support desktop mouse dragging (this is a UI control, not a touch-only gesture).
+- teardown must remove all listeners.
 
-验收：
-- 5 格从 0 拖到末尾：onSnap 依次 [1,2,3,4]，松手无额外回调。
-- 拖到一半往回拖：已走过的格不重复回调，只在新跨格时回调。
-- 拖动中旋钮零滞后跟手；松手后 160ms 吸附到位。
-- 不支持 vibrate 的浏览器：无报错，刻度视觉完整。
+Acceptance Criteria:
+- Dragging 5 steps from 0 to the end: onSnap fires [1, 2, 3, 4] in order, with no extra callback on release.
+- Dragging halfway and reversing: already-settled steps do not re-fire; fires only when crossing into a new step.
+- Zero-lag knob tracking while dragging; 160ms snap settle on release.
+- Browsers without vibrate support throw no errors and display complete tick marks.
 
-## 禁止做法
+## Do NOT Do
 
-- 别用 CSS `input[type=range]` 冒充——它的事件粒度做不到"跨格即刻"，
-  而且样式化旋钮和刻度线的成本比自己写还高。
-- 别在 onSnap 里做重活（发请求、重排列表）——它可能一帧内连发多次，
-  使用方要自己 debounce；控件的职责是忠实报告，不是替使用方节流。
-- 别给拖动加阻尼/惯性——这里要的是"一格是一格"的确定性，
-  惯性会让"我现在到底在第几格"变得不可预判。
+- Do NOT fake this with CSS `input[type=range]` — its event granularity cannot trigger immediate per-step commits, and styling custom knobs and ticks costs more than building it directly.
+- Do NOT run heavy work (network requests, list reflows) inside `onSnap` — it may fire multiple times within one frame; callers should debounce themselves while the control faithfully reports transitions.
+- Do NOT add damping or inertia to dragging — this control requires deterministic step-by-step precision; inertia makes "which step am I on" unpredictable.

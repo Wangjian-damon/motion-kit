@@ -40,11 +40,14 @@ Apply these defaults to **every** UI you build or edit — even when no specific
   - Wrap **all** `:hover` rules in `@media (hover: hover)` so touch devices never get sticky hover states.
   - Honor `prefers-reduced-motion: reduce` with the right contract: **reduce** core UI motion (1ms / zero displacement, keep subtle opacity fade), **turn off** decorative/3D animations, and **freeze** static glass/material surfaces (keep material styling, stop motion).
 
-### 2. Interface Craft & Edge-Case Resilience (Design Engineering)
-- **Subtle hierarchy**: prefer low-opacity hairlines and gentle elevation (`1px solid rgba(0, 0, 0, 0.08)` / `ring-1 ring-black/5` on light surfaces; `rgba(255, 255, 255, 0.10)` on dark surfaces) over harsh high-contrast borders.
-- **Stable numbers**: add `font-variant-numeric: tabular-nums` to all changing numbers (prices, counters, timers, table metrics, progress percentages) to eliminate horizontal jitter.
+### 2. Visual Hierarchy, Interface Craft & Edge-Case Resilience (Design Engineering)
+- **3-tier foreground ink hierarchy**: separate information cleanly into **Primary** (headings, key values), **Secondary** (~65% contrast for descriptions/body), and **Muted** (~45% for metadata/timestamps). Use slightly tight tracking on large headings (`-0.02em` to `-0.03em`), comfortable body line-height (`1.5–1.65`), and readable prose width (`55–70ch`).
+- **Spatial rhythm & proximity (4/8px scale)**: keep spacing *inside* a related group tighter than spacing *between* groups (e.g., label-to-input `6–8px`, field-to-field `16–20px`, section-to-section `32–48px`). Give cards generous inner padding (`16–24px`).
+- **One primary action per view**: each screen, modal, or toolbar has **at most one high-emphasis primary CTA**. Secondary actions use ghost/outline/neutral styling; destructive actions are visually separated and never placed flush against a primary confirm with identical visual weight.
+- **Restrained surfaces & borders**: let neutral surfaces carry 90%+ of the canvas and reserve the single accent color for primary action, active state, and focus signals. Prefer low-opacity hairlines (`1px solid rgba(0, 0, 0, 0.08)` / `ring-1 ring-black/5` on light; `rgba(255, 255, 255, 0.10)` on dark) and subtle surface steps over harsh solid borders or nested cards-inside-cards.
+- **Form & data discipline**: place persistent left-aligned labels above inputs (never rely solely on disappearing placeholders); keep inline validation anchored below the offending field without jumping unrelated rows; left-align text columns and right-align numeric columns with `font-variant-numeric: tabular-nums` to eliminate jitter.
 - **Break-UI protection**: design for worst-case data, never ideal short mock strings:
-  - Long titles/usernames must explicitly use `truncate` or `line-clamp`, **and flex/grid children using truncation must include `min-w-0`**.
+  - Long titles/usernames/emails must explicitly use `truncate` or `line-clamp`, **and flex/grid children using truncation must include `min-w-0`**.
   - Always handle **empty, loading, disabled, error, and `:focus-visible`** states, plus long-list scroll containment.
   - On mobile/touch interfaces, interactive hit targets must be **≥44×44px** (do not bloat dense desktop toolbars unnecessarily).
 

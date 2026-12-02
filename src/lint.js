@@ -18,9 +18,12 @@ Apply these defaults to every frontend component, dialog, list, form, and dashbo
 - Compositor-only & interruptible: animate transform and opacity only; never write transition: all; never animate width/height/top/left (use grid-template-rows: 0fr -> 1fr or measured wrapper for dynamic height). Clear entrance transition-delay after mount.
 - Pointer & reduced-motion hygiene: wrap all :hover rules inside @media (hover: hover) to prevent sticky hover on touch devices; honor prefers-reduced-motion: reduce with 3-tier contracts (reduce core motion, shut off decorative/3D, freeze glass).
 
-## 2. Interface Craft & Edge-Case Resilience
-- Subtle hierarchy: prefer low-opacity hairlines (1px solid rgba(0,0,0,0.08) / ring-1 ring-black/5 on light; rgba(255,255,255,0.10) on dark) over harsh high-contrast borders.
-- Stable numbers: always add font-variant-numeric: tabular-nums on changing numbers (prices, timers, KPIs, counters).
+## 2. Visual Hierarchy, Interface Craft & Edge-Case Resilience
+- 3-tier foreground hierarchy: Primary (titles/data), Secondary (~65% contrast for descriptions), Muted (~45% for metadata); tight heading tracking (-0.02em to -0.03em), body line-height 1.5-1.65, readable prose width (55-70ch).
+- Spatial rhythm & proximity (4/8px grid): inner group spacing stays tighter than outer group spacing (label-to-input 6-8px, field-to-field 16-20px, section-to-section 32-48px); generous card padding (16-24px).
+- One primary CTA per view/dialog: secondary actions use ghost/outline/neutral styling; separate destructive actions visually instead of placing them flush with equal weight.
+- Restrained surfaces & hairlines: neutral surfaces carry 90%+ of the viewport; reserve one accent for primary action/active/focus; prefer low-opacity hairlines (1px solid rgba(0,0,0,0.08) / ring-1 ring-black/5 on light; rgba(255,255,255,0.10) on dark) over harsh borders or nested cards.
+- Forms & numbers: persistent left-aligned labels above inputs (never placeholder-only); anchor inline errors directly under fields; right-align numeric table columns with font-variant-numeric: tabular-nums.
 - Break-UI protection: handle 30+ char strings (truncate / line-clamp paired with min-w-0 on flex/grid children), empty/loading/disabled/error/:focus-visible states, overflow scrolling, and >= 44x44px touch targets on mobile.
 
 ## 3. Anti-AI-Slop Floor
@@ -38,9 +41,12 @@ const BASELINE_ZH = `# MotionKit · UI 工艺与动效工程默认宪法
 - 仅合成层与可中断：优先只动画 transform 与 opacity；严禁 transition: all；禁止直接过渡 width/height/top/left（手风琴/动态高度改用 grid-template-rows: 0fr -> 1fr 或流体高度包裹层）；所有动画可中途打断，入场结束后清理 transition-delay。
 - 指针与减弱动效卫生：所有 :hover 必须包在 @media (hover: hover) 内防止触屏粘滞；按三档契约响应 prefers-reduced-motion: reduce（核心动效减、装饰/3D 关、玻璃材质冻）。
 
-## 2. 界面精细度与边界抗压
-- 柔和分层：优先低透明描边与克制阴影（浅色 rgba(0,0,0,0.08) / ring-1 ring-black/5，深色 rgba(255,255,255,0.10)），避免生硬高对比实线框。
-- 动态数字稳态：金额、倒计时、看板指标必须加 font-variant-numeric: tabular-nums 防止抖动。
+## 2. 视觉层级、界面精细度与边界抗压
+- 三档字色层级：主色（标题/核心数值）、次色（~65% 对比度正文说明）、弱色（~45% 辅助元信息）；大标题微收字距（-0.02em ~ -0.03em），正文行高 1.5–1.65，段落宽度控制在 55–70ch。
+- 4/8px 空间节奏与亲密性：组内间距必须小于组间间距（标签与输入框 6–8px、字段间 16–20px、区块间 32–48px）；卡片保留 16–24px 呼吸内边距。
+- 单屏唯一主按钮：每个页面、弹窗或工具栏最多一个高权重主 CTA；次操作走幽灵/线框态，危险操作在视觉上与主确认隔离，严禁等权紧挨。
+- 克制底色与柔和分层：中性底色占 90%+，单强调色只给主按钮/激活/焦点；优先低透明描边（浅色 rgba(0,0,0,0.08) / ring-1 ring-black/5，深色 rgba(255,255,255,0.10)），避免生硬实线框与卡片套卡片。
+- 表单与数据对齐：输入框保留上方左对齐持久化标签（不用输入即消失的 placeholder 替代）；校验报错紧贴对应字段不顶跳其他行；表格文字左对齐、数值右对齐并强制 font-variant-numeric: tabular-nums。
 - 极端数据抗压（Break UI）：超长标题/用户名必须明确 truncate 或 line-clamp，且 Flex/Grid 子项截断必须配 min-w-0；必须补齐空态、加载态、禁用态、错误态与 :focus-visible；移动端触控热区 >= 44x44px。
 
 ## 3. 反 AI 模板味底线

@@ -1,42 +1,42 @@
 ---
 id: scramble
-name: 赛博乱序解码
-nature: 节奏
+name: Cyber Text Scramble Decode
+layer: motion
+nature: Rhythm
 platform: both
-source: Aceternity / Vercel 赛博终端乱码解码（前 35% 全乱码 + 左到右定格 + 仅改 textContent 零重排）
+source: Terminal / sci-fi decryption text (deterministic frame function + tabular-nums)
 ---
 
-# 赛博乱序解码 (scramble)
+# Cyber Text Scramble Decode (scramble)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现赛博终端风格的乱序解码文字动效（Scramble Text），零动画库依赖。
+Core Principle:
+Build zero-library Cyber Terminal Text Scramble Decode. A pure function maps progress `p` (`0..1`) so text remains fully scrambled for the first `35%` and settles left-to-right over the remaining `65%`, updating `textContent` in `rAF` without adding/removing DOM nodes and paired with monospace typography for zero reflow.
 
-原理一句话：纯函数按进度 p（0..1）将文本前 35% 保持全乱码、后 65% 从左到右依次定格，rAF 每帧仅改 textContent 不增删 DOM 节点，配合等宽字体零重排。
+Implementation:
+1. Pure function `scrambleFrame(text, p, seed = 0, glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@*+=<>/\|')`:
+   - Split by code points with `chars = [...text]` (never `split('')`, which splits emojis).
+   - Per-character settle threshold: `settle(i) = 0.35 + (i / Math.max(1, n - 1)) * 0.65`.
+   - Iterate `chars`: preserve spaces and newlines verbatim; output original character if `p >= settle(i)`; otherwise select glyph at staggered index `k = (seed * 31 + i * 17 + Math.floor(p * 24) * 7) % glyphs.length`.
+2. Controller `scrambleText(el, { duration = 900 })`:
+   - Store the original text in a `WeakMap` (never pollute DOM attributes).
+   - `replay()`: if `prefers-reduced-motion: reduce`, write original text immediately and return; otherwise run `rAF` with `p = Math.min(1, (now - t0) / duration)`, write `scrambleFrame` to `el.textContent`, and at `p >= 1` force-write the exact original text and stop the loop.
+   - Expose `setText(next)` and `stop()` (which calls `cancelAnimationFrame` and restores original text on unmount).
 
-做法：
-1. 纯函数 scrambleFrame(text, p, seed = 0, glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@*+=<>/\\|')：
-   - 按码点切分 chars = [...text]（禁止 split('') 劈开 emoji）。
-   - 每个字符的定格时刻 settle(i) = 0.35 + (i / Math.max(1, n - 1)) * 0.65。
-   - 遍历 chars：空格与换行原样保留；p >= settle(i) 输出原字符；否则按错相索引 k = (seed * 31 + i * 17 + Math.floor(p * 24) * 7) % glyphs.length 取乱码字符。
-2. 控制器 scrambleText(el, { duration = 900 })：
-   - 用 WeakMap 保存原始文本（不污染 DOM 属性）。
-   - replay()：若 prefers-reduced-motion: reduce 直接写原文返回；否则启动 rAF 计算 p = Math.min(1, (now - t0) / duration)，调用 scrambleFrame 写入 el.textContent；p >= 1 时强制写回原始文本并停帧。
-   - 提供 setText(next) 与 stop()（卸载时 cancelAnimationFrame 并还原原文）。
+Hard Constraints:
+- Target text container must use a `monospace` font or fixed width to prevent character-width changes from jittering the line horizontally.
+- Spaces and newlines must be preserved verbatim and never replaced with scramble glyphs.
+- The final frame must force-write the exact original text, leaving zero leftover glyphs.
+- Under `prefers-reduced-motion: reduce`, skip decoding and show the original text directly.
 
-硬要求：
-- 目标文本容器必须使用等宽字体（monospace）或固定宽度，防止字符宽度变化引起整行左右抖动。
-- 空格与换行必须原样保留，不得替换为乱码字符。
-- 末帧必须强制写回精确原文，不允许残留乱码。
-- prefers-reduced-motion: reduce 下跳过解码直接呈现原文。
+Acceptance Criteria:
+- At `p = 0`, all non-whitespace characters are scrambled and total character count matches the original; at `p = 0.6`, the left portion is settled while the right is still cycling; at `p = 1`, 100% of the original text is restored.
+- Mixed CJK/Latin strings and emojis decode cleanly with zero half-corrupted characters.
+- Zero layout width jitter throughout the animation, and `rAF` stops on completion.
 
-验收：
-- p = 0 时除空格外全为乱码且字符总长度与原文完全一致；p = 0.6 时左侧已定格、右侧仍在跳动；p = 1 时 100% 还原原文。
-- 中英混排与含 emoji 文本解码不出现半个乱码字符。
-- 动画全程无布局宽度跳动，结束后 rAF 停止。
+## Do NOT Do
 
-## 禁止做法
-
-- 别把每个字符拆成独立 `<span>` 用 CSS 动画替换 —— DOM 节点膨胀且没必要，单节点改 `textContent` 最轻。
-- 别让所有字符用同一个随机索引 —— 整行同步跳动看起来像一块闪烁的砖头。
-- 别在比例字体段落里直接套用而不锁宽 —— 会导致整行剧烈左右晃动。
+- Do NOT split every character into its own `<span>` animated by CSS — it bloats the DOM unnecessarily when updating a single node's `textContent` is lightest.
+- Do NOT use the same random index for every character — having the whole line flash in unison looks like a blinking brick.
+- Do NOT apply this directly to proportional-font paragraphs without locking width — varying character widths will shake the entire line horizontally.

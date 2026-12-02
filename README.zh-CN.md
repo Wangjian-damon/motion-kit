@@ -4,38 +4,44 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-b8ff3d.svg)](./LICENSE)
 [![AI Effect Cards](https://img.shields.io/badge/AI%20动效资产卡-66%20张实时可交互-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)
-[![Native WebGL 3D](https://img.shields.io/badge/原生%20WebGL%203D-9%20款%20(0%20Three.js)-a78bfa.svg)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)
-[![Zero Runtime](https://img.shields.io/badge/运行时依赖-0-22c55e.svg)](#方式-2作为零依赖前端原语引入vue-3--taro--原生-web)
+[![Static UI Auditor](https://img.shields.io/badge/UI%20与动效静态审计-零依赖-22c55e.svg)](#方式-1作为-ai-ui-工艺与动效-skills-安装推荐任意技术栈一行安装)
+[![Zero Runtime](https://img.shields.io/badge/运行时依赖-0-22c55e.svg)](#方式-3作为零依赖前端原语引入vue-3--taro--原生-web)
 [![Tests](https://img.shields.io/badge/Tests-157%20passing-22c55e.svg)](#开发与校验)
 
-<p align="center">
-  <a href="https://wangjian-damon.github.io/motion-kit/demo/?lang=zh">
-    <img src="./demo/og-cover.png" alt="MotionKit — 跨平台 AI 动效灵感库与资产库" width="100%" />
-  </a>
-</p>
+**装上一次，让你的 AI 在任意技术栈里写出的界面天然更高级、更克制、少返工。**
 
-**面向 AI 时代的跨平台动效灵感库 + 零依赖活体样本库。**
-66 张去库化交互动效规范（涵盖**高频产品微交互**、**AI 原生流式/语音交互**、**9 款零 Three.js 原生 WebGL 3D Shader**、**真 Z 轴 3D**、**液态玻璃折射**、**物理手势**与**数据看板**），每张卡都附物理常量、降级契约、真实浏览器踩坑与验收标准，一键复制 **Prompt / Skill / Cursor `.mdc`**。
+一次安装即给 **Cursor / Claude Code / Antigravity / Codex** 装上三层互补能力：
+1. **常驻 UI 工艺与动效默认宪法** —— 三档字色层级、4/8px 亲密性节奏、单屏唯一主按钮、克制缓动与锚点缩放、`min-w-0` 截断防破版与反 AI 模板味底线。
+2. **66 张去库化跨平台动效规格** —— 涵盖高频产品微交互、AI 原生流式/语音交互、移动端物理手势、数据看板，以及按需启用的液态玻璃折射与 9 款零 Three.js 原生 WebGL 3D Shader；全部自带精确常量、降级契约与真实浏览器踩坑。
+3. **交付前确定性审查（`motion-kit-review` + `motion-kit lint`）** —— 零依赖静态扫描 CSS/HTML/Vue/React/Tailwind 的 P0/P1/P2 问题，并同步提供 MCP `audit_ui_code` 工具。
 
-> **[✦ 逛 AI 动效灵感画廊（66 张原地可交互）](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)** · **[3D 与 WebGL 展厅 (22 场景)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[移动端展示面](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[Web 端展示面](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
+> **[✦ 逛 AI 动效灵感画廊（66 张原地可交互）](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)** · **[Web 端展示面](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[移动端展示面](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D 与 WebGL 展厅 (22 场景)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
 
 ---
+
+## 同一个业务 Prompt · 安装 MotionKit 前后对比
+
+<p align="center">
+  <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh">
+    <img src="./demo/preview-before-after.png" alt="安装 MotionKit 前后的真实业务弹窗对比（UI 工艺、截断抗压、态变按钮、堆叠轻提示与 Lint 校验）" width="100%" />
+  </a>
+</p>
 
 ## 实机预览画廊（浏览器真实渲染 · 0 外部依赖）
 
 <table>
   <tr>
     <td width="50%">
-      <a href="https://wangjian-damon.github.io/motion-kit/demo/3d.html">
-        <img src="./demo/preview-3d.png" alt="MotionKit 原生 WebGL 3D 与真 Z 轴展厅" width="100%" />
-      </a>
-      <p align="center"><b>原生 WebGL 3D 与空间展厅（22 场景）</b><br/><sub>液态水银融合球 · DNA 双螺旋 · 全息地球 · 赛博地形 · 全息折射卡 · 3D 甩牌堆叠</sub></p>
-    </td>
-    <td width="50%">
       <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh">
         <img src="./demo/preview-gallery.png" alt="MotionKit AI 动效灵感画廊" width="100%" />
       </a>
-      <p align="center"><b>AI 动效灵感画廊（66 张可交互规范）</b><br/><sub>按场景逛灵感 · 0.25× 慢放 · 降级模拟 · 一键导出 Prompt / Skill / Cursor <code>.mdc</code></sub></p>
+      <p align="center"><b>高频产品微交互与 66 张可交互规范</b><br/><sub>态变按钮 · 堆叠轻提示 · 流体高度 · AI 流式柔显 · 0.25× 慢放 · 一键复制 Prompt / Skill / <code>.mdc</code></sub></p>
+    </td>
+    <td width="50%">
+      <a href="https://wangjian-damon.github.io/motion-kit/demo/3d.html">
+        <img src="./demo/preview-3d.png" alt="MotionKit 原生 WebGL 3D 与真 Z 轴展厅" width="100%" />
+      </a>
+      <p align="center"><b>按需展示层：液态玻璃与原生 WebGL 3D（22 场景）</b><br/><sub>液态水银融合球 · DNA 双螺旋 · 全息地球 · 赛博地形 · 全息折射卡 · 3D 甩牌堆叠</sub></p>
     </td>
   </tr>
 </table>
@@ -60,8 +66,9 @@
 执行一次安装，本机所有项目里的 AI Agent（**Cursor / Claude Code / Antigravity / Codex**）即同时获得 **`motion-kit-apply`**（日常写 UI 立刻生效的工艺与动效物理底线 + 反 AI 模板味 + 66 张跨平台动效规格）和 **`motion-kit-review`**（交付前 P0/P1/P2 分级审查 + Break-UI 抗压自检 + 静态 Lint 引导）：
 
 ```bash
-# 全局安装双 Skill（motion-kit-apply + motion-kit-review，无需克隆仓库）
+# 全局安装双 Skill（默认英文消费卡适配全球生态，加 --lang zh 安装中文消费卡）
 npx github:wangjian-damon/motion-kit install
+npx github:wangjian-damon/motion-kit install --lang zh
 
 # 团队项目级安装（写入当前仓库 .agents/skills/，随 Git 共享）
 npx github:wangjian-damon/motion-kit install --project
@@ -73,9 +80,9 @@ npx github:wangjian-damon/motion-kit lint ./src --lang zh
 npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
 npx skills add wangjian-damon/motion-kit --skill motion-kit-review
 
-# 终端速查 & 直接导出某张卡的去库化 Prompt
+# 终端速查 & 直接导出某张卡的去库化 Prompt（--lang zh 输出中文）
 npx github:wangjian-damon/motion-kit list
-npx github:wangjian-damon/motion-kit show shader-globe
+npx github:wangjian-damon/motion-kit show state-button --lang zh
 ```
 
 也可以直接把 [`https://wangjian-damon.github.io/motion-kit/llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt) 喂给 **Cursor `@Docs`** / **Claude** / **Windsurf**。

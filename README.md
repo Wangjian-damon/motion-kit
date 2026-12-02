@@ -4,38 +4,44 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-b8ff3d.svg)](./LICENSE)
 [![AI Effect Cards](https://img.shields.io/badge/AI%20Motion%20Specs-66%20Live-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)
-[![Native WebGL 3D](https://img.shields.io/badge/Native%20WebGL%203D-9%20Shaders%20(0%20Three.js)-a78bfa.svg)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)
-[![Zero Runtime](https://img.shields.io/badge/Runtime%20Deps-0-22c55e.svg)](#2-use-as-zero-dependency-primitives-vue-3--taro--vanilla-web)
+[![Static UI Auditor](https://img.shields.io/badge/UI%20%26%20Motion%20Lint-Zero%20Deps-22c55e.svg)](#1-install-as-ai-agent-skills-recommended--any-stack-1-command)
+[![Zero Runtime](https://img.shields.io/badge/Runtime%20Deps-0-22c55e.svg)](#3-use-as-zero-dependency-primitives-vue-3--taro--vanilla-web)
 [![Tests](https://img.shields.io/badge/Tests-157%20passing-22c55e.svg)](#development--verification)
 
-<p align="center">
-  <a href="https://wangjian-damon.github.io/motion-kit/demo/?lang=en">
-    <img src="./demo/og-cover.png" alt="MotionKit — Framework-agnostic AI motion & interaction inspiration library" width="100%" />
-  </a>
-</p>
+**Make every AI-generated UI look intentional, feel physically right, and ship without silent bugs — in any stack.**
 
-**Framework-agnostic AI motion & interaction inspiration library + zero-dependency live showcase.**
-66 battle-tested UI motion specs — covering **product micro-interactions**, **AI-native streaming & voice UI**, **9 native WebGL 3D shaders (zero Three.js)**, **true Z-axis 3D**, **Liquid Glass refraction**, **physics gestures**, and **SaaS data displays** — with exact physics constants, `prefers-reduced-motion` degradation contracts, real browser pitfalls, and 1-click **Prompt / Skill / Cursor `.mdc`** export.
+One install gives your coding agent (**Cursor, Claude Code, Antigravity, Codex**) three complementary layers:
+1. **Always-on UI Craft & Motion Baseline** — 3-tier ink hierarchy, 4/8px proximity rhythm, single primary CTA discipline, restrained easing/scale physics, Break-UI truncation & touch safety, and an anti-AI-slop floor.
+2. **66 Framework-Agnostic Motion Specs** — product micro-interactions, AI streaming/voice UI, mobile gestures, data displays, plus opt-in Liquid Glass & 9 native WebGL 3D shaders (0 Three.js), all with exact constants, degradation contracts, and browser pitfalls.
+3. **Deterministic Pre-Ship Audit (`motion-kit-review` + `motion-kit lint`)** — zero-dependency static auditor for CSS/HTML/Vue/React/Tailwind + MCP `audit_ui_code` tool.
 
-> **[✦ Explore Live Inspiration Gallery (66 Interactive Mini-Stages)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)** · **[3D & WebGL Showcase (22 Scenes)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[Mobile Showcase](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[Web Showcase](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
+> **[✦ Explore Live Inspiration Gallery (66 Interactive Mini-Stages)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)** · **[Web Showcase](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[Mobile Showcase](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D & WebGL Showcase (22 Scenes)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
 
 ---
+
+## Same Prompt · Before vs After Installing MotionKit
+
+<p align="center">
+  <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en">
+    <img src="./demo/preview-before-after.png" alt="Before vs After installing MotionKit on a real Webhook & Billing settings modal" width="100%" />
+  </a>
+</p>
 
 ## Live Preview Gallery (Real Browser Captures · 0 External Deps)
 
 <table>
   <tr>
     <td width="50%">
-      <a href="https://wangjian-damon.github.io/motion-kit/demo/3d.html">
-        <img src="./demo/preview-3d.png" alt="MotionKit Native WebGL 3D & Spatial Showcase" width="100%" />
-      </a>
-      <p align="center"><b>WebGL 3D &amp; Spatial Showcase (22 Scenes)</b><br/><sub>Raymarched Metaballs · DNA Helix · Holographic Globe · Wireframe Terrain · Holo Foil Card · 3D Card Deck</sub></p>
-    </td>
-    <td width="50%">
       <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en">
         <img src="./demo/preview-gallery.png" alt="MotionKit AI Motion Inspiration Gallery" width="100%" />
       </a>
-      <p align="center"><b>AI Motion Inspiration Gallery (66 Live Specs)</b><br/><sub>Scenario tabs · 0.25× slow-mo · Reduced-motion simulator · 1-click Prompt / Skill / Cursor <code>.mdc</code></sub></p>
+      <p align="center"><b>Product Micro-Interactions &amp; 66 Live Specs</b><br/><sub>State Button · Toast Stack · Fluid Height · AI Stream · 0.25× slow-mo · 1-click Prompt / Skill / <code>.mdc</code></sub></p>
+    </td>
+    <td width="50%">
+      <a href="https://wangjian-damon.github.io/motion-kit/demo/3d.html">
+        <img src="./demo/preview-3d.png" alt="MotionKit Native WebGL 3D & Spatial Showcase" width="100%" />
+      </a>
+      <p align="center"><b>Opt-in Spatial, Liquid Glass &amp; WebGL 3D (22 Scenes)</b><br/><sub>Raymarched Metaballs · DNA Helix · Holographic Globe · Wireframe Terrain · Holo Foil Card · 3D Card Deck</sub></p>
     </td>
   </tr>
 </table>
@@ -60,8 +66,9 @@
 Install once so your AI coding agents (**Cursor, Claude Code, Antigravity, Codex**) gain both an always-on **UI Craft & Motion Engineering baseline** (restraint, easing/scale physics, edge-case resilience, anti-AI-slop floor) + **66 cross-platform motion specs** (`motion-kit-apply`) and a **pre-ship P0/P1/P2 UI & motion auditor** (`motion-kit-review`):
 
 ```bash
-# Global install (installs both motion-kit-apply + motion-kit-review, no repo clone needed)
+# Global install (English consumer specs by default; pass --lang zh for Chinese specs)
 npx github:wangjian-damon/motion-kit install
+npx github:wangjian-damon/motion-kit install --lang zh
 
 # Team / project-level install (writes .agents/skills/ for Git sharing)
 npx github:wangjian-damon/motion-kit install --project
@@ -73,9 +80,9 @@ npx github:wangjian-damon/motion-kit lint ./src
 npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
 npx skills add wangjian-damon/motion-kit --skill motion-kit-review
 
-# Inspect or export any framework-agnostic prompt directly from CLI
+# Inspect or export any framework-agnostic prompt directly from CLI (--lang zh optional)
 npx github:wangjian-damon/motion-kit list
-npx github:wangjian-damon/motion-kit show shader-globe
+npx github:wangjian-damon/motion-kit show state-button
 ```
 
 Or drop [`https://wangjian-damon.github.io/motion-kit/llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt) directly into **Cursor `@Docs`**, **Claude**, or **Windsurf**.

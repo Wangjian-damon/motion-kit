@@ -22,7 +22,7 @@ import { barRatio, barStagger, valueDelta, sparklineGeometry } from '../src/core
 import { cappedDpr, advanceSimTime, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions } from '../src/core/shader.js';
 import { tooltipDelay, clampHeight, pillStateSpec, scrollFadeStops, voiceBarHeight, isNearBottom } from '../src/core/ui-motion.js';
 import fs from 'node:fs';
-import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
+import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, renderSkillIndexMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
 import { handleMcpMessage, formatParametricOverride } from '../bin/mcp.mjs';
 import { lintSource, formatLintReport, getUiCraftBaseline } from '../src/lint.js';
 
@@ -1239,9 +1239,18 @@ t('buildRegistry：全部效果卡通过八栏与无私有类名校验（含 Ski
     assert.equal(PRIVATE_ID_RE.test(card.ai_assets.skill_rule), false, `${card.id} skill_rule 泄露私有标识`);
     assert.equal(PRIVATE_ID_RE.test(card.ai_assets.prompt_en), false, `${card.id} prompt_en 泄露私有标识`);
     assert.equal(PRIVATE_ID_RE.test(card.ai_assets.skill_rule_en), false, `${card.id} skill_rule_en 泄露私有标识`);
-    const consumer = renderConsumerCardMarkdown(card);
-    assert.equal(PRIVATE_ID_RE.test(consumer), false, `${card.id} 消费卡泄露私有标识`);
+    const consumerEn = renderConsumerCardMarkdown(card);
+    assert.equal(PRIVATE_ID_RE.test(consumerEn), false, `${card.id} 英文消费卡泄露私有标识`);
+    assert.equal(/[\u4e00-\u9fff]/.test(consumerEn), false, `${card.id} 默认英文消费卡不应含中文`);
+    const consumerZh = renderConsumerCardMarkdown(card, { lang: 'zh' });
+    assert.equal(PRIVATE_ID_RE.test(consumerZh), false, `${card.id} 中文消费卡泄露私有标识`);
+    assert.ok(/[\u4e00-\u9fff]/.test(consumerZh), `${card.id} 中文消费卡应含中文`);
   }
+  const indexEn = renderSkillIndexMarkdown(registry);
+  assert.equal(/[\u4e00-\u9fff]/.test(indexEn), false, '默认英文 Skill 索引不应含中文');
+  assert.ok(indexEn.includes('Product (motion)') && indexEn.includes('Showcase (webgl)'));
+  const indexZh = renderSkillIndexMarkdown(registry, { lang: 'zh' });
+  assert.ok(/[\u4e00-\u9fff]/.test(indexZh), '中文 Skill 索引应含中文');
 });
 
 console.log('\n内置零依赖 MCP Server 协议');

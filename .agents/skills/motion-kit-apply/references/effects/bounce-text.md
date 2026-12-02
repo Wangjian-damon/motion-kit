@@ -1,44 +1,45 @@
 ---
 id: bounce-text
-name: 逐字波浪弹跳
-nature: 节奏
+name: Wave Bounce Typography
+layer: fun
+nature: Rhythm
 platform: both
-source: 逐字弹性起浪标题（中英混排拆字 + 32ms 级联延迟 + 空格保宽不坍塌）
+source: Playful editorial kinetic typography (32ms per-unit staggered wave)
 ---
 
-# 逐字波浪弹跳 (bounce-text)
+# Wave Bounce Typography (bounce-text)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现支持中英混排的逐字波浪弹跳标题（Wave Bounce Text），零动画库依赖。
+Implement a zero-library wave bounce typography effect supporting mixed CJK and Latin text (Wave Bounce Text).
 
-原理一句话：挂载时一次性将文本按「中文单字 / 英文整词」拆成带递增索引 --i 的 inline-block <span>，悬停或触发时靠 transition-delay: calc(var(--i) * 32ms) 依次向上弹起形成琴键波浪。
+Core Principle: On mount, split text once into inline-block <span> tokens (individual CJK characters / whole English words) each carrying an incrementing index --i, so hovering or toggling triggers a piano-key upward bounce staggered via transition-delay: calc(var(--i) * 32ms).
 
-做法：
-1. 拆字函数 bounceText(el)：
-   - 正则 match(/[\u4e00-\u9fa5]|[A-Za-z0-9]+|\s+|./gu) 切分片段。
-   - 每个片段建 <span class="bounce-u" style="--i: idx">，若为空白写 '\u00A0' 撑住词间宽度。
-   - 外层容器保留 aria-label="<原文>"，内部 span 标 aria-hidden="true"，并返回 restore() 还原纯文本。
-2. CSS：
+Implementation:
+1. Splitting function bounceText(el):
+   - Split tokens with regex match(/[\u4e00-\u9fa5]|[A-Za-z0-9]+|\s+|./gu).
+   - Create <span class="bounce-u" style="--i: idx"> for each token, writing '\u00A0' for whitespace to preserve inter-word width.
+   - Preserve aria-label="<original text>" on the outer container, set aria-hidden="true" on inner spans, and return restore() to revert to plain text.
+2. CSS:
    - .bounce-u { display: inline-block; transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: calc(var(--i, 0) * 32ms); }
    - @media (hover: hover) { .bounce-text:hover .bounce-u { transform: translate3d(0, -7px, 0); } }
-   - 同时支持 .bounce-text.is-wave .bounce-u { transform: translate3d(0, -7px, 0); } 便于点击触发。
-3. 降级：
+   - Also support .bounce-text.is-wave .bounce-u { transform: translate3d(0, -7px, 0); } for click/programmatic triggers.
+3. Reduced motion:
    - @media (prefers-reduced-motion: reduce) { .bounce-u { transform: none !important; transition: none; } }
 
-硬要求：
-- 每个片段必须是 display: inline-block，否则 translateY 静默失效。
-- 空白字符必须保留宽度，不得导致英文单词粘连。
-- hover 规则必须包在 @media (hover: hover) 内防止触屏卡态。
-- prefers-reduced-motion: reduce 下彻底关闭弹跳。
+Hard Constraints:
+- Every token must be display: inline-block, otherwise translateY silently fails.
+- Whitespace characters must preserve their width so English words never collapse together.
+- Hover rules must be wrapped inside @media (hover: hover) to prevent sticky hover states on touchscreens.
+- Under prefers-reduced-motion: reduce, completely disable bouncing.
 
-验收：
-- 鼠标移入「Hello 动效世界」时，Hello、动、效、世、界按 32ms 间隔依次向上弹起 7px 形成丝滑波浪；词间空格完整保留。
-- 屏幕阅读器正常朗读完整标题。
-- 开启减弱动效后悬停无位移。
+Acceptance Criteria:
+- Hovering over mixed text (e.g., "Hello Motion World" or mixed Latin/CJK text) bounces each word or CJK character upward by 7px at 32ms intervals forming a smooth wave while preserving inter-word spaces.
+- Screen readers read the complete title normally.
+- Hovering produces zero displacement with reduced motion enabled.
 
-## 禁止做法
+## Do NOT Do
 
-- 别把拆出的 `<span>` 留成 `display: inline` —— `transform` 会完全不生效。
-- 别在 `mouseenter` 里每次重新拆 DOM —— 只在初始化拆一次。
-- 别把步长设超过 `80ms` —— 会断成一卡一卡的单独跳动，失去波浪感。
+- Do NOT leave the split `<span>` elements as `display: inline` — `transform` will have zero effect.
+- Do NOT re-split the DOM on every `mouseenter` — split once during initialization only.
+- Do NOT set the stagger step above `80ms` — it breaks into choppy isolated hops and loses the wave feel.

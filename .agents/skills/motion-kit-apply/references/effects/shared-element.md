@@ -1,82 +1,63 @@
 ---
 id: shared-element
-name: 共享元素转场
-nature: 连续
+name: Shared Element View Transition
+layer: motion
+nature: Continuity
 platform: both
-source: Framer Motion 的 `layoutId`、View Transitions API（Chrome 157 / WebKit 27.2 实测）
+source: iOS App Store card expansion / View Transitions API (zero FLIP math)
 ---
 
-# 共享元素转场 (shared-element)
+# Shared Element View Transition (shared-element)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-给一个列表页和它的详情页做共享元素转场：点列表里的一张卡，那张卡自己长大成详情页的页首区块，
-返回时是同一段的逆向。**不要手写 FLIP 测量** —— 尺寸和位置的插值交给浏览器的 View Transitions。
+Core Principle:
+Implement a shared-element transition between a list view and a detail view: clicking a list card morphs that card smoothly into the detail page hero block, and navigating back reverses the same path. Do not write manual FLIP measurements—let the browser's View Transitions API interpolate size and position. `document.startViewTransition(cb)` captures two snapshots (old state before the callback, new state after the callback resolves); for any element sharing the same `view-transition-name` in both snapshots, the browser automatically creates a `::view-transition-group(name)` pseudo-element and interpolates `width`/`height`/`transform` between them with zero rectangle measurements.
 
-**原理**：`document.startViewTransition(cb)` 会拍两个快照（回调前 = 旧状态，回调 resolve 后 = 新状态）。
-任何在两个快照里都带**同一个** `view-transition-name` 的元素，浏览器自动建一个
-`::view-transition-group(name)` 伪元素，在两者之间插值 `width`/`height`/`transform`。
-你不需要量任何矩形。
-
-**步骤**：
-
-1. 写一个模板类，给需要共享的元素挂 `view-transition-class: xf`，
-   `view-transition-name` 走自定义属性：
+Implementation:
+1. Define a template class assigning `view-transition-class: xf` and reading `view-transition-name` from a CSS custom property:
    ```css
    .xf { view-transition-name: var(--xf, none); view-transition-class: xf; }
    ```
-2. 写一个纯函数把任意种子变成**合法标识符**（CSS 自定义属性里的名字会被当作 ident 解析，
-   非法就静默变 `none`）：
-   - 把 `[^A-Za-z0-9_-]` 全部替换成 `-`，再去掉首尾的 `-`；
-   - 如果剥完是空串（种子是 `*`、中文、汉字组合等），**不能用固定占位符** ——
-     用种子自身的 FNV-1a 32 位散列转 base36，返回 `xf-h<hash>`；
-   - 如果首字符是数字，前面补一个 `s`；
-   - 最终形如 `xf-<id>`。
-3. 过渡时长和缓动**必须写在样式表里**（预先加载），用自定义属性做 token：
+2. Write a pure sanitizer turning any seed into a valid CSS identifier (invalid names inside custom properties silently collapse to `none`):
+   - Replace all `[^A-Za-z0-9_-]` with `-` and strip leading/trailing `-`;
+   - If the stripped string is empty (e.g., `*` or non-ASCII characters), do not use a fixed placeholder—compute an FNV-1a 32-bit hash of the seed in base36 and return `xf-h<hash>`;
+   - If the leading character is a digit, prepend `s`;
+   - Final format is `xf-<id>`.
+3. Transition duration and easing must live in a preloaded stylesheet, parameterized by a custom property:
    ```css
    :root { --xf-dur: 380ms; }
    :root.xf-on::view-transition-group(*.xf) {
      animation-duration: var(--xf-dur, 380ms);
      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
    }
-   /* 整页不做交叉淡入淡出，否则会和元素长大叠在一起 */
+   /* Disable root cross-fade so it does not layer over the growing element */
    :root.xf-on::view-transition-old(root),
    :root.xf-on::view-transition-new(root) { animation: none; }
    ```
-4. 写一个启动函数：
-   - 探测 `typeof document.startViewTransition === 'function'`，没有就直接执行回调并返回；
-   - 探测 `matchMedia('(prefers-reduced-motion: reduce)').matches`，为真也直接执行回调
-     —— **API 自己不认这个媒体查询**，实测 reduce 下时长仍是 250ms；
-   - 给 `document.documentElement` 加 `xf-on` 类、写 `--xf-dur`，调 `startViewTransition(cb)`，
-     在 `transition.finished` 的 resolve **和** reject 里都摘类、删变量。
-5. 在应用层：打开详情时**把列表项的名字交出去**（设为 `none`），详情层接过同名；
-   关闭时反过来。两侧绝不能同时持有同一个名字。
+4. Write a launcher function:
+   - Feature-detect `typeof document.startViewTransition === 'function'` and run the callback directly if missing;
+   - Check `matchMedia('(prefers-reduced-motion: reduce)').matches` and also run the callback directly when true (the API itself ignores this media query—measured duration stays `250ms` under reduce);
+   - Add `xf-on` and set `--xf-dur` on `document.documentElement`, call `startViewTransition(cb)`, and remove the class and variable in both the resolve and reject handlers of `transition.finished`.
+5. At the application layer, hand off the list item's name when opening detail (set list item to `none` and assign the same name to the detail hero), and reverse on close. Both elements must never hold the same name simultaneously.
 
-**硬要求**（少一条就失败）：
+Hard Constraints:
+- Only one element at a time may hold a given `view-transition-name`; two simultaneous holders throw `InvalidStateError` (the transition aborts while the callback still runs, resulting in a hard cut and a console error).
+- `::view-transition-*` rules must already exist in the stylesheet before starting; injecting a `<style>` right before the transition is ignored by browsers and falls back to `250ms`.
+- DOM mutations must happen inside the callback, and asynchronous framework updates (React/Vue/Svelte) must be awaited to completion inside it; otherwise the "new snapshot" captures stale DOM with zero animation.
+- `view-transition-name` must evaluate to a valid CSS `<custom-ident>`; `0`, `*`, or strings with spaces collapse to `none`.
 
-- 同一时刻只能有一个元素持有某个 `view-transition-name`。两个 → `InvalidStateError`，
-  **过渡不启动但回调整照跑**，现象是硬切、控制台报错。
-- `::view-transition-*` 规则必须**随样式表预先存在**。过渡前一瞬注入 `<style>` 会被两个引擎忽略，
-  时长退回 250ms。
-- 改 DOM 的代码必须在回调**内部**执行，且框架异步刷新（React/Vue/Svelte）时要 `await` 到刷新完成。
-  否则浏览器拍到的"新快照"还是旧 DOM，一点动画都没有。
-- `view-transition-name` 的取值必须是合法 CSS 标识符。`0`、`*`、含空格的字符串都变 `none`。
+Acceptance Criteria:
+- Sampling `getComputedStyle(document.documentElement, '::view-transition-group(<name>)').width` during the transition yields monotonically increasing values from the list card width to the detail block width, with at least 4 distinct intermediate values.
+- That pseudo-element's `animationDuration` equals your configured token rather than `0.25s`.
+- Any other View Transition on the same page retains `0.25s` group duration (proving scope isolation).
+- When `matchMedia('(prefers-reduced-motion: reduce)')` is true, clicking creates zero `::view-transition-*` animations while still switching the DOM accurately.
+- After three consecutive open/close cycles, no stray toggle class or token variable remains on `document.documentElement`.
 
-**验收标准**（都要可观测，不许"看起来对"）：
+## Do NOT Do
 
-- 过渡期间用 `getComputedStyle(document.documentElement, '::view-transition-group(<name>)')`
-  采样，`width` 应该从列表卡的宽度**单调**增长到详情区块的宽度，中间取到至少 4 个不同值；
-- 该伪元素的 `animationDuration` 等于你设的 token，不是 `0.25s`；
-- 同页若有其它 View Transition，它们的 group 时长仍是 `0.25s`（证明作用域没漏）；
-- `matchMedia('(prefers-reduced-motion: reduce)')` 为真时，点击后**没有任何**
-  `::view-transition-*` 动画被创建，DOM 仍然正确切换；
-- 连续开关三次后，`document.documentElement` 上没有残留的开关类或 token 变量。
-
-## 禁止做法
-
-- 不要手写 `getBoundingClientRect` + `transform` 的 FLIP，也不要装 Framer Motion / GSAP 来做这件事
-  —— 浏览器已经在做同一件事，而且做得更准（滚动容器、圆角、`overflow: hidden` 都不用你处理）。
-- 不要在共享元素外面套淡入/淡出动画。
-- 不要用固定的 `view-transition-name` 字面量给一组列表项（比如都写 `hero`），会立刻撞名。
-- 不要把时长写成 `0s` 来表示"关掉"——用 `1ms`，`0s` 会让 `finished` 抢在伪元素建立之前 resolve。
-- 不支持 View Transitions 的引擎上**不要**补一段降级动画，直接硬切；按下反馈是另一层的事。
+- Do NOT hand-roll `getBoundingClientRect` + `transform` FLIP or install Framer Motion / GSAP for this — the browser already performs the exact interpolation more accurately (handling scroll containers, border-radius, and `overflow: hidden` automatically).
+- Do NOT wrap the shared element in an extra fade-in/fade-out animation.
+- Do NOT assign a hardcoded literal `view-transition-name` (such as `hero`) to a list of items — names will collide immediately.
+- Do NOT set duration to `0s` to "disable" it — use `1ms`, because `0s` causes `finished` to resolve before pseudo-elements are constructed.
+- Do NOT bolt on a fallback animation for engines without View Transitions — hard-cut directly; press feedback belongs to a separate layer.

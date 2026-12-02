@@ -1,40 +1,41 @@
 ---
 id: dynamic-pill
-name: 灵动胶囊状态条
-nature: 连续
+name: Dynamic Status Pill
+layer: motion
+nature: Continuity
 platform: both
-source: Apple Dynamic Island / Family App（紧凑药丸与展开状态卡片间的连续形态过渡 + 脉动状态点）
+source: Apple Dynamic Island / Family App (continuous container state morphing)
 ---
 
-# 灵动胶囊状态条 (dynamic-pill)
+# Dynamic Status Pill (dynamic-pill)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现零依赖的灵动胶囊状态条（Dynamic Pill / Status Island）。
+Implement a zero-dependency dynamic status pill (Dynamic Pill / Status Island).
 
-原理一句话：保持同一个容器 DOM 节点不变，用纯函数把 idle / thinking / done / error 映射为紧凑/展开形态与语义色，同步过渡圆角（999px <-> 18px）、内边距与呼吸状态点。
+Core Principle: Keep the same single container DOM node intact across states, mapping idle / thinking / done / error via a pure function to compact/expanded shapes and semantic accents while synchronously transitioning border-radius (999px <-> 18px), padding, and a breathing status dot.
 
-做法：
-1. 纯函数 pillStateSpec(state)：
-   - 映射表：{ idle: { expanded: false, accent: 'neutral' }, thinking: { expanded: true, accent: 'accent' }, done: { expanded: false, accent: 'success' }, error: { expanded: true, accent: 'danger' } }；未知态安全回退 idle。
-2. 连续形变 CSS：
-   - 基础紧凑态：display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; transition: padding 280ms cubic-bezier(0.22,1,0.36,1), border-radius 280ms cubic-bezier(0.22,1,0.36,1), border-color 220ms ease;
-   - 展开态 .is-expanded：padding: 10px 18px; border-radius: 18px;
-   - 左侧 7px 圆形状态点（flex: none）：thinking 态 1.1s 呼吸缩放 1->1.35 且透明度 0.35；done 态常亮绿点；error 态常亮红点；容器边框按 accent 切换对应柔和语义色。
-3. 控制器与降级：
-   - 暴露 setState(next) 更新 data-state、data-accent、.is-expanded 并触发 onChange 回调。
-   - prefers-reduced-motion: reduce 停止状态点脉动，过渡时长压至 1ms，完整保留语义色与文案。
+Implementation:
+1. Pure function pillStateSpec(state):
+   - Mapping table: { idle: { expanded: false, accent: 'neutral' }, thinking: { expanded: true, accent: 'accent' }, done: { expanded: false, accent: 'success' }, error: { expanded: true, accent: 'danger' } }; unknown states safely fall back to idle.
+2. Continuous morphing CSS:
+   - Base compact state: display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; transition: padding 280ms cubic-bezier(0.22,1,0.36,1), border-radius 280ms cubic-bezier(0.22,1,0.36,1), border-color 220ms ease;
+   - Expanded state .is-expanded: padding: 10px 18px; border-radius: 18px;
+   - Left 7px circular status dot (flex: none): thinking state breathes on a 1.1s cycle (scale 1->1.35 and opacity 0.35); done shows a steady green dot; error shows a steady red dot; container border switches to matching subtle semantic accent colors.
+3. Controller and reduced motion:
+   - Expose setState(next) to update data-state, data-accent, .is-expanded, and invoke onChange.
+   - Under prefers-reduced-motion: reduce, stop status dot pulsing, compress transitions to 1ms, and preserve semantic colors and text.
 
-硬要求：
-- 严禁在状态切换时销毁重建胶囊外层节点；胶囊圆角必须写 999px 禁止写 50%。
-- 状态点必须加 flex: none 防止被长文案压扁。
+Hard Constraints:
+- Never destroy and recreate the outer pill DOM node on state changes; pill border-radius must be 999px, never 50%.
+- Status dot must set flex: none so long text never squashes it.
 
-验收：
-- 在 idle -> thinking -> done -> error 间切换时，胶囊原地平滑舒展与收拢，圆角和边框语义色同步过渡无闪烁。
-- thinking 态状态点平滑呼吸；开启减弱动效后脉动停止但状态色与文案一目了然。
+Acceptance Criteria:
+- Switching across idle -> thinking -> done -> error smoothly expands and contracts the pill in place with synchronized border-radius and semantic border color transitions and zero flicker.
+- The thinking status dot breathes smoothly; with reduced motion enabled, pulsing stops while status colors and text remain clear.
 
-## 禁止做法
+## Do NOT Do
 
-- 别把药丸圆角写成 `border-radius: 50%` —— 横向胶囊会被拉成难看的橄榄椭圆。
-- 别为每个状态拆出独立的 `v-if` 外框 —— 会彻底丢失“同一物体变形”的连续感。
-- 别给状态点漏掉 `flex: none` —— 文案稍长小圆点就会被压扁。
+- Do NOT write `border-radius: 50%` for a pill — horizontal capsules stretch into ugly olive ovals.
+- Do NOT render separate `v-if` wrapper elements per state — it completely loses the continuity of a single morphing object.
+- Do NOT omit `flex: none` on the status dot — slightly longer text will crush the dot flat.

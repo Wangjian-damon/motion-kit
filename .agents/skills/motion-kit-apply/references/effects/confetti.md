@@ -1,49 +1,50 @@
 ---
 id: confetti
-name: 物理撒花礼炮
-nature: 反馈
+name: Physics Confetti Cannon
+layer: fun
+nature: Feedback
 platform: both
-source: 物理抛射礼炮（WAAPI 零依赖批量起播 + 抛物线重力坠落 + 播完自毁 DOM）
+source: Celebration micro-interaction (native WAAPI ballistic burst + auto-cleanup)
 ---
 
-# 物理撒花礼炮 (confetti)
+# Physics Confetti Cannon (confetti)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现零依赖的物理撒花礼炮动效（Confetti Burst，原生 Web Animations API）。
+Implement a zero-dependency physics confetti cannon burst using the native Web Animations API.
 
-原理一句话：在触发点（按钮中心或视口中心）创建一个 pointer-events: none 的 fixed 容器，按均匀圆周+抖动角生成 60–90 片彩纸，统一用 WAAPI 播放「先上抛 → 旋转下坠淡出」三帧动画，播完后自动销毁容器。
+Core Principle: Create a pointer-events: none fixed container at the trigger origin (button center or viewport center), spawn 60–90 confetti pieces around a jittered uniform circle, animate them together via WAAPI using a three-keyframe "launch upward -> spin and fall with fade-out" trajectory, and automatically destroy the container on completion.
 
-做法：
-1. 降级与节流：prefers-reduced-motion: reduce 直接返回不播；触屏粗指针将 count 上限压至 60。
-2. 起点计算：若传入 DOM 元素 origin，取其 getBoundingClientRect() 中心 (x, y)；否则取视口中心。
-3. 批量生成纸屑（默认 count = 90, duration = 1600ms）：
-   - 宿主容器：position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; aria-hidden="true"。
-   - 每片纸屑定位在 (x, y)，宽 8px 高 5px 圆角 2px，从高对比色板随机取色。
-   - 角度 angle = (i / count) * Math.PI * 2 + random * 0.8（均匀铺开再加抖动，既不聚团也不像车轮）；
-     力度 power = 70 + random * 150；
-     dx = cos(angle) * power；dy = sin(angle) * power * 0.75 - 90（先向上抛）；
-     rot = (random - 0.5) * 900deg；单寿命 life = duration * (0.7 + random * 0.5)。
-   - 三帧关键帧：
+Implementation:
+1. Reduced motion and throttling: return immediately without playing under prefers-reduced-motion: reduce; cap count at 60 on coarse-pointer touch devices.
+2. Origin calculation: if a DOM element origin is provided, take its getBoundingClientRect() center (x, y); otherwise use the viewport center.
+3. Batch confetti generation (default count = 90, duration = 1600ms):
+   - Host container: position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; aria-hidden="true".
+   - Position each piece at (x, y), 8px wide by 5px tall with 2px border-radius, picking a random color from a high-contrast palette.
+   - angle = (i / count) * Math.PI * 2 + random * 0.8 (uniform spread plus jitter to avoid clumping or spoke-wheel artifacts);
+     power = 70 + random * 150;
+     dx = cos(angle) * power; dy = sin(angle) * power * 0.75 - 90 (launch upward first);
+     rot = (random - 0.5) * 900deg; per-piece life = duration * (0.7 + random * 0.5).
+   - Three keyframes:
      0%: transform: translate3d(0,0,0) rotate(0deg), opacity: 1
      42%: transform: translate3d(dx, dy, 0) rotate(rot), opacity: 1
      100%: transform: translate3d(dx*1.32, dy+320px, 0) rotate(rot*1.6), opacity: 0
-   - 所有节点挂完后再统一调用 bit.animate(keyframes, { duration: life, easing: 'cubic-bezier(0.16, 0.8, 0.3, 1)', fill: 'both' })。
-4. 自动清理：Promise.all(anims.map(a => a.finished.catch(() => {}))) 与 setTimeout(cleanup, duration * 1.6 + 600) 双保险取消动画并 remove() 容器。
+   - After appending all nodes, start animations together via bit.animate(keyframes, { duration: life, easing: 'cubic-bezier(0.16, 0.8, 0.3, 1)', fill: 'both' }).
+4. Automatic cleanup: dual safeguard with Promise.all(anims.map(a => a.finished.catch(() => {}))) and setTimeout(cleanup, duration * 1.6 + 600) to cancel animations and remove() the container.
 
-硬要求：
-- 容器必须设 pointer-events: none 与 aria-hidden="true"，绝不挡住页面点击。
-- 必须带双保险清理，播完后 DOM 中 0 残留节点。
-- prefers-reduced-motion: reduce 下彻底不播（整层关闭）。
+Hard Constraints:
+- The container must set pointer-events: none and aria-hidden="true" so it never blocks page clicks.
+- Must include dual-safeguard cleanup leaving 0 residual DOM nodes after playback.
+- Under prefers-reduced-motion: reduce, skip completely (disable the entire layer).
 
-验收：
-- 点击按钮后，彩纸从该按钮正中心向四周先上抛再旋转飘落，约 2 秒内全部消失。
-- 播完后检查 document.body，撒花容器已被完整移除，无残留节点。
-- 撒花过程中页面其他按钮点击畅通无阻。
-- 开启减弱动效后点击不产生任何动画与节点。
+Acceptance Criteria:
+- Clicking the button launches confetti upward from the button's exact center before spinning and drifting down in all directions, vanishing completely within ~2 seconds.
+- Inspecting document.body after completion confirms the confetti container is completely removed with zero leftover nodes.
+- Other buttons on the page remain freely clickable during the burst.
+- Under reduced motion, clicking produces zero animations and zero DOM nodes.
 
-## 禁止做法
+## Do NOT Do
 
-- 别为了撒一次花引入几十 KB 的第三方粒子/Canvas 库。
-- 别用纯随机角度不均匀分布 —— 容易在一侧扎堆、另一侧留白。
-- 别在循环里边 appendChild 边 animate 读布局 —— 先批量建节点再统一起播。
+- Do NOT import a tens-of-KB third-party particle or Canvas library just for a confetti burst.
+- Do NOT use purely random angles without uniform spacing — confetti tends to clump on one side and leave empty gaps on the other.
+- Do NOT interleave `appendChild` and `animate` inside the loop — create and append all nodes first, then start animations together.

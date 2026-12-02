@@ -39,15 +39,15 @@ Inspect the code and classify **only real, verified issues** into three tiers:
 - **Touch & gesture bugs**: interactive hit targets `< 44×44px` on mobile/touch screens; `pointercancel`/`touchcancel` mistakenly triggering dismiss/submit; duplicate `view-transition-name` held simultaneously by two elements.
 - **Motion safety**: looping, parallax, or large-displacement animations with zero `prefers-reduced-motion` handling.
 
-### P1 · Interaction & Physics (High-Impact Feel)
-- **Missing states**: interactive controls missing `hover`, `focus-visible`, `active`, `disabled`, `loading`, or `empty` states.
+### P1 · Interaction, Forms & Physics (High-Impact Feel)
+- **Missing states & form friction**: interactive controls missing `hover`, `focus-visible`, `active`, `disabled`, `loading`, or `empty` states; placeholder-only inputs with no persistent label; competing high-emphasis primary CTAs in the same modal/toolbar or destructive action flush against confirm with equal weight.
 - **Performance & broken transitions**: `transition: all` / `transition-all`; transitioning layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`); animations that cannot be interrupted mid-flight.
 - **Wrong physics**: popovers/modals/menus entering from `scale(0)` instead of `~0.95` anchored to the trigger; entrances using `ease-in` instead of `ease-out`; UI transitions using `linear`; entrance `transition-delay` never cleared after mount (delaying subsequent presses).
 - **Mobile & truncation pitfalls**: bare `:hover` rules not wrapped in `@media (hover: hover)` (causing sticky hover on iOS); `truncate` / `text-ellipsis` inside flex/grid children missing `min-w-0` (silently breaking truncation).
 
-### P2 · Craft & Anti-AI-Slop (Polish)
-- **Typography & numbers**: dynamic numbers (prices, KPIs, timers, live tables) missing `font-variant-numeric: tabular-nums`; skipped semantic heading levels (`h1` → `h4`).
-- **Visual hierarchy**: heavy high-contrast solid borders where subtle hairlines (`rgba` / `ring-black/5`) belong; inconsistent padding/spacing; routine interactive transitions exceeding `400ms`.
+### P2 · Visual Hierarchy, Craft & Anti-AI-Slop (Polish)
+- **Typography & numbers**: flat text contrast lacking Primary / Secondary / Muted hierarchy; dynamic numbers or numeric table columns missing `font-variant-numeric: tabular-nums` or right alignment; skipped semantic heading levels (`h1` → `h4`).
+- **Spacing & visual hierarchy**: violated proximity rhythm (inner group spacing ≥ outer section spacing), cramped card padding (`<16px`), nested cards-inside-cards, heavy high-contrast solid borders where subtle hairlines (`rgba` / `ring-black/5`) belong; routine interactive transitions exceeding `400ms`.
 - **AI template tropes** (flag unless explicitly requested by brand/user): purple-to-blue cliché gradients, meaningless `blur-3xl` glow blobs, gratuitous glassmorphism on plain cards, generic 3-column circular-icon filler grids, decorative badge/emoji clutter.
 
 ### Break-UI Edge-Case Checklist

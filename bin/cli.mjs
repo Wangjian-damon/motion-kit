@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMcpServer } from './mcp.mjs';
 import { lintSource, formatLintReport, SUPPORTED_EXTENSIONS } from '../src/lint.js';
+import { renderConsumerCardMarkdown, renderSkillIndexMarkdown } from '../src/consumer-card.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -72,11 +73,11 @@ MotionKit · UI 工艺基线、跨平台动效资产库与静态审计 CLI
 
 用法:
   motion-kit install             全局安装双 Skill（motion-kit-apply + motion-kit-review）到本机 AI Agent
-  motion-kit install --project   安装到当前项目的 .agents/skills/（团队随 Git 共享）
+                                 选项：--project（项目级） --link（软链本地库） --lang en|zh（默认英文消费卡）
   motion-kit lint [path]         静态扫描 CSS/HTML/Vue/React/Tailwind 的 P0/P1/P2 UI 与动效问题
                                  选项：--lang zh|en  --json  --strict（存在 P1 即返回非零退出码）
   motion-kit list                按六大性质列出全部跨平台动效资产
-  motion-kit show <id>           输出指定效果的去库化 AI 提示词（可直接管道给 pbcopy）
+  motion-kit show <id>           输出指定效果的去库化 AI 提示词（默认英文，--lang zh 输出中文）
   motion-kit mcp                 启动零依赖内置 MCP Server（5 个工具：检索/规格/预设/工艺宪法/代码审计）
   motion-kit uninstall           卸载本机全局安装的 MotionKit Skills
 
@@ -117,11 +118,30 @@ function removeIfExists(p) {
   }
 }
 
-function installOne(src, dest, useSymlink) {
+function writeLocalizedRefs(applyDest, lang) {
+  const reg = loadRegistry();
+  const refDir = path.join(applyDest, 'references');
+  const effDir = path.join(refDir, 'effects');
+  fs.mkdirSync(effDir, { recursive: true });
+  fs.writeFileSync(path.join(refDir, 'registry-index.md'), renderSkillIndexMarkdown(reg, { lang }), 'utf8');
+  for (const card of reg.effects) {
+    fs.writeFileSync(path.join(effDir, `${card.id}.md`), renderConsumerCardMarkdown(card, { lang }), 'utf8');
+  }
+}
+
+function installOne(name, src, dest, useSymlink, lang) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   removeIfExists(dest);
-  if (useSymlink) fs.symlinkSync(src, dest, 'dir');
-  else fs.cpSync(src, dest, { recursive: true });
+  // 指定非默认语言（zh）时对 motion-kit-apply 使用拷贝模式，避免改写仓库内默认的英文消费卡
+  const linkThis = useSymlink && !(lang === 'zh' && name === 'motion-kit-apply');
+  if (linkThis) {
+    fs.symlinkSync(src, dest, 'dir');
+  } else {
+    fs.cpSync(src, dest, { recursive: true });
+    if (lang === 'zh' && name === 'motion-kit-apply') {
+      writeLocalizedRefs(dest, 'zh');
+    }
+  }
 }
 
 function installSkill() {
@@ -136,13 +156,14 @@ function installSkill() {
 
   // 远程 npx 运行在临时缓存目录中，默认用拷贝模式确保清理缓存后仍长期有效；本地仓库可用 --link 软链
   const useSymlink = flags.has('--link');
+  const lang = String(flagValues['--lang'] || 'en').toLowerCase() === 'zh' ? 'zh' : 'en';
 
   if (flags.has('--project')) {
     for (const name of CONSUMER_SKILLS) {
       const src = path.join(ROOT, '.agents', 'skills', name);
       const dest = path.join(process.cwd(), '.agents', 'skills', name);
-      installOne(src, dest, useSymlink);
-      console.log(`✓ 已安装到当前项目：${dest}`);
+      installOne(name, src, dest, useSymlink, lang);
+      console.log(`✓ 已安装到当前项目 (${lang})：${dest}`);
     }
     console.log('  团队成员拉取仓库后，Agent 将自动应用 MotionKit UI 工艺基线、动效规范与评审流。');
     return;
@@ -153,8 +174,8 @@ function installSkill() {
     for (const name of CONSUMER_SKILLS) {
       const src = path.join(ROOT, '.agents', 'skills', name);
       const dest = path.join(t.parent, name);
-      installOne(src, dest, useSymlink);
-      console.log(`✓ 已安装 [${t.name}] → ${dest}`);
+      installOne(name, src, dest, useSymlink, lang);
+      console.log(`✓ 已安装 [${t.name}] (${lang}) → ${dest}`);
     }
   }
 
@@ -293,8 +314,14 @@ function showEffect(id) {
     process.exitCode = 1;
     return;
   }
-  const prompt = card.ai_assets.prompt || '';
-  const dontDo = card.ai_assets.dont_do ? `\n\n别让它做的：\n${card.ai_assets.dont_do}` : '';
+  const useZh = String(flagValues['--lang'] || 'en').toLowerCase() === 'zh';
+  const prompt = useZh
+    ? (card.ai_assets.prompt || '')
+    : (card.ai_assets.prompt_en || card.ai_assets.prompt || '');
+  const dontRaw = useZh
+    ? card.ai_assets.dont_do
+    : (card.ai_assets.dont_do_en || card.ai_assets.dont_do);
+  const dontDo = dontRaw ? `\n\n${useZh ? '别让它做的' : 'Do NOT Do'}:\n${dontRaw}` : '';
   console.log(prompt + dontDo);
 }
 

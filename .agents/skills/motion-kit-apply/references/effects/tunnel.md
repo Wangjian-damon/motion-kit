@@ -1,22 +1,23 @@
 ---
 id: tunnel
-name: 无限深渊隧道
-nature: 方向
+name: Infinite 3D Depth Tunnel
+layer: 3d
+nature: Direction
 platform: both
-source: 负 animation-delay 错相无限穿越隧道（同周期错相，第 0 帧即满环零冷启动，零 JS 循环）
+source: Pure CSS negative-delay Z-axis tunnel (zero JS animation loop)
 ---
 
-# 无限深渊隧道 (tunnel)
+# Infinite 3D Depth Tunnel (tunnel)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现纯 CSS 负延迟错相的无限 3D 深渊隧道（Infinite 3D Tunnel），零 WebGL / 零 JS 动画循环。
+Core Principle:
+Zero-WebGL / zero-JS-loop pure CSS negative-delay phase-staggered Infinite 3D Tunnel. N rings share a single `3.6s` keyframe flying from `translateZ(-900px)` to `translateZ(180px)`, using negative `animation-delay: calc(var(--i) * -0.36s)` so the entire tunnel is evenly populated from frame 0.
 
-原理一句话：N 道光环共用同一条 3.6s 从 translateZ(-900px) 冲向 translateZ(180px) 的关键帧，用负 animation-delay: calc(var(--i) * -0.36s) 在第 0 帧即均匀铺满整条隧道。
-
-做法：
-1. 结构：.tunnel-stage（perspective: 420px; overflow: hidden; display: grid; place-items: center）> .tunnel（transform-style: preserve-3d）> 10 个 .tunnel-ring（--i: 0..9）。
-2. CSS 关键帧：
+Implementation:
+1. Structure: `.tunnel-stage` (`perspective: 420px; overflow: hidden; display: grid; place-items: center`) > `.tunnel` (`transform-style: preserve-3d`) > 10 `.tunnel-ring` elements (`--i: 0..9`).
+2. CSS keyframes:
+   ```css
    @keyframes tunnel-fly {
      0%   { transform: translateZ(-900px) scale(0.75); opacity: 0; }
      18%  { opacity: 0.75; }
@@ -29,21 +30,22 @@ source: 负 animation-delay 错相无限穿越隧道（同周期错相，第 0 �
      animation: tunnel-fly 3.6s linear infinite;
      animation-delay: calc(var(--i, 0) * -0.36s);
    }
-3. 降级：@media (prefers-reduced-motion: reduce) { .tunnel-ring { animation: none; transform: none; opacity: 0.2; } }
+   ```
+3. Fallback: `@media (prefers-reduced-motion: reduce) { .tunnel-ring { animation: none; transform: none; opacity: 0.2; } }`.
 
-硬要求：
-- 必须使用负 animation-delay（-周期/环数），确保首帧即满环无冷启动空洞。
-- 0% 与 100% 两端必须淡出到 opacity: 0，防止冲过镜头时全屏闪白。
-- 严禁用 JS rAF 每帧更新环坐标。
-- prefers-reduced-motion: reduce 下停止动画并归零塌回平面。
+Hard Constraints:
+- Must use negative `animation-delay` (`-period / ringCount`) so the tunnel is fully populated on frame 0 with no cold-start gap.
+- Both `0%` and `100%` endpoints must fade to `opacity: 0` so rings do not flash brightly as they pass the camera.
+- Never update ring positions in a JS `rAF` loop.
+- Under `prefers-reduced-motion: reduce`, stop animation and collapse flat.
 
-验收：
-- 页面打开第 1 帧即可看到 10 道光环等距均匀铺满隧道并匀速向前涌动，无接缝无闪白。
-- 全程零 JS 帧循环，纯合成器运行。
-- 开启减弱动效后彻底静止。
+Acceptance Criteria:
+- On frame 1 after page load, all 10 rings are evenly spaced down the tunnel and flow continuously forward without seams or bright flashes.
+- Zero JS frame loop; runs purely on the compositor thread.
+- Completely static when reduced motion is enabled.
 
-## 禁止做法
+## Do NOT Do
 
-- 别写正的 `animation-delay` —— 开局前几秒会看到隧道是空的。
-- 别给每道环写不同的 `animation-duration` —— 几秒后环距会彻底乱掉撞在一起。
-- 别让 `100%` 关键帧保持 `opacity: 1` —— 环贴到镜头上会爆闪。
+- Do NOT use positive `animation-delay` values — the tunnel will look empty for the first several seconds.
+- Do NOT give each ring a different `animation-duration` — spacing will drift and rings will collide after a few seconds.
+- Do NOT leave `opacity: 1` on the `100%` keyframe — rings hitting the camera plane will cause a harsh flash.

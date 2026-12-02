@@ -1,55 +1,49 @@
 ---
 id: toast-stack
-name: 堆叠轻提示
-nature: 连续
+name: Sonner Stacked Toasts
+layer: motion
+nature: Continuity
 platform: both
-source: Sonner (Emil Kowalski) 的微缩层叠队列 + hover/点击展开 + 均速横甩消除
+source: Sonner by Emil Kowalski (3-layer peek stack + hover expand + swipe dismiss)
 ---
 
-# 堆叠轻提示 (toast-stack)
+# Sonner Stacked Toasts (toast-stack)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现 Sonner 风格的堆叠轻提示队列（Stacked Toast Stack），零动画库依赖。
+Core Principle:
+Zero-animation-library Sonner-style stacked toast notification queue (Stacked Toast Stack). Position all toasts absolutely along the container bottom edge, and use a pure layout function over actual item heights to compute each item's vertical offset `y`, scale, opacity, and top `clip-path`, writing CSS variables for smooth stacking and expansion.
 
-原理一句话：所有提示绝对定位贴在容器底边，纯函数按各条真实高度算出每条的纵向偏移 y、缩放 scale、透明度与顶部裁切 clip，写入 CSS 变量驱动平滑层叠与展开。
+Implementation:
+1. Pure layout function `stackLayout(heights, { expanded = false, visible = 3, gap = 14, scaleStep = 0.05 })` (`heights[0]` is newest/frontmost):
+   - Collapsed (`expanded = false`): `y = -i * gap`; `scale = Math.max(0, 1 - i * scaleStep)`; `opacity = i < visible ? 1 : 0`; `clip = i === 0 ? 0 : Math.max(0, heights[i] - heights[0])` (prevents taller rear toasts from peeking out at the top).
+   - Expanded (`expanded = true`): `y = -(sum of previous i heights + i * gap)`; `scale = 1`; `opacity = i < visible ? 1 : 0`; `clip = 0`.
+   - Container hit-area height `stackHeight`: collapsed = `heights[0] + (min(len, visible) - 1) * gap`; expanded = sum of first `visible` heights + gaps.
+2. CSS styling:
+   - Container: `position: relative; height: var(--ts-h); transition: height 380ms cubic-bezier(0.22,1,0.36,1);`.
+   - Each toast: `position: absolute; left: 0; right: 0; bottom: 0; transform-origin: 50% 100%; transform: translate3d(var(--ts-dx, 0px), var(--ts-y, 0px), 0) scale(var(--ts-s, 1)); opacity: var(--ts-o, 1); clip-path: inset(var(--ts-clip, 0px) 0 0 0 round 14px);`.
+   - Hover bridge: add `::after { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; }` to prevent collapsing when the cursor crosses gaps between expanded items.
+   - Set `opacity: 0` on inner children of rear collapsed items so multi-line text does not bleed together; set `inert` on invisible items (`opacity === 0`).
+   - Enter new items via `@starting-style { opacity: 0; transform: translate3d(0, 100%, 0); }`.
+3. Interaction & timers:
+   - Desktop expands on `pointerenter` / `focusin` and collapses on `pointerleave` / `focusout`; touch expands on tap and collapses on outside tap.
+   - Default lifetime `4000ms` per toast; pause timers while expanded or `document.visibilityState === 'hidden'`, preserving remaining milliseconds and resuming afterward.
+   - Horizontal swipe-to-dismiss: disable transition while dragging and write `--ts-dx`; on release, evaluate average velocity (`Math.abs(dx) >= 45 || Math.abs(dx) / durationMs > 0.11`, never dismissing on `pointercancel`). On dismiss, push `--ts-dx` beyond full width in the swipe direction, add `.is-leaving`, immediately recompute remaining layout slots to backfill smoothly, and remove the node after `200ms`.
 
-做法：
-1. 纯函数布局 stackLayout(heights, { expanded = false, visible = 3, gap = 14, scaleStep = 0.05 })（heights[0] 为最新最前）：
-   - 收起态（expanded = false）：
-     y = -i * gap；scale = Math.max(0, 1 - i * scaleStep)；
-     opacity = i < visible ? 1 : 0；
-     clip = i === 0 ? 0 : Math.max(0, heights[i] - heights[0])（防止更高的后排从顶上冒头）。
-   - 展开态（expanded = true）：
-     y = -(前 i 条高度之和 + i * gap)；scale = 1；opacity = i < visible ? 1 : 0；clip = 0。
-   - 容器命中区高度 stackHeight：收起态 = heights[0] + (min(len, visible) - 1) * gap；展开态 = 前 visible 条高度和 + 间距和。
-2. CSS 样式：
-   - 容器 position: relative; height: var(--ts-h); transition: height 380ms cubic-bezier(0.22,1,0.36,1);
-   - 每条卡片 position: absolute; left: 0; right: 0; bottom: 0; transform-origin: 50% 100%;
-     transform: translate3d(var(--ts-dx, 0px), var(--ts-y, 0px), 0) scale(var(--ts-s, 1));
-     opacity: var(--ts-o, 1); clip-path: inset(var(--ts-clip, 0px) 0 0 0 round 14px);
-   - 命中桥：每条卡片加 ::after { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; } 防止鼠标穿过展开缝隙触发收起。
-   - 收起态后排内部子元素 opacity: 0，防止多行字叠在一起变糊；不可见项（opacity === 0）加 inert 属性。
-   - 新条入场用 @starting-style { opacity: 0; transform: translate3d(0, 100%, 0); }。
-3. 交互与计时：
-   - 桌面 mouse pointerenter / focusin 展开，pointerleave / focusout 收起；触屏轻点展开、点容器外收起。
-   - 每条默认停留 4000ms；展开中或 document.visibilityState === 'hidden' 时暂停计时并保留剩余毫秒数，恢复后继续。
-   - 横向滑动消除：滑动期间关 transition 写 --ts-dx；松手时用平均速度判定（Math.abs(dx) >= 45 || Math.abs(dx) / durationMs > 0.11，且 pointercancel 不触发消除）。判定消除后将 --ts-dx 推至符号方向整宽外并加 .is-leaving，立即重算其余条布局同步补位，200ms 后移除节点。
+Hard Constraints:
+- Container must have `role="region"` and `aria-live="polite"`.
+- Exit must add `.is-leaving` first and immediately trigger sibling backfill before removing the DOM node `200ms` later.
+- Must include the transparent `::after` hover bridge; otherwise moving the pointer across gaps while expanded causes flicker/collapse.
+- Under `prefers-reduced-motion: reduce`, remove enter/exit translation and keep fade only.
 
-硬要求：
-- 容器须有 role="region" 与 aria-live="polite"。
-- 退场必须先加 .is-leaving 并立即触发其余条补位，200ms 后再删 DOM。
-- 必须带 ::after 透明命中桥，否则展开态鼠标在条目间隙移动会反复抖动收起。
-- prefers-reduced-motion: reduce 下去掉入场和退场位移，仅保留淡入淡出。
+Acceptance Criteria:
+- Pushing 4 toasts in succession stacks the front 3 with `14px` exposed edges and scales `1` / `0.95` / `0.90`, while the 4th is transparent and `inert`.
+- When a rear toast is taller than the front toast, its top edge is cleanly clipped in collapsed state with zero text peeking out.
+- Hovering expands the whole stack smoothly and pauses timers; moving across gaps between toasts does not collapse the stack; leaving collapses it and resumes remaining durations.
+- A quick horizontal flick (`>45px` or average speed `>0.11px/ms`) flings the toast offscreen in the flick direction while rear items backfill simultaneously; `pointercancel` springs it back into place.
 
-验收：
-- 连续弹出 4 条提示：前 3 条层叠露出 14px 边且缩放为 1 / 0.95 / 0.90，第 4 条透明且 inert。
-- 后排卡片高度大于前排时，收起态顶部被整齐裁切，无文字冒出。
-- 鼠标移入整摞平滑展开、倒计时暂停；鼠标在两条缝隙间滑动不收起；移出后收起并续计剩余时间。
-- 横向快速轻甩（>45px 或均速 >0.11px/ms）卡片沿甩出方向飞出，后排同步补位；触发 pointercancel 则回弹归位。
+## Do NOT Do
 
-## 禁止做法
-
-- 别用每条卡片动态改 `height` 做收起 —— 每帧重排且字会挤压换行，用 `clip-path: inset()` 裁切。
-- 别用最后一帧瞬时速度判断横甩 —— 松手前微停会让瞬时速度归零导致甩不走，用平均速度。
-- 别在 `visibilitychange` 后台期间继续跑倒计时 —— 用户切回标签页时会错过所有通知。
+- Do NOT collapse cards by dynamically changing each item's `height` — it forces per-frame reflow and squeezes text into re-wrapping; clip with `clip-path: inset()` instead.
+- Do NOT judge horizontal flicks by last-frame instantaneous velocity — a micro-pause right before release zeroes instantaneous velocity and breaks flick dismissal; use average velocity.
+- Do NOT keep countdown timers running while `visibilitychange` is hidden — users will miss all their notifications by the time they switch back to the tab.

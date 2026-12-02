@@ -1,49 +1,49 @@
 ---
 id: shader-terrain
-name: WebGL 3D 赛博地形波浪线框
-nature: 连续
+name: WebGL 3D Wireframe Terrain
+layer: webgl
+nature: Continuity
 platform: both
-source: 原生 WebGL gl.LINES 3D 线框山脉（静态 VBO 一次上传 + 顶点多频行波起伏 + 海拔渐变着色与远景雾化）
+source: Synthwave / cyber 3D wireframe terrain (native WebGL gl.LINES + elevation fog)
 ---
 
-# WebGL 3D 赛博地形波浪线框 (shader-terrain)
+# WebGL 3D Wireframe Terrain (shader-terrain)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现零 Three.js 依赖的原生 WebGL 3D 赛博地形波浪线框（gl.LINES 3D Wireframe Terrain）。
+Core Principle:
+Zero-Three.js native WebGL 3D wireframe cyber terrain (`gl.LINES` 3D Wireframe Terrain). At initialization, generate a `cols × rows` grid of horizontal and vertical line segments and upload them once to a static GPU VBO; each frame, compute 3D wave elevation with a central canyon envelope and perspective projection in the vertex shader, while the fragment shader colors by elevation and fades into distance fog.
 
-原理一句话：初始化时生成 cols × rows 网格线段（横线 + 纵线）一次性写入 GPU 静态 VBO，每帧在顶点着色器里叠加多频行波与中央峡谷包络计算 3D 起伏和透视投影，片元着色器按海拔着色并随距离雾化淡出。
+Implementation:
+1. Pure function `terrainGrid(cols = 28, rows = 28)`:
+   - Clamp `cols` / `rows` to integers in `[2, 80]`.
+   - Generate endpoint pairs `vec2(u, v)` (`u, v ∈ [0, 1]`) for all adjacent horizontal and vertical grid edges, totaling `segs = rows*(cols-1) + cols*(rows-1)` segments, and return `{ vertices: Float32Array(segs * 4), count: segs * 2 }`.
+2. Native WebGL pipeline & engineering constraints:
+   - Upload `vertices` once via `gl.bufferData(..., gl.STATIC_DRAW)`; enable alpha blending `gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)`; draw once per frame with `gl.drawArrays(gl.LINES, 0, count)`.
+   - Cap DPR at `1.5` and total pixels `<= 1,200,000`; attach `ResizeObserver`, `IntersectionObserver` (pause offscreen), and `visibilitychange` (pause in background); in `destroy()`, delete buffers/programs and actively invoke `loseContext()`.
+3. Vertex & fragment shaders:
+   - Vertex shader: `x = (a_uv.x - 0.5)*4.4`; `z = (a_uv.y - 0.5)*4.4`;
+     central canyon envelope `ridge = smoothstep(0.15, 1.5, abs(x))`;
+     multi-frequency traveling waves `h = (sin(x*2.1 + t*0.4)*cos(z*1.8 - t)*0.34 + sin(x*1.4 - z*2.3 + t*1.2)*0.18 + cos(length(vec2(x, z*0.7))*2.4 - t*1.3)*0.14) * (0.35 + ridge*0.95)`;
+     tilt `p = vec3(x, h - 0.48, z)` by damped pointer XZ/YZ offsets, project with `zz = p.z + 3.45`, `proj = vec2(p.x / asp, p.y) * (1.85 / max(zz, 0.25))`;
+     output normalized elevation `v_h` and far depth factor `v_depth = clamp(1.0 - (zz - 1.2) / 4.4, 0.08, 1.0)`.
+   - Fragment shader: interpolate across `v_h` from deep blue → violet → neon green, multiplying both color and alpha by `v_depth` for natural distance fog.
+4. Fallbacks:
+   - Under `prefers-reduced-motion: reduce`, draw a single static mountain frame at `t = 3.5s` without starting `rAF`.
+   - When WebGL is unsupported or on `webglcontextlost`, hide the canvas and keep the container's CSS gradient fallback.
 
-做法：
-1. 纯函数 terrainGrid(cols = 28, rows = 28)：
-   - 将 cols / rows 钳制到 [2, 80] 整数；
-   - 生成全部横向与纵向相邻网格点的线段端点对 vec2(u, v)（u, v ∈ [0, 1]），共 segs = rows*(cols-1) + cols*(rows-1) 条线段，返回 { vertices: Float32Array(segs * 4), count: segs * 2 }。
-2. 原生 WebGL 管线与工程约束：
-   - 一次性 gl.bufferData(..., gl.STATIC_DRAW) 上传 vertices；开启透明混合 gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)；每帧单次 gl.drawArrays(gl.LINES, 0, count)。
-   - DPR 封顶 1.5 且总像素 <= 1,200,000；接 ResizeObserver、IntersectionObserver（离屏停帧）与 visibilitychange（后台停帧）；destroy() 删除 buffer/program 并主动 loseContext。
-3. 顶点与片元着色器：
-   - 顶点着色器：x = (a_uv.x - 0.5)*4.4；z = (a_uv.y - 0.5)*4.4；
-     峡谷包络 ridge = smoothstep(0.15, 1.5, abs(x))；
-     多频行波 h = (sin(x*2.1 + t*0.4)*cos(z*1.8 - t)*0.34 + sin(x*1.4 - z*2.3 + t*1.2)*0.18 + cos(length(vec2(x, z*0.7))*2.4 - t*1.3)*0.14) * (0.35 + ridge*0.95)；
-     点 p = vec3(x, h - 0.48, z) 按阻尼指针偏转 XZ/YZ，透视投影 zz = p.z + 3.45，proj = vec2(p.x / asp, p.y) * (1.85 / max(zz, 0.25))；
-     输出归一化海拔 v_h 与远景深度因子 v_depth = clamp(1.0 - (zz - 1.2) / 4.4, 0.08, 1.0)。
-   - 片元着色器：按 v_h 从深蓝 → 紫罗兰 → 荧光绿插值，颜色与透明度同乘 v_depth 实现自然远景雾化。
-4. 降级：
-   - prefers-reduced-motion: reduce 仅画 t = 3.5s 一帧静态山脉，不启动 rAF。
-   - 不支持 WebGL 或 context lost 时隐藏 canvas，保留容器 CSS 渐变兜底。
+Hard Constraints:
+- Vertex buffer must be uploaded once with `STATIC_DRAW`; never recompute elevations in a JS loop and re-upload to GPU every frame.
+- Must include all three: central canyon envelope, elevation-banded coloring, and far-distance depth fog.
+- Strictly forbid Three.js; must implement DPR capping, offscreen/background dual pausing, and context destruction.
 
-硬要求：
-- 顶点缓冲必须一次 STATIC_DRAW 上传，严禁每帧在 JS 循环重算高度再上传 GPU。
-- 必须同时包含中央峡谷包络、海拔分层着色与远景深度雾化。
-- 严禁引入 Three.js，必须落齐 DPR 封顶、离屏/后台双停帧与 context 销毁。
+Acceptance Criteria:
+- 3D wireframe ridges roll continuously toward the camera along the Z axis—towering on the flanks and flat down the central canyon—with neon-green peaks, deep-blue valleys, and distant lines melting smoothly into the dark background.
+- Moving the pointer tilts the flight camera smoothly with `0.08` damping, free of stutter or harsh moire aliasing.
+- `rAF` stops immediately when scrolled offscreen, backgrounded, or under reduced motion; zero WebGL context leaks on unmount.
 
-验收：
-- 3D 线框山脉沿 Z 轴连续向镜头涌来，两侧高耸、中间低平，山峰泛青绿、山谷呈深蓝、远处柔顺融入暗底。
-- 移动鼠标可按 0.08 阻尼轻微晃动飞行视角，无卡顿与莫尔纹刺眼感。
-- 滚出视口、切后台或开启减弱动效时 rAF 立即停止；卸载无 WebGL context 泄漏。
+## Do NOT Do
 
-## 禁止做法
-
-- 别用 Canvas 2D 或 SVG 每帧在 JS 里遍历几千个点做 3D 投影 —— 主线程立刻掉帧。
-- 别把网格密度设到 `120 × 120` —— 远处线条挤成噪点莫尔纹反而失去清晰科技感。
-- 别忘了按 `v_depth` 给远景线框做雾化衰减 —— 地平线处会糊成一片发白杂线。
+- Do NOT project thousands of vertices every frame on the CPU using Canvas 2D or SVG — the main thread will immediately drop frames.
+- Do NOT crank grid density up to `120 × 120` — distant lines crush into noisy moire patterns and lose crisp sci-fi clarity.
+- Do NOT forget distance fog attenuation via `v_depth` — the horizon will turn into a bright, cluttered smear of overlapping lines.

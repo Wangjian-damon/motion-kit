@@ -1,80 +1,68 @@
 ---
 id: context-menu
-name: 长按上下文菜单
-nature: 反馈
+name: Long-Press Context Menu
+layer: mobile
+nature: Feedback
 platform: touch
-source: iOS 14+ 长按上下文菜单（整页下沉 + 背景模糊 + 菜单从指尖长出）
+source: iOS 14+ UIContextMenu / Radix ContextMenu (fingertip origin + auto-flip bounds)
 ---
 
-# 长按上下文菜单 (context-menu)
+# Long-Press Context Menu (context-menu)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现移动端的「长按上下文菜单」。原生 Pointer Events + CSS，不引依赖。
+Implement a mobile long-press context menu using native Pointer Events + CSS, zero dependencies.
 
-原理一句话：三件事同时发生 —— 整页缩一点、背景糊掉、菜单从指尖那个点撑开。
-缺任何一件，这个手势就读不出"进入了另一种模式"。
+Core Principle: Three things happen simultaneously — the entire page scales down slightly, the background blurs/dims, and the menu expands from the exact fingertip point. Missing any one prevents the gesture from reading as "entered another mode."
 
-结构：
-  <!-- 被推远的那一层 -->
-  <div class="stage"> ...整页内容... </div>
+  <!-- Background stage pushed away -->
+  <div class="stage"> ...page content... </div>
 
-  <!-- 菜单由 JS 动态插入 body -->
+  <!-- Menu dynamically inserted into body by JS -->
   <div class="ctx" style="left/top/width/height = bounds">
     <div class="ctx-menu" role="menu" style="left;top;--ox;--oy">
-      <button role="menuitem">分享</button>
+      <button role="menuitem">Share</button>
       ...
     </div>
   </div>
 
-行为：
-- 在目标元素上按住 480ms 触发（和普通长按同一个阈值）。
-  必须在 pointerdown 那一刻记下 clientX / clientY —— 回调里读不到任何事件。
-- 触发时：
-    1. stage 加 .is-open → transform: scale(0.96); filter: brightness(0.92)，
-       transition 160ms cubic-bezier(0.22, 1, 0.36, 1)，transform-origin: 50% 42%。
-    2. 插入遮罩 + 菜单。遮罩 position: fixed，定位到 bounds（默认整个视口），
-       背景 rgba(0,0,0,0.22)。
-    3. 菜单 position: absolute，背景 rgba(30,36,48,0.92) + backdrop-filter:
-       blur(24px) saturate(180%)，圆角 14px，min-width 196px。
-- 定位算法（纯函数，单独测）：
-    x = 指尖x + 6;  若 x + 菜单宽 > 右边界 → x = 指尖x - 6 - 菜单宽
-    y = 指尖y + 6;  若 y + 菜单高 > 下边界 → y = 指尖y - 6 - 菜单高
-    两者都要 clamp 到 [边界+8, 边界-8-自身尺寸]
-    ox = clamp((指尖x - x) / 菜单宽, 0, 1)   // 0 表示指尖在左边
-    oy = clamp((指尖y - y) / 菜单高, 0, 1)
-    ── 这两个值直接当 transform-origin: calc(ox*100%) calc(oy*100%)
-- 入场：菜单 @starting-style { transform: scale(0.86); opacity: 0 } → scale(1)。
-  只用缩放，不用位移 —— 位移会读成"从别处飞过来"，而这里要的是"从手指底下长出来"。
-- 关闭：点击菜单外 / 按 Escape / 页面滚动 / 窗口 resize。收起 scale(0.94) + opacity 0，
-  160ms，结束后摘节点。
-- 可访问性：role="menu" / role="menuitem"；打开时焦点到第一项；
-  上下箭头在项间移动；关闭后焦点回到打开前的元素。
+Implementation:
+- Trigger after holding on the target element for 480ms (same threshold as standard long-press). Must record clientX / clientY at the moment of pointerdown — no event is available inside the timer callback.
+- On trigger:
+    1. Add .is-open to stage -> transform: scale(0.96); filter: brightness(0.92), transition 160ms cubic-bezier(0.22, 1, 0.36, 1), transform-origin: 50% 42%.
+    2. Insert backdrop + menu. Backdrop is position: fixed, sized/positioned to bounds (defaults to full viewport), background rgba(0,0,0,0.22).
+    3. Menu is position: absolute, background rgba(30,36,48,0.92) + backdrop-filter: blur(24px) saturate(180%), border-radius 14px, min-width 196px.
+- Positioning algorithm (pure function, tested independently):
+    x = fingerX + 6; if x + menuWidth > rightBound -> x = fingerX - 6 - menuWidth
+    y = fingerY + 6; if y + menuHeight > bottomBound -> y = fingerY - 6 - menuHeight
+    Clamp both to [bound + 8, bound - 8 - ownSize]
+    ox = clamp((fingerX - x) / menuWidth, 0, 1)   // 0 means fingertip is on the left
+    oy = clamp((fingerY - y) / menuHeight, 0, 1)
+    -- Apply both directly as transform-origin: calc(ox*100%) calc(oy*100%)
+- Entrance: menu @starting-style { transform: scale(0.86); opacity: 0 } -> scale(1). Use scale only, never translation — translation reads as "flying in from elsewhere," whereas this must feel like "growing out from under the finger."
+- Dismissal: click outside menu / press Escape / page scroll / window resize. Close with scale(0.94) + opacity 0 over 160ms, then remove nodes when done.
+- Accessibility: role="menu" / role="menuitem"; move focus to the first item on open; Up/Down arrows navigate items; restore focus to the trigger element on close.
 
-硬要求：
-- 遮罩是菜单的定位父级，菜单的 left/top 必须减掉遮罩的偏移（bounds.left / bounds.top）。
-  不减的话菜单会整整偏出一个 bounds 的距离。
-- 量菜单尺寸必须用 offsetWidth / offsetHeight，**不要**用 getBoundingClientRect() ——
-  此刻菜单还在 scale(0.86) 的起点上，rect 返回缩小后的尺寸，翻边判定会全部失效。
-- 滚动监听要挂在 document 的捕获阶段，才能听见任意嵌套滚动容器。
-- 长按触发后要拦掉紧随其后的那一个 click（否则"长按菜单"会同时触发详情页），
-  但拦截必须在几百毫秒后自动失效 —— 否则菜单项自己就点不动了。
+Hard Constraints:
+- The backdrop is the menu's positioning parent, so the menu's left/top must subtract the backdrop's offset (bounds.left / bounds.top); otherwise the menu shifts by an entire bounds offset.
+- Measure menu dimensions with offsetWidth / offsetHeight, NEVER getBoundingClientRect() — at that moment the menu is at its scale(0.86) starting state, so rect returns scaled-down dimensions and breaks edge-flipping math.
+- Attach the scroll listener to document in the capture phase so any nested scroll container is heard.
+- After long-press triggers, suppress the immediately following click (otherwise opening the context menu also activates the detail view), but auto-expire the suppression after a few hundred milliseconds — otherwise menu items themselves cannot be clicked.
 
-验收：
-- 在屏幕中部按住 480ms → 整页缩到 0.96、变暗，菜单出现在指尖右下方，间距 6px。
-- 靠右边缘按住 → 菜单翻到指尖左侧，且完全在容器内（不溢出）。
-- 靠近底部按住 → 菜单翻到指尖上方。
-- 右下角同时按住 → 两个方向都翻。
-- 菜单比可用空间还大 → 贴左上边，仍然不出界。
-- 点菜单项 → 回调收到该项并关闭；点外部 / 按 Esc / 滚动 → 关闭。
-- 关闭后 stage 的 transform 恢复 none，焦点回到打开前的元素。
-- 长按后松手不会额外触发目标元素的 click。
+Acceptance Criteria:
+- Hold 480ms in the center of the screen -> page scales to 0.96 and dims; menu appears to the bottom-right of the fingertip with a 6px gap.
+- Hold near the right edge -> menu flips to the left of the fingertip and stays completely inside the container (no overflow).
+- Hold near the bottom edge -> menu flips above the fingertip.
+- Hold in the bottom-right corner -> flips on both axes.
+- Menu larger than available space -> pins to top-left bound and still never overflows.
+- Click a menu item -> callback receives that item and closes; click outside / press Esc / scroll -> closes.
+- After closing, stage transform resets to none and focus returns to the pre-open element.
+- Releasing after long-press triggers no extra click on the target element.
 
-## 禁止做法
+## Do NOT Do
 
-- 别用 getBoundingClientRect 量一个正在做 scale 入场的元素。
-- 别在菜单里用 position: absolute 相对 body 定位却按视口坐标算 ——
-  fixed 和 absolute 的参考系不同，混用必偏。
-- 别让遮罩覆盖整个视口后又在里头夹取一个更小的 bounds —— 直接让遮罩就是 bounds。
-- 别给菜单常驻 will-change: transform。
-- 别把长按的 click 拦截设成永久 —— 它会吃掉菜单项的点击。
+- Do NOT use `getBoundingClientRect()` to measure an element currently running a `scale` entrance animation.
+- Do NOT position the menu with `position: absolute` relative to `body` while computing coordinates in viewport space — `fixed` and `absolute` use different coordinate frames and will always misalign.
+- Do NOT make the backdrop cover the entire viewport while clamping to a smaller inner `bounds` — size the backdrop directly to `bounds`.
+- Do NOT leave `will-change: transform` permanently on the menu.
+- Do NOT make the long-press `click` suppression permanent — it will swallow clicks on the menu items themselves.

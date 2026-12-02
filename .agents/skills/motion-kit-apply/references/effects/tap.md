@@ -1,50 +1,42 @@
 ---
 id: tap
-name: 按下即反馈
-nature: 反馈
+name: Zero-Latency Touch Press
+layer: mobile
+nature: Feedback
 platform: touch
-source: iOS 原生按钮的按压形变（scale + 提亮）+「反馈必须和指尖同一帧」的原则
+source: Native iOS touch press (0ms pointerdown response + scroll-cancel guard)
 ---
 
-# 按下即反馈 (tap)
+# Zero-Latency Touch Press (tap)
 
-## 跨平台实现规范
+## Framework-Agnostic Implementation Spec
 
-实现移动端的「按下即反馈」。原生 Pointer Events，不引依赖。
+Core Principle:
+Implement mobile zero-latency touch press feedback using native Pointer Events with zero dependencies. Map the exact frame of pointer down to a CSS class and leave deformation to CSS—you want zero-latency state switching rather than tweening, so no animation library is needed, only the right event bindings.
 
-原理一句话：把"指针按下"这一瞬间映射成一个类名，形变交给 CSS。要的是零延迟的状态切换，不是补间动画 —— 所以不需要动画库，只需要挂对事件。
+Implementation:
+1. Add `.is-pressing` on the `pointerdown` frame itself (do not wait for `:active`—on iOS `:active` incurs an `~100ms` delay, which is where sluggishness comes from).
+2. Remove `.is-pressing` on any of `pointerup` / `pointercancel` / `pointerleave` (all three are mandatory: scroll takeover fires `pointercancel` on touch, dragging out fires `pointerleave` on mouse).
+3. Element CSS:
+   `.pressable { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 80ms ease-out; }`
+   `.pressable.is-pressing { transform: scale(0.955); }`
+   Primary CTAs use `.pressable--deep`: `scale(0.92)` + `brightness(0.94)` (dimming conveys depth).
+4. Optional haptics: call `navigator.vibrate(8)` on `pointerdown`, silently skipping if unsupported.
+5. Attach only on coarse pointers (`matchMedia('(hover: none), (pointer: coarse)')`), letting `:active`/`:hover` handle desktop mice unless `force` is explicitly set.
 
-行为：
-- pointerdown 那一帧给元素加 .is-pressing（不要等 :active ——
-  iOS 上 :active 有约 100ms 延迟，那 100ms 就是"卡"的来源）。
-- pointerup / pointercancel / pointerleave 任一发生就撤掉类。
-  三个都必须挂：触屏上滚动接管走 pointercancel，鼠标拖出走 pointerleave。
-- 元素样式：
-    .pressable { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-                 transition: transform 80ms ease-out; }
-    .pressable.is-pressing { transform: scale(0.955); }
-  主操作按钮用 .pressable--deep：scale(0.92) + brightness(0.94)（变暗表示"沉"）。
-- 可选触觉：pointerdown 时 navigator.vibrate(8)，不支持就静默跳过。
-- 只在粗指针上挂：matchMedia('(hover: none), (pointer: coarse)')。
-  鼠标端用 :active/:hover 就够；要强制启用用 force 参数。
+Hard Constraints:
+- If the element also has an entrance animation, clear `transition-delay` once entrance finishes—otherwise press rebound inherits the entrance stagger delay and feels sluggish.
+- Never stack another `transform`-writing press effect on the same element (competing keyframes fight each other).
+- Keep the press state active under `prefers-reduced-motion` and only compress duration to `1ms`—press confirmation is functional input feedback, not decoration, and must not be disabled.
 
-硬要求：
-- 如果元素上还有入场动画，入场结束后必须清掉 transition-delay ——
-  否则按压回弹会被入场时的级联延迟拖慢，等于白做。
-- 同一个元素上不要再叠别的写 transform 的按压效果（两种关键帧会互相抢）。
-- prefers-reduced-motion 下按压态保留，只把时长压到 1ms ——
-  这是功能（确认输入），不是装饰，不能关。
+Acceptance Criteria:
+- `.is-pressing` is applied within `16ms` of press (human perception notices that `100ms` difference).
+- Holding finger stays pressed; sliding off removes it; scroll takeover removes it.
+- Releasing restores resting state within `80ms` with no leftover `transform` (cleaned up on teardown).
+- Desktop mouse clicks do not trigger JS press logic (`:active` handles them) with zero console errors.
 
-验收：
-- 按下后 16ms 内 is-pressing 已挂上（人手能感知的差异就在这 100ms 里）。
-- 手指按住不放 → 保持按下态；滑出元素 → 撤掉；滚动接管 → 撤掉。
-- 松手后 80ms 内回到原状，且不残留 transform（teardown 时清干净）。
-- 桌面鼠标点击不触发 JS 按压（:active 接管），控制台无报错。
+## Do NOT Do
 
-## 禁止做法
-
-- 别用 `click` 事件加按压类 —— 那比 `:active` 还晚。
-- 别把 `scale` 做成 CSS 变量然后每个组件调一个值 —— 两种档位（普通/深）是设计决策，
-  不是自由参数，散开之后整个界面就没有一致的"按压深度"了。
-- 别同时挂涟漪。涟漪（`ripple`）和形变是两种反馈语言，叠在一个节点上会打架；
-  要用涟漪就替换掉形变，不要叠加。
+- Do NOT apply the press class on `click` — that fires even later than `:active`.
+- Do NOT turn `scale` into a free-for-all CSS variable tweaked per component — the two tiers (normal / deep) are a deliberate design decision to keep press depth consistent across the entire UI.
+- Do NOT stack a `ripple` on the same element — ripple and scale deformation are two distinct feedback languages that fight on one node; swap one for the other instead of combining them.
