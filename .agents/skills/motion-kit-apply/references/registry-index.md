@@ -1,7 +1,7 @@
 # MotionKit Effect Spec Index (Auto-Generated)
 
 > Compiled automatically from `effects/*.md` via `node scripts/build-registry.mjs`. Do not edit manually.
-> Contains **66** framework-agnostic, zero-library-leak motion specs. Prefer `Product` (`motion` / `mobile`) for everyday product UI; load `Showcase` (`glass` / `3d` / `webgl` / `fun`) only when explicitly requested.
+> Contains **69** framework-agnostic, zero-library-leak motion specs. Prefer `Product` (`motion` / `mobile`) for everyday product UI; load `Showcase` (`glass` / `3d` / `webgl` / `fun`) only when explicitly requested.
 
 ## Feedback (11)
 
@@ -19,10 +19,11 @@
 | `tooltip-group` | Warmup Tooltip Group | Product (motion) | web | Shared toolbar tooltip state machine: waits 400ms on cold hover to prevent accidental flicker, then switches at 0ms instantly across neighbors within a 300ms warmup window. | `./effects/tooltip-group.md` |
 | `voice-wave` | AI Symmetric Voice Waveform | Product (motion) | both | Nine center-weighted sine-envelope bars animated strictly via compositor scaleY across idle, listening, speaking, or live mic energy with offscreen/tab-hide halt. | `./effects/voice-wave.md` |
 
-## Continuity (9)
+## Continuity (10)
 
 | id | Name | Tier | Platform | Summary | Spec |
 |---|---|---|---|---|---|
+| `accordion` | Smooth Grid Accordion | Product (motion) | both | Zero-measurement bidirectional disclosure using CSS Grid 0fr -> 1fr tracks, subtle inner fade/translate, chevron rotation, and automatic inert focus isolation when collapsed. | `./effects/accordion.md` |
 | `bottom-sheet` | Draggable Bottom Sheet | Product (mobile) | touch | Touch-first modal sheet rising from the bottom edge: dismisses when dragged past 28% height or flicked fast (>0.55px/ms), otherwise springs smoothly back. | `./effects/bottom-sheet.md` |
 | `dynamic-pill` | Dynamic Status Pill | Product (motion) | both | Single persistent container morphing smoothly across idle, thinking, done, and error states — transitioning pill radius, padding, semantic border, and breathing indicator dot. | `./effects/dynamic-pill.md` |
 | `fluid-height` | Fluid Height Container | Product (motion) | both | ResizeObserver measures an unconstrained inner wrapper and writes a single subpixel CSS height variable so multi-step modals and accordions breathe smoothly across all browsers. | `./effects/fluid-height.md` |
@@ -33,10 +34,11 @@
 | `shared-element` | Shared Element View Transition | Product (motion) | both | Card-to-detail morph powered purely by browser-native View Transitions API (`view-transition-name`) with deterministic safe-ID generation and zero JS FLIP measurement. | `./effects/shared-element.md` |
 | `toast-stack` | Sonner Stacked Toasts | Product (motion) | both | Stacks notifications cleanly with 14px peeking edges and 5% scale cascade, expands on hover with timer pause, and supports velocity-based horizontal swipe dismiss. | `./effects/toast-stack.md` |
 
-## Direction (10)
+## Direction (11)
 
 | id | Name | Tier | Platform | Summary | Spec |
 |---|---|---|---|---|---|
+| `anchor-popover` | Anchored Popover & Viewport Flip | Product (motion) | both | Zero-Floating-UI anchored popover using native CSS Anchor Positioning with pure-function viewport flip/clamp fallback and trigger-aligned scale(0.95) entrance. | `./effects/anchor-popover.md` |
 | `coverflow` | 3D Cover Flow Gallery | Showcase (3d) | both | Classic Apple Cover Flow computed from a single relative-offset pure function: centered focal card forward in Z, side cards symmetrically angled ±42° with click, drag, and arrow keys. | `./effects/coverflow.md` |
 | `edge-back` | Left-Edge Swipe Back | Product (mobile) | touch | Interactive drag-to-navigate starting within 20px of the left edge; commits back navigation past 1/3 viewport width or a crisp rightward flick. | `./effects/edge-back.md` |
 | `fan` | 3D Card Fan Spread | Showcase (3d) | both | Cards stacked around a shared bottom pivot fan open symmetrically on hover by multiplying a single CSS spread coefficient — keeping the center card upright. | `./effects/fan.md` |
@@ -81,7 +83,7 @@
 | `spotlight` | Pointer Spotlight & Border Glow | Product (motion) | web | Smooth lerp-tracked radial spotlight and 1px border illumination on dark cards without touching transform, composing conflict-free with tilt or scale. | `./effects/spotlight.md` |
 | `tilt` | 3D Card Tilt & Glare | Product (motion) | web | Damped desktop pointer tilt coupled with directional specular glare that halts its rAF loop immediately once settled and disables cleanly on coarse touch screens. | `./effects/tilt.md` |
 
-## Rhythm (13)
+## Rhythm (14)
 
 | id | Name | Tier | Platform | Summary | Spec |
 |---|---|---|---|---|---|
@@ -93,6 +95,7 @@
 | `enter` | Viewport Staggered Reveal | Product (motion) | both | IntersectionObserver-driven 16px rise + fade with 70ms stagger capped so long lists never feel sluggish; zero scroll listeners. | `./effects/enter.md` |
 | `flip-clock` | 3D Split-Flap Mechanical Clock | Showcase (3d) | both | Airport departure board / Braun split-flap digits: 4-layer hinged halves fold down in two 90° relays with mid-fold hinge darkening, animating only changed digits. | `./effects/flip-clock.md` |
 | `glitch` | Cyber Glitch Typography | Showcase (fun) | both | Pure CSS ::before/::after cyan-magenta chromatic offset and clip-path slices that stay 100% readable most of the cycle and burst briefly via steps(1). | `./effects/glitch.md` |
+| `number-flow` | Live Rolling Number Flow | Product (motion) | both | Right-aligned digit-keyed slot roller for live prices, balances, and counters — only changed digits roll smoothly with tabular-nums stability and full screen-reader isolation. | `./effects/number-flow.md` |
 | `orbit` | 3D Orbital Satellites | Showcase (3d) | both | Pure CSS counter-rotating 3D orbital badges (rotateY(a) → translateZ(r) → rotateY(-a)) so orbiting icons always stay upright facing the viewer. | `./effects/orbit.md` |
 | `scramble` | Cyber Text Scramble Decode | Product (motion) | both | Deterministic left-to-right glyph decoding from noise to final copy by updating textContent only — zero DOM thrash, CJK-safe, and width-stable. | `./effects/scramble.md` |
 | `shader-dna` | WebGL 3D DNA Double Helix | Showcase (webgl) | both | Single gl.POINTS draw call rendering 700+ static-VBO double-helix strand and base-pair particles with GPU 3D rotation, pointer tilt, additive glow, and depth bokeh. | `./effects/shader-dna.md` |

@@ -14,7 +14,7 @@
 - Apply Skill (UI Craft Baseline + 66 Specs): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/SKILL.md
 - Review Skill (P0/P1/P2 UI Audit & Break-UI): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-review/SKILL.md
 
-## Framework-Agnostic Effect Specs (66)
+## Framework-Agnostic Effect Specs (69)
 
 ### Feedback / 反馈 (11)
 - [Live Table Cell Flash (cell-flash)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/cell-flash.md): Directional green/red 80ms attack + 650ms decay pulse on live metric ticks, locked with tabular-nums so table columns never jitter horizontally.
@@ -29,7 +29,8 @@
 - [Warmup Tooltip Group (tooltip-group)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/tooltip-group.md): Shared toolbar tooltip state machine: waits 400ms on cold hover to prevent accidental flicker, then switches at 0ms instantly across neighbors within a 300ms warmup window.
 - [AI Symmetric Voice Waveform (voice-wave)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/voice-wave.md): Nine center-weighted sine-envelope bars animated strictly via compositor scaleY across idle, listening, speaking, or live mic energy with offscreen/tab-hide halt.
 
-### Continuity / 连续 (9)
+### Continuity / 连续 (10)
+- [Smooth Grid Accordion (accordion)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/accordion.md): Zero-measurement bidirectional disclosure using CSS Grid 0fr -> 1fr tracks, subtle inner fade/translate, chevron rotation, and automatic inert focus isolation when collapsed.
 - [Draggable Bottom Sheet (bottom-sheet)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/bottom-sheet.md): Touch-first modal sheet rising from the bottom edge: dismisses when dragged past 28% height or flicked fast (>0.55px/ms), otherwise springs smoothly back.
 - [Dynamic Status Pill (dynamic-pill)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/dynamic-pill.md): Single persistent container morphing smoothly across idle, thinking, done, and error states — transitioning pill radius, padding, semantic border, and breathing indicator dot.
 - [Fluid Height Container (fluid-height)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/fluid-height.md): ResizeObserver measures an unconstrained inner wrapper and writes a single subpixel CSS height variable so multi-step modals and accordions breathe smoothly across all browsers.
@@ -40,7 +41,8 @@
 - [Shared Element View Transition (shared-element)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/shared-element.md): Card-to-detail morph powered purely by browser-native View Transitions API (`view-transition-name`) with deterministic safe-ID generation and zero JS FLIP measurement.
 - [Sonner Stacked Toasts (toast-stack)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/toast-stack.md): Stacks notifications cleanly with 14px peeking edges and 5% scale cascade, expands on hover with timer pause, and supports velocity-based horizontal swipe dismiss.
 
-### Direction / 方向 (10)
+### Direction / 方向 (11)
+- [Anchored Popover & Viewport Flip (anchor-popover)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/anchor-popover.md): Zero-Floating-UI anchored popover using native CSS Anchor Positioning with pure-function viewport flip/clamp fallback and trigger-aligned scale(0.95) entrance.
 - [3D Cover Flow Gallery (coverflow)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/coverflow.md): Classic Apple Cover Flow computed from a single relative-offset pure function: centered focal card forward in Z, side cards symmetrically angled ±42° with click, drag, and arrow keys.
 - [Left-Edge Swipe Back (edge-back)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/edge-back.md): Interactive drag-to-navigate starting within 20px of the left edge; commits back navigation past 1/3 viewport width or a crisp rightward flick.
 - [3D Card Fan Spread (fan)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/fan.md): Cards stacked around a shared bottom pivot fan open symmetrically on hover by multiplying a single CSS spread coefficient — keeping the center card upright.
@@ -79,7 +81,7 @@
 - [Pointer Spotlight & Border Glow (spotlight)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/spotlight.md): Smooth lerp-tracked radial spotlight and 1px border illumination on dark cards without touching transform, composing conflict-free with tilt or scale.
 - [3D Card Tilt & Glare (tilt)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/tilt.md): Damped desktop pointer tilt coupled with directional specular glare that halts its rAF loop immediately once settled and disables cleanly on coarse touch screens.
 
-### Rhythm / 节奏 (13)
+### Rhythm / 节奏 (14)
 - [AI Token Stream & Smart Auto-Scroll (ai-stream)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/ai-stream.md): Soft 220ms blur-to-crisp reveal for incoming AI chunks without breaking text selection, paired with smart scroll-lock that yields the instant a user scrolls up and re-locks near the bottom.
 - [3D Isometric Data Bars (bar-3d)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/bar-3d.md): True 3-face preserve-3d solid isometric bars with stepped lighting across top/front/side faces, 280ms-capped stagger entry, and zero-delay smooth height updates.
 - [Data Bar Scale Growth (bar-grow)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/bar-grow.md): Compositor-only scaleX/scaleY bar growth on viewport entry with 320ms capped stagger; live data updates morph in-place without resetting to zero.
@@ -88,6 +90,7 @@
 - [Viewport Staggered Reveal (enter)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/enter.md): IntersectionObserver-driven 16px rise + fade with 70ms stagger capped so long lists never feel sluggish; zero scroll listeners.
 - [3D Split-Flap Mechanical Clock (flip-clock)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/flip-clock.md): Airport departure board / Braun split-flap digits: 4-layer hinged halves fold down in two 90° relays with mid-fold hinge darkening, animating only changed digits.
 - [Cyber Glitch Typography (glitch)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/glitch.md): Pure CSS ::before/::after cyan-magenta chromatic offset and clip-path slices that stay 100% readable most of the cycle and burst briefly via steps(1).
+- [Live Rolling Number Flow (number-flow)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/number-flow.md): Right-aligned digit-keyed slot roller for live prices, balances, and counters — only changed digits roll smoothly with tabular-nums stability and full screen-reader isolation.
 - [3D Orbital Satellites (orbit)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/orbit.md): Pure CSS counter-rotating 3D orbital badges (rotateY(a) → translateZ(r) → rotateY(-a)) so orbiting icons always stay upright facing the viewer.
 - [Cyber Text Scramble Decode (scramble)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/scramble.md): Deterministic left-to-right glyph decoding from noise to final copy by updating textContent only — zero DOM thrash, CJK-safe, and width-stable.
 - [WebGL 3D DNA Double Helix (shader-dna)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/shader-dna.md): Single gl.POINTS draw call rendering 700+ static-VBO double-helix strand and base-pair particles with GPU 3D rotation, pointer tilt, additive glow, and depth bokeh.

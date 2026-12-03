@@ -1,6 +1,6 @@
 # 动效知识库 · 索引（自动同步）
 
-> 共收录 **66** 张跨平台八栏效果卡片。由 `node scripts/build-registry.mjs` 编译自 `effects/*.md` 自动更新，请勿手改。
+> 共收录 **69** 张跨平台八栏效果卡片。由 `node scripts/build-registry.mjs` 编译自 `effects/*.md` 自动更新，请勿手改。
 > 准入标准与缺口队列见 [`sources.md`](../sources.md)，新卡片模板见 [`_TEMPLATE.md`](./_TEMPLATE.md)。
 
 ## 按六大性质索引
@@ -21,10 +21,11 @@
 | [热身提示组](./tooltip-group.md) | `tooltip-group` | `motion` | web | 工具栏里一组图标按钮共用同一个状态机：首次悬停等 `400ms` 防止鼠标路过误闪；一旦弹出并进入 `300ms` 热身窗，滑到相邻按钮时提示以 `0ms` 瞬切跟随并自动钳制在容器边界内。 |
 | [AI 语音对称频谱波](./voice-wave.md) | `voice-wave` | `motion` | both | 一排 9 根细圆角频谱柱通过中心加权正弦包络与双谐波叠加，仅以合成层 `scaleY` 实时律动；支持 `idle / listening / speaking` 三态（或实时麦克风音量 `0..1`）平滑升档，且滚出视口或切后台自动停帧。 |
 
-### 连续（9）
+### 连续（10）
 
 | 效果 | id | 层 | 平台 | 一句话 |
 |---|---|---|---|---|
+| [平滑折叠展开](./accordion.md) | `accordion` | `motion` | both | 用纯 CSS Grid 的 `grid-template-rows: 0fr → 1fr` 让手风琴、FAQ 和可折叠配置面板双向平滑伸缩，全程零 `scrollHeight` 测量、零 `max-height` 缓动失真，并在收起态自动用 `inert` 隔离键盘焦点。 |
 | [底部弹层](./bottom-sheet.md) | `bottom-sheet` | `mobile` | touch | 从屏幕底部升起的一块面板，抓手可拖；拖过 28% 高度或甩得够快就收起，否则回弹。 |
 | [灵动胶囊状态条](./dynamic-pill.md) | `dynamic-pill` | `motion` | both | 同一个顶部状态容器在 `idle / thinking / done / error` 四种状态间连续变形：紧凑待机时是圆润药丸，进入思考或报错态时柔和舒展为圆角状态卡并点亮对应语义色与呼吸状态点。 |
 | [流体高度容器](./fluid-height.md) | `fluid-height` | `motion` | both | 弹窗切换步骤、手风琴展开或表单动态增减字段时，外层容器通过 `ResizeObserver` 监听内层包裹块真实高度并写入单个高度变量，让容器像呼吸一样丝滑伸缩，全浏览器一致且首帧零动画跳闪。 |
@@ -35,10 +36,11 @@
 | [共享元素转场](./shared-element.md) | `shared-element` | `motion` | both | 点列表里的一张卡，**那张卡自己长大成详情页**，不是淡入一个新页面；返回时是同一段的逆向。 |
 | [堆叠轻提示](./toast-stack.md) | `toast-stack` | `motion` | both | 多条轻提示默认叠成一摞（最前完整、后两条各露 14px 边并逐级缩 5%），悬停或点击时展开成列表并暂停倒计时，横向一甩即走、剩余条目同步补位。 |
 
-### 方向（10）
+### 方向（11）
 
 | 效果 | id | 层 | 平台 | 一句话 |
 |---|---|---|---|---|
+| [原生锚点浮层](./anchor-popover.md) | `anchor-popover` | `motion` | both | 让气泡面板、下拉菜单或操作浮层牢牢贴住触发按钮：优先走原生 CSS Anchor Positioning，并在不支持或受限于定位容器时自动切到纯函数视口翻转与触发器对齐的 `scale(0.95)` 弹出，零 Floating UI 运行时依赖。 |
 | [3D 封面流画廊](./coverflow.md) | `coverflow` | `3d` | both | 居中封面正对观众且沿 Z 轴微向前凸出，左右两侧封面以对称 `±42°` 斜切退后叠排；点任意侧卡、左右滑或按方向键，整排封面丝滑滑切并自动更新层次。 |
 | [边缘返回](./edge-back.md) | `edge-back` | `mobile` | touch | 从左边缘 20px 内起手往右拖，页面跟着走；拖过 1/3 屏宽或向右甩，松手返回。 |
 | [扇形手牌展开](./fan.md) | `fan` | `3d` | both | 多张卡片绕底部中心点叠成一把闭合扇子，悬停或点击时只需改一个 `--spread` 角度变量，整副卡片同步对称张开成优雅扇面。 |
@@ -83,7 +85,7 @@
 | [指针光斑与描边聚光](./spotlight.md) | `spotlight` | `motion` | web | 桌面指针移过暗色卡片时，一团柔和径向光斑（或仅照亮 1px 描边）用 lerp 丝滑跟随指针；完全不碰 `transform`，可与任意位移/缩放效果无冲突叠加。 |
 | [3D 倾斜与光泽](./tilt.md) | `tilt` | `motion` | web | 桌面指针划过卡片时，卡片沿指针反方向 3D 微微倾斜并联动一层径向光泽；rAF 线性插值收敛到位即自动停帧，触屏端默认关闭避免残留歪斜。 |
 
-### 节奏（13）
+### 节奏（14）
 
 | 效果 | id | 层 | 平台 | 一句话 |
 |---|---|---|---|---|
@@ -95,6 +97,7 @@
 | [进场](./enter.md) | `enter` | `motion` | both | 元素滚到视口内才入场：上移 16px + 淡入，一组元素按 70ms 级联，全程零滚动监听。 |
 | [3D 机械翻页时钟 / 翻牌器](./flip-clock.md) | `flip-clock` | `3d` | both | 复刻经典机场出发屏与 Braun 机械翻页钟：每一位数由上下独立裁切静页与两片居中转轴翻页叶组成，数值变更时仅变化的那一位触发 3D 下翻接力并带真实的折角压暗阴影。 |
 | [赛博故障字](./glitch.md) | `glitch` | `fun` | both | 纯 CSS 用 `::before`/`::after` 克隆文字叠加青/品红双色错位与切片裁切，绝大部分时间完全静止可读，只在每 3.4 秒周期末尾用 `steps(1)` 瞬爆一下故障感。 |
+| [动态数字流](./number-flow.md) | `number-flow` | `motion` | both | 金额、定价切换（月付 ↔ 年付）、实时余额或计数器变动时，按个位稳定编号拆槽——**只有发生变化的数位平滑滚动**，未变数位与货币/千分位符号稳如磐石，搭配 `tabular-nums` 零水平抖动且读屏软件正常播报完整数值。 |
 | [3D 轨道卫星](./orbit.md) | `orbit` | `3d` | both | 多个图标或徽章沿倾斜三维轨道绕核心匀速公转，通过 `rotateY(a) → translateZ(r) → rotateY(-a)` 反向抵消自转，让卫星始终正面朝向观众，全程零 JS。 |
 | [赛博乱序解码](./scramble.md) | `scramble` | `motion` | both | 标题或数字从一串跳动的随机符号里自左向右逐字解码定格成正文，每帧只写 `textContent` 不碰 DOM 结构，搭配等宽字体零宽度抖动。 |
 | [WebGL 3D DNA 双螺旋粒子链](./shader-dna.md) | `shader-dna` | `webgl` | both | 一次性把双螺旋主链与碱基对横桥的 700+ 颗 3D 粒子上传至 GPU 静态 VBO，每帧在顶点着色器里匀速自转并随指针微倾视角，以加法混合与景深散景呈现出呼吸感十足的 3D DNA 螺旋结构。 |
@@ -105,7 +108,7 @@
 
 | 层 | 数量 | 包含资产 |
 |---|---|---|
-| `motion` | 24 | [`ai-stream`](./ai-stream.md) · [`bar-grow`](./bar-grow.md) · [`cell-flash`](./cell-flash.md) · [`count-up`](./count-up.md) · [`dock`](./dock.md) · [`dynamic-pill`](./dynamic-pill.md) · [`enter`](./enter.md) · [`fluid-height`](./fluid-height.md) · [`magnetic`](./magnetic.md) · [`pop`](./pop.md) · [`ripple`](./ripple.md) · [`rubber-band`](./rubber-band.md) · [`scramble`](./scramble.md) · [`scroll-fade`](./scroll-fade.md) · [`seg`](./seg.md) · [`shared-element`](./shared-element.md) · [`sparkline-draw`](./sparkline-draw.md) · [`split`](./split.md) · [`spotlight`](./spotlight.md) · [`state-button`](./state-button.md) · [`tilt`](./tilt.md) · [`toast-stack`](./toast-stack.md) · [`tooltip-group`](./tooltip-group.md) · [`voice-wave`](./voice-wave.md) |
+| `motion` | 27 | [`accordion`](./accordion.md) · [`ai-stream`](./ai-stream.md) · [`anchor-popover`](./anchor-popover.md) · [`bar-grow`](./bar-grow.md) · [`cell-flash`](./cell-flash.md) · [`count-up`](./count-up.md) · [`dock`](./dock.md) · [`dynamic-pill`](./dynamic-pill.md) · [`enter`](./enter.md) · [`fluid-height`](./fluid-height.md) · [`magnetic`](./magnetic.md) · [`number-flow`](./number-flow.md) · [`pop`](./pop.md) · [`ripple`](./ripple.md) · [`rubber-band`](./rubber-band.md) · [`scramble`](./scramble.md) · [`scroll-fade`](./scroll-fade.md) · [`seg`](./seg.md) · [`shared-element`](./shared-element.md) · [`sparkline-draw`](./sparkline-draw.md) · [`split`](./split.md) · [`spotlight`](./spotlight.md) · [`state-button`](./state-button.md) · [`tilt`](./tilt.md) · [`toast-stack`](./toast-stack.md) · [`tooltip-group`](./tooltip-group.md) · [`voice-wave`](./voice-wave.md) |
 | `mobile` | 10 | [`bottom-sheet`](./bottom-sheet.md) · [`context-menu`](./context-menu.md) · [`detent`](./detent.md) · [`edge-back`](./edge-back.md) · [`long-press`](./long-press.md) · [`pull-refresh`](./pull-refresh.md) · [`snap-sheet`](./snap-sheet.md) · [`sticky-title`](./sticky-title.md) · [`swipe`](./swipe.md) · [`tap`](./tap.md) |
 | `glass` | 3 | [`glass-base`](./glass-base.md) · [`glass-tap`](./glass-tap.md) · [`refraction`](./refraction.md) |
 | `3d` | 13 | [`bar-3d`](./bar-3d.md) · [`book-3d`](./book-3d.md) · [`card-deck`](./card-deck.md) · [`coverflow`](./coverflow.md) · [`depth`](./depth.md) · [`fan`](./fan.md) · [`flip-clock`](./flip-clock.md) · [`fold`](./fold.md) · [`holo-card`](./holo-card.md) · [`orbit`](./orbit.md) · [`ring`](./ring.md) · [`sphere`](./sphere.md) · [`tunnel`](./tunnel.md) |

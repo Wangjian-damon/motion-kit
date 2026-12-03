@@ -3,19 +3,19 @@
 # Motion Kit
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-b8ff3d.svg)](./LICENSE)
-[![AI Effect Cards](https://img.shields.io/badge/AI%20Motion%20Specs-66%20Live-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)
+[![AI Effect Cards](https://img.shields.io/badge/AI%20Motion%20Specs-69%20Live-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)
 [![Static UI Auditor](https://img.shields.io/badge/UI%20%26%20Motion%20Lint-Zero%20Deps-22c55e.svg)](#1-install-as-ai-agent-skills-recommended--any-stack-1-command)
 [![Zero Runtime](https://img.shields.io/badge/Runtime%20Deps-0-22c55e.svg)](#3-use-as-zero-dependency-primitives-vue-3--taro--vanilla-web)
-[![Tests](https://img.shields.io/badge/Tests-157%20passing-22c55e.svg)](#development--verification)
+[![Tests](https://img.shields.io/badge/Tests-160%20passing-22c55e.svg)](#development--verification)
 
 **Make every AI-generated UI look intentional, feel physically right, and ship without silent bugs — in any stack.**
 
 One install gives your coding agent (**Cursor, Claude Code, Antigravity, Codex**) three complementary layers:
 1. **Always-on UI Craft & Motion Baseline** — 3-tier ink hierarchy, 4/8px proximity rhythm, single primary CTA discipline, restrained easing/scale physics, Break-UI truncation & touch safety, and an anti-AI-slop floor.
-2. **66 Framework-Agnostic Motion Specs** — product micro-interactions, AI streaming/voice UI, mobile gestures, data displays, plus opt-in Liquid Glass & 9 native WebGL 3D shaders (0 Three.js), all with exact constants, degradation contracts, and browser pitfalls.
+2. **69 Framework-Agnostic Motion Specs** — product micro-interactions, AI streaming/voice UI, mobile gestures, data displays, plus opt-in Liquid Glass & 9 native WebGL 3D shaders (0 Three.js), all with exact constants, degradation contracts, and browser pitfalls.
 3. **Deterministic Pre-Ship Audit (`motion-kit-review` + `motion-kit lint`)** — zero-dependency static auditor for CSS/HTML/Vue/React/Tailwind + MCP `audit_ui_code` tool.
 
-> **[✦ Explore Live Inspiration Gallery (66 Interactive Mini-Stages)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)** · **[Web Showcase](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[Mobile Showcase](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D & WebGL Showcase (22 Scenes)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
+> **[✦ Explore Live Inspiration Gallery (69 Interactive Mini-Stages)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)** · **[Web Showcase](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[Mobile Showcase](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D & WebGL Showcase (22 Scenes)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
 
 ---
 
@@ -126,16 +126,16 @@ See **[docs/API.md](./docs/API.md)** for all Vue directives, Taro composables, t
 
 ---
 
-## 66 Cross-Platform Effect Specs (by Nature)
+## 69 Cross-Platform Effect Specs (by Nature)
 
 | Nature | Core Question | Shipped Cards (try live in [Gallery](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)) |
 |---|---|---|
 | **Feedback** (11) | Did the UI receive my input? | `tap` · `long-press` · `context-menu` · `ripple` · `glass-tap` · `state-button` · `cell-flash` · `confetti` · `shader-ripple` · `tooltip-group` · `voice-wave` |
-| **Continuity** (9) | Is this still the same element? | `bottom-sheet` · `pop` · `seg` · `shared-element` · `toast-stack` · `fluid-height` · `dynamic-pill` · `shader-terrain` · `shader-metaballs` |
-| **Direction** (10) | Where did it come from / go? | `edge-back` · `swipe` · `sticky-title` · `scroll-fade` · `fold` · `fan` · `ring` · `tunnel` · `coverflow` · `shader-globe` |
+| **Continuity** (10) | Is this still the same element? | `accordion` · `bottom-sheet` · `pop` · `seg` · `shared-element` · `toast-stack` · `fluid-height` · `dynamic-pill` · `shader-terrain` · `shader-metaballs` |
+| **Direction** (11) | Where did it come from / go? | `anchor-popover` · `edge-back` · `swipe` · `sticky-title` · `scroll-fade` · `fold` · `fan` · `ring` · `tunnel` · `coverflow` · `shader-globe` |
 | **Weight** (9) | How heavy does it feel? | `pull-refresh` · `detent` · `dock` · `snap-sheet` · `rubber-band` · `magnetic` · `mgrid` · `card-deck` · `shader-particles` |
 | **Material** (14) | What is this surface made of? | `glass-base` · `refraction` · `tilt` · `spotlight` · `blob` · `border-run` · `cube` · `depth` · `sphere` · `book-3d` · `holo-card` · `shader-aurora` · `shader-orb` · `shader-torus` |
-| **Rhythm** (13) | How do multiple items enter? | `enter` · `count-up` · `split` · `bar-grow` · `sparkline-draw` · `ai-stream` · `bounce-text` · `glitch` · `scramble` · `orbit` · `bar-3d` · `flip-clock` · `shader-dna` |
+| **Rhythm** (14) | How do multiple items enter? | `number-flow` · `enter` · `count-up` · `split` · `bar-grow` · `sparkline-draw` · `ai-stream` · `bounce-text` · `glitch` · `scramble` · `orbit` · `bar-3d` · `flip-clock` · `shader-dna` |
 
 Full auto-synced index by nature and code layer: [`effects/INDEX.md`](./effects/INDEX.md).
 
@@ -144,7 +144,7 @@ Full auto-synced index by nature and code layer: [`effects/INDEX.md`](./effects/
 ## Development & Verification
 
 ```bash
-# Compile all 66 effect cards -> dist/registry.json, demo/registry.data.js, effects/INDEX.md, llms.txt & self-contained Skills, then run all 157 unit, lint, MCP & zero-leak tests
+# Compile all 69 effect cards -> dist/registry.json, demo/registry.data.js, effects/INDEX.md, llms.txt & self-contained Skills, then run all 160 unit, lint, MCP & zero-leak tests
 npm run check
 
 # Rebundle browser showcase global script

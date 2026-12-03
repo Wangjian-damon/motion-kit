@@ -81,11 +81,11 @@
 | ~~P0~~ | ~~**态变按钮（state-button）**~~ **已完成** | `nextButtonState()` / `loadingRemaining()` + `stateButton()` + `v-mk-state-btn`：grid 同格零宽跳 + 400ms 防闪 + 防连点，见 [`effects/state-button.md`](./effects/state-button.md) | Family App、Linear、Emil Kowalski | `state-button.js` + `motion.css` 原语 27 |
 | ~~P0~~ | ~~**热身提示组（tooltip-group）**~~ **已完成** | `tooltipDelay()` + `tooltipGroup()`：首显 400ms 防误触、300ms 热身窗内相邻 0ms 瞬切；见 [`effects/tooltip-group.md`](./effects/tooltip-group.md) | Rauno Freiberg、Radix Tooltip / Base UI | `ui-motion.js` + `motion.css` 原语 31 |
 | ~~P0~~ | ~~**流体高度容器（fluid-height）**~~ **已完成** | `clampHeight()` + `fluidHeight()`：ResizeObserver 测内层写 `--mk-fh` + 首帧静默保护；见 [`effects/fluid-height.md`](./effects/fluid-height.md) | Family App 托盘 | `ui-motion.js` + `motion.css` 原语 32 |
-| P1 | **动态数字流（number-flow）** | 现有 `count-up` 偏向一次性入场，缺实时加减/余额变化时的「只滚变化位 + 符号让位 + 宽度平滑」 | NumberFlow (`@barvian`) | `count-up.js` 扩展或独立 `number-flow.js` |
+| ~~P1~~ | ~~**动态数字流（number-flow）**~~ **已完成** | `tokenizeNumber()` / `diffNumberFlow()` + `numberFlow()`：按个位向左编 key 仅滚变化位 + 读屏隔离；见 [`effects/number-flow.md`](./effects/number-flow.md) | NumberFlow (`@barvian`) | `product-ui.js` + `motion.css` 原语 39 |
 | ~~P1~~ | ~~**灵动胶囊展开（dynamic-pill）**~~ **已完成** | `pillStateSpec()` + `dynamicPill()`：四态药丸与展开态连续形变 + 脉动状态点；见 [`effects/dynamic-pill.md`](./effects/dynamic-pill.md) | Apple Dynamic Island、Family | `ui-motion.js` + `motion.css` 原语 33 |
 | P1 | **形状形变按压（shape-morph）** | 按压/选中时圆角几何形变（如圆形压成微方圆角）配弹簧回弹 | Material 3 Expressive、iOS 26 控件 | `motion.css` / `glass.css` |
 | ~~P1~~ | ~~**滚动边缘羽化（scroll-fade）**~~ **已完成** | `scrollFadeStops()` + `scrollFade()`：双轴动态 `mask-image` 渐变羽化，滚到头连续归零；见 [`effects/scroll-fade.md`](./effects/scroll-fade.md) | Linear、Vercel | `ui-motion.js` + `motion.css` 原语 34 |
-| P1 | **锚点浮层（气泡贴住一个元素，滚动跟着走）** | 只有 `openMenu()` 那种"定在指尖某一点、一滚就关"的菜单。缺的是**贴住元素**的浮层：tooltip、说明气泡、点开的迷你面板 | CSS Anchor Positioning（`anchor-name` / `position-anchor` / `position-area` / `position-try-fallbacks`），出处是 Popover API 的定位模型 | `motion.css` + 一小段 `anchor.js`；**不能取代 `openMenu()` 的 `bounds` 夹取**，理由见 §4.3 |
+| ~~P1~~ | ~~**锚点浮层（anchor-popover）**~~ **已完成** | `placeAnchored()` + `anchorPopover()`：原生 CSS Anchor Positioning + 视口自动翻转/触发对齐 `scale(0.95)` 降级；见 [`effects/anchor-popover.md`](./effects/anchor-popover.md) | CSS Anchor Positioning + Emil Kowalski | `product-ui.js` + `motion.css` 原语 38 |
 | P2 | **沿路径运动（不是绕圆，是沿任意曲线）** | 3D 层所有"轨道"都建立在圆上（ring / orbit / tunnel）。缺的是**沿一条手绘曲线走**：小圆点沿曲线滑、卡片弧线入场、进度线上的游标 | CSS Motion Path（`offset-path: path()` / `offset-distance` / `offset-rotate: auto`） | `motion.css`；可完全零 JS（`animation-timeline: view()` 驱动 `offset-distance`） |
 | P1 | **上拉加载 / 无限滚动** | 只有下拉刷新，列表底部的「继续加载」完全没有词汇 | iOS 列表、原生 `IntersectionObserver` 哨兵 | `mobile.css` + `in-view.js` |
 | P1 | **横向分页 + 手势切 tab** | 只有 `scroll-snap` 的静态吸附，没有「手指拖到一半松手，按速度决定回弹还是翻页」 | iOS 分页控制器、`use-gesture` 的 axis 组合 | `gesture.js` |
@@ -111,7 +111,7 @@
 | 状态 | 能力 | 现在怎么做的 | 换成什么 | 影响面 |
 |---|---|---|---|---|
 | ~~已收~~ | **`sibling-index()` / `sibling-count()`** | `--mk-i` 由 JS 逐个写：`text-reveal.js` / `fun.js` / `scene3d.js`（ring / tunnel / fan 三处），demo 页还手写 `style="--mk-i:0"` | `var(--mk-i, calc(sibling-index() - 1))` —— 有 JS 写的就用 JS 的，没有就 CSS 自己数 | 6 处 CSS + 2 处 demo；见 §4.2 |
-| P0 | **`interpolate-size: allow-keywords`** | 库**没有**折叠/展开原语；`3d.css` 的注释把 `max-height` 抽拉明确写成"不该这么做"（§3 `fold` 那句） | `height: 0 ↔ auto` 直接过渡，不量 `scrollHeight` | 新增折叠原语；`v-mk-progress` 的 `scrollHeight` **不适用**（那是整页文档高度，不是元素高度） |
+| ~~已收~~ | **`grid-template-rows: 0fr → 1fr`（平滑折叠展开）** | 原计划等 `interpolate-size` 双引擎双向支持（WebKit 收起仍硬切） | `nextAccordionState()` + `accordion()` + `0fr → 1fr` + `inert` 焦点隔离；见 [`effects/accordion.md`](./effects/accordion.md) | `product-ui.js` + `motion.css` 原语 37 |
 | P1 | **`scroll-marker-group` + `::scroll-marker`** | `.mk-rail` 只有吸附，**没有分页圆点**。要做只能 JS 监听 scroll 再算 index | 圆点由滚动位置原生驱动，`:target-current` 标当前页 | `mobile.css` 的 `.mk-rail` 加一段 |
 | P2 | **`corner-shape: squircle`** | 圆角只有 `border-radius` 一种 | iOS 那种更扁的角，作为材质参数 | `glass.css`（不是新效果，是给现有材质加一维） |
 

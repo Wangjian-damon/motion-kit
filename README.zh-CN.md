@@ -3,19 +3,19 @@
 # Motion Kit
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-b8ff3d.svg)](./LICENSE)
-[![AI Effect Cards](https://img.shields.io/badge/AI%20动效资产卡-66%20张实时可交互-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)
+[![AI Effect Cards](https://img.shields.io/badge/AI%20动效资产卡-69%20张实时可交互-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)
 [![Static UI Auditor](https://img.shields.io/badge/UI%20与动效静态审计-零依赖-22c55e.svg)](#方式-1作为-ai-ui-工艺与动效-skills-安装推荐任意技术栈一行安装)
 [![Zero Runtime](https://img.shields.io/badge/运行时依赖-0-22c55e.svg)](#方式-3作为零依赖前端原语引入vue-3--taro--原生-web)
-[![Tests](https://img.shields.io/badge/Tests-157%20passing-22c55e.svg)](#开发与校验)
+[![Tests](https://img.shields.io/badge/Tests-160%20passing-22c55e.svg)](#开发与校验)
 
 **装上一次，让你的 AI 在任意技术栈里写出的界面天然更高级、更克制、少返工。**
 
 一次安装即给 **Cursor / Claude Code / Antigravity / Codex** 装上三层互补能力：
 1. **常驻 UI 工艺与动效默认宪法** —— 三档字色层级、4/8px 亲密性节奏、单屏唯一主按钮、克制缓动与锚点缩放、`min-w-0` 截断防破版与反 AI 模板味底线。
-2. **66 张去库化跨平台动效规格** —— 涵盖高频产品微交互、AI 原生流式/语音交互、移动端物理手势、数据看板，以及按需启用的液态玻璃折射与 9 款零 Three.js 原生 WebGL 3D Shader；全部自带精确常量、降级契约与真实浏览器踩坑。
+2. **69 张去库化跨平台动效规格** —— 涵盖高频产品微交互、AI 原生流式/语音交互、移动端物理手势、数据看板，以及按需启用的液态玻璃折射与 9 款零 Three.js 原生 WebGL 3D Shader；全部自带精确常量、降级契约与真实浏览器踩坑。
 3. **交付前确定性审查（`motion-kit-review` + `motion-kit lint`）** —— 零依赖静态扫描 CSS/HTML/Vue/React/Tailwind 的 P0/P1/P2 问题，并同步提供 MCP `audit_ui_code` 工具。
 
-> **[✦ 逛 AI 动效灵感画廊（66 张原地可交互）](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)** · **[Web 端展示面](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[移动端展示面](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D 与 WebGL 展厅 (22 场景)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
+> **[✦ 逛 AI 动效灵感画廊（69 张原地可交互）](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)** · **[Web 端展示面](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[移动端展示面](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D 与 WebGL 展厅 (22 场景)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
 
 ---
 
@@ -126,16 +126,16 @@ app.use(MotionKit);
 
 ---
 
-## 66 张跨平台资产地图（按六大性质）
+## 69 张跨平台资产地图（按六大性质）
 
 | 性质 | 回答的问题 | 已收录资产卡（点击 [AI 灵感库](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh) 在线体验与复制） |
 |---|---|---|
 | **反馈** (11) | 我的输入被接收了吗 | `tap` · `long-press` · `context-menu` · `ripple` · `glass-tap` · `state-button` · `cell-flash` · `confetti` · `shader-ripple` · `tooltip-group` · `voice-wave` |
-| **连续** (9) | 这还是刚才那个东西吗 | `bottom-sheet` · `pop` · `seg` · `shared-element` · `toast-stack` · `fluid-height` · `dynamic-pill` · `shader-terrain` · `shader-metaballs` |
-| **方向** (10) | 我从哪儿来、往哪儿去 | `edge-back` · `swipe` · `sticky-title` · `scroll-fade` · `fold` · `fan` · `ring` · `tunnel` · `coverflow` · `shader-globe` |
+| **连续** (10) | 这还是刚才那个东西吗 | `accordion` · `bottom-sheet` · `pop` · `seg` · `shared-element` · `toast-stack` · `fluid-height` · `dynamic-pill` · `shader-terrain` · `shader-metaballs` |
+| **方向** (11) | 我从哪儿来、往哪儿去 | `anchor-popover` · `edge-back` · `swipe` · `sticky-title` · `scroll-fade` · `fold` · `fan` · `ring` · `tunnel` · `coverflow` · `shader-globe` |
 | **权重** (9) | 这东西有多重 | `pull-refresh` · `detent` · `dock` · `snap-sheet` · `rubber-band` · `magnetic` · `mgrid` · `card-deck` · `shader-particles` |
 | **材质** (14) | 这表面是什么做的 | `glass-base` · `refraction` · `tilt` · `spotlight` · `blob` · `border-run` · `cube` · `depth` · `sphere` · `book-3d` · `holo-card` · `shader-aurora` · `shader-orb` · `shader-torus` |
-| **节奏** (13) | 多元素按什么顺序出场 | `enter` · `count-up` · `split` · `bar-grow` · `sparkline-draw` · `ai-stream` · `bounce-text` · `glitch` · `scramble` · `orbit` · `bar-3d` · `flip-clock` · `shader-dna` |
+| **节奏** (14) | 多元素按什么顺序出场 | `number-flow` · `enter` · `count-up` · `split` · `bar-grow` · `sparkline-draw` · `ai-stream` · `bounce-text` · `glitch` · `scramble` · `orbit` · `bar-3d` · `flip-clock` · `shader-dna` |
 
 完整按层/按性质自动同步索引见 [`effects/INDEX.md`](./effects/INDEX.md)。
 
@@ -144,7 +144,7 @@ app.use(MotionKit);
 ## 开发与校验
 
 ```bash
-# 编译 66 张卡片 → dist/registry.json + demo/registry.data.js + effects/INDEX.md + llms.txt + 自包含 Skill，并跑 151 项单测与零泄露门禁
+# 编译 69 张卡片 → dist/registry.json + demo/registry.data.js + effects/INDEX.md + llms.txt + 自包含 Skills，并跑 160 项单测与零泄露门禁
 npm run check
 
 # 重新打包浏览器演示页全局包

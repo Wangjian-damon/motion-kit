@@ -1562,8 +1562,103 @@
   to   { opacity: 1; filter: none; }
 }
 
+/* ============================================================
+   原语 37 · 平滑折叠展开（mk-acc）
+   纯 CSS Grid 0fr → 1fr 双向过渡，无需测量 scrollHeight，全引擎一致
+   ============================================================ */
+.mk-acc__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms var(--mk-ease-out);
+}
+.mk-acc__item.is-open .mk-acc__panel {
+  grid-template-rows: 1fr;
+}
+.mk-acc__inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  transition:
+    opacity 140ms var(--mk-ease-out),
+    transform 220ms var(--mk-ease-out);
+}
+.mk-acc__item.is-open .mk-acc__inner {
+  opacity: 1;
+  transform: none;
+  transition-duration: 200ms, 260ms;
+}
+.mk-acc__chev {
+  display: inline-block;
+  transition: transform 220ms var(--mk-ease-out);
+}
+.mk-acc__item.is-open .mk-acc__chev {
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   原语 38 · 原生锚点浮层（mk-apop）
+   触发对齐 transform-origin + scale(0.95) 进出场，不触碰布局尺寸
+   ============================================================ */
+.mk-apop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: var(--mk-apop-origin, 50% 0%);
+  transform: translate3d(var(--mk-apop-x, 0px), var(--mk-apop-y, 0px), 0) scale(0.95);
+  transition:
+    opacity 140ms var(--mk-ease-out),
+    transform 180ms var(--mk-ease-out);
+}
+.mk-apop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(var(--mk-apop-x, 0px), var(--mk-apop-y, 0px), 0) scale(1);
+}
+
+/* ============================================================
+   原语 39 · 动态数字流（mk-nflow）
+   仅变化位滚动 + 等宽数字零抖动 + 读屏友好
+   ============================================================ */
+.mk-nflow {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.mk-nflow__digit {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.mk-nflow__reel {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, calc(var(--mk-nf-d, 0) * -1.15em), 0);
+  transition: transform 320ms var(--mk-ease-out);
+}
+.mk-nflow__reel.is-static {
+  transition: none;
+}
+.mk-nflow__reel > span {
+  height: 1.15em;
+  line-height: 1.15;
+  text-align: center;
+}
+.mk-nflow__sym {
+  display: inline-block;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mk-tip, .mk-fluid, .mk-pill { transition-duration: 1ms; }
+  .mk-tip, .mk-fluid, .mk-pill,
+  .mk-acc__panel, .mk-acc__inner, .mk-acc__chev,
+  .mk-apop, .mk-nflow__reel { transition-duration: 1ms; }
+  .mk-acc__inner, .mk-apop { transform: translate3d(var(--mk-apop-x, 0px), var(--mk-apop-y, 0px), 0); }
+  .mk-acc__inner { transform: none; }
   .mk-pill[data-state="thinking"] .mk-pill__dot { animation: none; }
   .mk-stream__chunk { animation: none; }
 }

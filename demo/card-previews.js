@@ -999,6 +999,60 @@
       stage.appendChild(btn);
       return () => ctrl.destroy();
     },
+
+    /* ==================== 高频日常产品三件套 ==================== */
+    'accordion'(stage) {
+      stage.innerHTML = `<div class="mk-acc" style="width:92%;display:flex;flex-direction:column;gap:6px">
+        <div class="mk-acc__item" data-mk-acc-item="a" style="border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:#111723">
+          <button type="button" data-mk-acc-trigger style="width:100%;appearance:none;border:0;background:transparent;color:#eef2f7;font:560 12px/1.2 inherit;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+            <span>Grid 0fr → 1fr 为什么比 max-height 稳？</span><span class="mk-acc__chev" style="color:#b8ff3d">▾</span>
+          </button>
+          <div class="mk-acc__panel" data-mk-acc-panel><div class="mk-acc__inner"><div style="padding:0 11px 9px;font-size:11px;line-height:1.5;color:#9aa4b5">双向实时跟手、零 scrollHeight 测量，收起态自动加 inert 隔离 Tab 焦点。</div></div></div>
+        </div>
+        <div class="mk-acc__item" data-mk-acc-item="b" style="border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:#111723">
+          <button type="button" data-mk-acc-trigger style="width:100%;appearance:none;border:0;background:transparent;color:#eef2f7;font:560 12px/1.2 inherit;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+            <span>收起态需要做键盘隔离吗？</span><span class="mk-acc__chev" style="color:#b8ff3d">▾</span>
+          </button>
+          <div class="mk-acc__panel" data-mk-acc-panel><div class="mk-acc__inner"><div style="padding:0 11px 9px;font-size:11px;line-height:1.5;color:#9aa4b5">必须设 inert，否则键盘 Tab 会掉进不可见的折叠面板里。</div></div></div>
+        </div>
+      </div>`;
+      const ctrl = MK.accordion(stage.firstElementChild, { single: true, defaultOpen: ['a'] });
+      return () => ctrl.destroy();
+    },
+
+    'anchor-popover'(stage) {
+      stage.innerHTML = `<div style="position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px">
+        <button type="button" class="pv-cta" data-tr style="padding:8px 15px;font-size:12px">点我弹出浮层 ▾</button>
+        <div class="mk-apop" data-pop style="width:186px;padding:10px 12px;border-radius:11px;background:#151d2b;border:1px solid rgba(184,255,61,0.32);box-shadow:0 14px 32px rgba(0,0,0,0.55);font-size:11.5px;color:#dfe6f2;line-height:1.5">
+          <strong style="display:block;color:#b8ff3d;margin-bottom:2px">自动翻顶 + 对齐锚点</strong>
+          贴近底边时自动翻至按钮上方，并从触发中心 scale(0.95) 展开。
+        </div>
+      </div>`;
+      const box = stage.firstElementChild;
+      const tr = box.querySelector('[data-tr]');
+      const pop = box.querySelector('[data-pop]');
+      const ctrl = MK.anchorPopover(tr, pop, { placement: 'bottom-start', gap: 8, container: box });
+      ctrl.open();
+      return () => ctrl.destroy();
+    },
+
+    'number-flow'(stage) {
+      stage.innerHTML = `<div class="pv-col" style="align-items:center;gap:10px;padding-top:16px">
+        <div data-nf style="font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#eef2f7"></div>
+        <small style="font-size:11px;color:#8b95a5">点右上角切换定价 · 仅变化位滚动</small>
+      </div>`;
+      const host = stage.querySelector('[data-nf]');
+      const prices = [29, 99, 128, 129, 1240, 29];
+      let idx = 0;
+      const ctrl = MK.numberFlow(host, prices[0], { format: (v) => `$${v.toLocaleString()}/mo` });
+      const btn = miniBtn('切换价格 →', 'pv-corner');
+      btn.onclick = () => {
+        idx = (idx + 1) % prices.length;
+        ctrl.update(prices[idx]);
+      };
+      stage.appendChild(btn);
+      return () => ctrl.destroy();
+    },
   };
 
   window.mountCardPreview = function mountCardPreview(id, stageEl) {

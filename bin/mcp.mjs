@@ -26,10 +26,10 @@ const ROOT = path.resolve(__dirname, '..');
 const REGISTRY_PATH = path.join(ROOT, 'dist', 'registry.json');
 
 export const MCP_PRESETS = [
-  { id: 'product-micro', tier: 'product', name: 'Product Micro-Interactions', ids: ['tooltip-group', 'fluid-height', 'dynamic-pill', 'scroll-fade', 'state-button', 'toast-stack'] },
+  { id: 'product-micro', tier: 'product', name: 'Product Micro-Interactions', ids: ['state-button', 'toast-stack', 'accordion', 'anchor-popover', 'number-flow', 'tooltip-group', 'fluid-height', 'dynamic-pill', 'scroll-fade'] },
   { id: 'ai-interfaces', tier: 'product', name: 'AI Chat & Voice Pack', ids: ['ai-stream', 'voice-wave', 'dynamic-pill', 'shader-orb', 'fluid-height'] },
   { id: 'mobile-gestures', tier: 'product', name: 'iOS Touch Gestures', ids: ['tap', 'long-press', 'context-menu', 'bottom-sheet', 'snap-sheet', 'swipe', 'pull-refresh', 'edge-back', 'rubber-band'] },
-  { id: 'saas-data', tier: 'product', name: 'SaaS Data Dashboard', ids: ['bar-grow', 'bar-3d', 'cell-flash', 'sparkline-draw', 'count-up', 'state-button', 'toast-stack'] },
+  { id: 'saas-data', tier: 'product', name: 'SaaS Data Dashboard', ids: ['number-flow', 'bar-grow', 'bar-3d', 'cell-flash', 'sparkline-draw', 'count-up', 'state-button', 'toast-stack'] },
   { id: 'liquid-glass', tier: 'showcase', name: 'Apple Liquid Glass', ids: ['glass-base', 'refraction', 'glass-tap'] },
   { id: 'spatial-3d', tier: 'showcase', name: '3D & Spatial Showcase', ids: ['shader-metaballs', 'shader-dna', 'shader-globe', 'shader-terrain', 'shader-torus', 'shader-particles', 'holo-card', 'card-deck', 'flip-clock', 'book-3d', 'coverflow', 'bar-3d'] },
   { id: 'webgl-3d', tier: 'showcase', name: 'Native WebGL 3D Shaders (0 Three.js)', ids: ['shader-aurora', 'shader-orb', 'shader-ripple', 'shader-torus', 'shader-particles', 'shader-globe', 'shader-terrain', 'shader-metaballs', 'shader-dna'] },
@@ -56,7 +56,7 @@ const NATURE_EN = {
 export const MCP_TOOLS = [
   {
     name: 'search_motion_specs',
-    description: 'Search MotionKit framework-agnostic UI motion & native WebGL 3D specs (66 live effects) by English/Chinese keyword, nature, layer, or scenario preset.',
+    description: 'Search MotionKit framework-agnostic UI motion & native WebGL 3D specs (69 live effects) by English/Chinese keyword, nature, layer, or scenario preset.',
     inputSchema: {
       type: 'object',
       properties: {

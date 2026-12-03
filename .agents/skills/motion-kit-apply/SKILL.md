@@ -4,9 +4,10 @@ description: >-
   Product-grade UI craft, anti-AI-slop discipline, and framework-agnostic motion
   specifications for ANY frontend stack (React, Vue, Tailwind, Taro, Mini Program,
   Flutter, SwiftUI, or vanilla HTML/CSS). Activate automatically whenever building
-  or polishing UI components, pages, modals, drawers, dropdowns, forms, dashboards,
-  AI chat/voice interfaces, data visualizations, or interactive animations — including
-  state buttons, toast stacks, fluid-height containers, tooltip groups, dynamic pills,
+  or polishing UI components, pages, modals, drawers, dropdowns, accordions, popovers,
+  forms, dashboards, AI chat/voice interfaces, data visualizations, or interactive
+  animations — including state buttons, toast stacks, smooth accordions, anchored
+  popovers, live number flow, fluid-height containers, tooltip groups, dynamic pills,
   scroll fades, AI streaming text, voice waves, live table flashes, count-up/odometer,
   bottom/snap sheets, swipe/pull/edge-back gestures, shared-element transitions,
   liquid glass refraction, or 3D/WebGL visuals — even if MotionKit is never mentioned.
@@ -16,7 +17,7 @@ description: >-
 
 This is a **self-contained, zero-library-leak** skill that combines two layers:
 1. **Always-on UI Craft & Motion Baseline (Step 0)** — ensures every everyday component, dialog, list, form, and dashboard looks intentional, feels physically right, and survives real-world edge cases.
-2. **66 Cross-Platform Motion Specs (Steps 1–3)** — progressive-disclosure physics constants, state machines, degradation contracts, and browser pitfall protections loaded only on demand.
+2. **69 Cross-Platform Motion Specs (Steps 1–3)** — progressive-disclosure physics constants, state machines, degradation contracts, and browser pitfall protections loaded only on demand.
 
 ---
 
@@ -67,10 +68,10 @@ When the task involves specific interactive motions, gestures, AI interfaces, da
 **Respect the two-tier boundary — do not inject showcase flair into routine business UI:**
 - **Tier 1 · Product Core (Default for Apps, SaaS, Forms, AI Chat, Mobile)**: `motion` and `mobile` layers.
   - **Feedback**: `tap`, `ripple`, `long-press`, `context-menu`, `state-button`, `tooltip-group`, `cell-flash`, `voice-wave`
-  - **Continuity**: `bottom-sheet`, `pop`, `seg`, `shared-element`, `toast-stack`, `fluid-height`, `dynamic-pill`
-  - **Direction**: `edge-back`, `swipe`, `sticky-title`, `scroll-fade`
+  - **Continuity**: `accordion`, `bottom-sheet`, `pop`, `seg`, `shared-element`, `toast-stack`, `fluid-height`, `dynamic-pill`
+  - **Direction**: `anchor-popover`, `edge-back`, `swipe`, `sticky-title`, `scroll-fade`
   - **Weight**: `pull-refresh`, `detent`, `dock`, `snap-sheet`, `rubber-band`, `magnetic`
-  - **Rhythm**: `enter`, `count-up`, `split`, `bar-grow`, `sparkline-draw`, `ai-stream`, `scramble`
+  - **Rhythm**: `number-flow`, `enter`, `count-up`, `split`, `bar-grow`, `sparkline-draw`, `ai-stream`, `scramble`
 - **Tier 2 · Showcase / Spatial / Shaders (Opt-in Only — use only when explicitly requested or building a creative/marketing showcase)**:
   - **Glass (`glass`)**: `glass-base`, `refraction`, `glass-tap`
   - **True Z-axis 3D (`3d`)**: `depth`, `tilt`, `spotlight`, `card-deck`, `coverflow`, `book-3d`, `holo-card`, `flip-clock`, `bar-3d`, `fold`, `fan`, `ring`, `sphere`, `orbit`, `tunnel`

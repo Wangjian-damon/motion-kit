@@ -1,8 +1,18 @@
 {
+  "accordion": {
+    "name_en": "Smooth Grid Accordion",
+    "summary_en": "Zero-measurement bidirectional disclosure using CSS Grid 0fr -> 1fr tracks, subtle inner fade/translate, chevron rotation, and automatic inert focus isolation when collapsed.",
+    "source_en": "CSS Grid 0fr -> 1fr bidirectional disclosure + inert focus isolation (all engines, zero scrollHeight)"
+  },
   "ai-stream": {
     "name_en": "AI Token Stream & Smart Auto-Scroll",
     "summary_en": "Soft 220ms blur-to-crisp reveal for incoming AI chunks without breaking text selection, paired with smart scroll-lock that yields the instant a user scrolls up and re-locks near the bottom.",
     "source_en": "ChatGPT / Claude / Antigravity streaming conversations (220ms chunk reveal + 36px smart lock-to-bottom)"
+  },
+  "anchor-popover": {
+    "name_en": "Anchored Popover & Viewport Flip",
+    "summary_en": "Zero-Floating-UI anchored popover using native CSS Anchor Positioning with pure-function viewport flip/clamp fallback and trigger-aligned scale(0.95) entrance.",
+    "source_en": "CSS Anchor Positioning (position-area + flip-block) + pure-function viewport flip & trigger-origin fallback"
   },
   "bar-3d": {
     "name_en": "3D Isometric Data Bars",
@@ -158,6 +168,11 @@
     "name_en": "Magnetic Repulsion Dot Grid",
     "summary_en": "Interactive dot matrix where points within 90px smoothly part away from the pointer along a quadratic falloff curve, seamlessly settling to zero at the edge.",
     "source_en": "Interactive kinetic dot field (quadratic repulsion falloff + zero boundary snap)"
+  },
+  "number-flow": {
+    "name_en": "Live Rolling Number Flow",
+    "summary_en": "Right-aligned digit-keyed slot roller for live prices, balances, and counters — only changed digits roll smoothly with tabular-nums stability and full screen-reader isolation.",
+    "source_en": "NumberFlow (@barvian) digit-diff rolling (ones-anchored keys + tabular-nums + aria-label isolation)"
   },
   "orbit": {
     "name_en": "3D Orbital Satellites",

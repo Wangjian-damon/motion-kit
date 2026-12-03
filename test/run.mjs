@@ -21,6 +21,7 @@ import { nextButtonState, loadingRemaining } from '../src/core/state-button.js';
 import { barRatio, barStagger, valueDelta, sparklineGeometry } from '../src/core/data.js';
 import { cappedDpr, advanceSimTime, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions } from '../src/core/shader.js';
 import { tooltipDelay, clampHeight, pillStateSpec, scrollFadeStops, voiceBarHeight, isNearBottom } from '../src/core/ui-motion.js';
+import { nextAccordionState, placeAnchored, tokenizeNumber, diffNumberFlow } from '../src/core/product-ui.js';
 import fs from 'node:fs';
 import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, renderSkillIndexMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
 import { handleMcpMessage, formatParametricOverride } from '../bin/mcp.mjs';
@@ -1250,12 +1251,58 @@ t('isNearBottom：贴底 36px 内为真、上翻脱锁为假、内容未溢出�
   assert.equal(isNearBottom(250, 500, 200, 36), false); // 距底 50px > 36
 });
 
+t('nextAccordionState：单开互斥、多开并存、不可全关模式保护准确', () => {
+  assert.deepEqual(nextAccordionState(['a'], 'b', { single: true }), ['b']);
+  assert.deepEqual(nextAccordionState(['a'], 'a', { single: true, collapsible: true }), []);
+  assert.deepEqual(nextAccordionState(['a'], 'a', { single: true, collapsible: false }), ['a']);
+  assert.deepEqual(nextAccordionState(['a'], 'b', { single: false }), ['a', 'b']);
+  assert.deepEqual(nextAccordionState(['a', 'b'], 'a', { single: false }), ['b']);
+});
+
+t('placeAnchored：贴底自动翻顶、右边界夹取且 transform-origin 指向触发中心', () => {
+  // 正常落在下方
+  const down = placeAnchored({ left: 100, top: 80, width: 100, height: 36 }, { width: 180, height: 90 }, { width: 800, height: 600 });
+  assert.equal(down.side, 'bottom');
+  assert.equal(down.flipped, false);
+  assert.equal(down.y, 124);
+  assert.ok(down.origin.endsWith(' 0%'));
+
+  // 贴近底部自动翻顶
+  const up = placeAnchored({ left: 100, top: 520, width: 100, height: 36 }, { width: 180, height: 90 }, { width: 800, height: 600 });
+  assert.equal(up.side, 'top');
+  assert.equal(up.flipped, true);
+  assert.equal(up.y, 422);
+  assert.ok(up.origin.endsWith(' 100%'));
+
+  // 贴近右边缘水平夹取回视口内，origin 仍在合理范围内
+  const right = placeAnchored({ left: 720, top: 80, width: 60, height: 36 }, { width: 180, height: 90 }, { width: 800, height: 600 });
+  assert.equal(right.x, 612);
+});
+
+t('tokenizeNumber & diffNumberFlow：个位对齐编 key，仅变化位标 changed', () => {
+  const toks = tokenizeNumber('$1,280.50/mo');
+  assert.equal(toks.find((x) => x.key === 'prefix')?.char, '$');
+  assert.equal(toks.find((x) => x.key === 'int-0')?.digit, 0);
+  assert.equal(toks.find((x) => x.key === 'int-3')?.digit, 1);
+  assert.equal(toks.find((x) => x.key === 'frac-0')?.digit, 5);
+  assert.equal(toks.find((x) => x.key === 'suffix')?.char, '/mo');
+
+  // $128 -> $129 仅个位 int-0 变化
+  const d1 = diffNumberFlow('$128', '$129', 128, 129);
+  assert.deepEqual(d1.filter((x) => x.changed).map((x) => x.key), ['int-0']);
+  assert.equal(d1[0].trend, 1);
+
+  // $99 -> $100：新增百位 int-2，原有 int-1 / int-0 各自独立变化不串槽
+  const d2 = diffNumberFlow('$99', '$100', 99, 100);
+  assert.deepEqual(d2.filter((x) => x.changed).map((x) => x.key), ['int-2', 'int-1', 'int-0']);
+});
+
 console.log('\n资产注册表与知识卡校验');
 
 t('buildRegistry：全部效果卡通过八栏与无私有类名校验（含 Skill Rule 与消费卡）', () => {
   const { registry, errors } = buildRegistry();
   assert.equal(errors.length, 0, JSON.stringify(errors));
-  assert.ok(registry.count >= 66, `应至少包含 66 张卡，实际 ${registry.count}`);
+  assert.ok(registry.count >= 69, `应至少包含 69 张卡，实际 ${registry.count}`);
   for (const card of registry.effects) {
     assert.ok(card.ai_assets.prompt.length > 40, `${card.id} prompt 过短`);
     assert.ok(card.ai_assets.dont_do.length > 10, `${card.id} dont_do 未抽到`);
