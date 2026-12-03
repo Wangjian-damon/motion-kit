@@ -215,7 +215,7 @@ const delay = useStagger(70);
 
 | # | 要素 | 做法 |
 |---|---|---|
-| 1 | **边缘折射** | `backdrop-filter: url(#…)` 把 backdrop 在边缘折弯 —— 这是 `blur()` 永远做不到的那件事，也是"毛玻璃卡片"和"液态玻璃"的唯一分界。位移图（圆角矩形 SDF → `smoothStep` → 向内取样 → 把 dx/dy 编进 R/G）来自 [shuding/liquid-glass](https://github.com/shuding/liquid-glass)（MIT © 2025 Shu Ding），`glass.js` 只改了两处工程问题：读元素的实际尺寸/圆角（上游写死 300×200 + 150px），以及**按几何共享 filter**（同样大小的元素共用一张位移图，不再每个实例各建一份 `<svg>` + `<canvas>` + dataURL） |
+| 1 | **边缘折射** | `backdrop-filter: url(#…)` 把 backdrop 在边缘折弯 —— 这是 `blur()` 永远做不到的那件事，也是"毛玻璃卡片"和"液态玻璃"的唯一分界。位移图采用自研的**解析圆角法线 + 斯涅尔凸面倒角折射**（`bevelGeometry` + `snellRefraction`，默认冕牌玻璃 `IOR = 1.52`，编进 R/G 通道），自动读取元素的实际尺寸/圆角，并**按几何共享 filter 池**（同样大小的元素共用一张位移图，不再每个实例各建一份 `<svg>` + `<canvas>` + dataURL） |
 | 2 | 背景模糊 | `blur(6px) contrast(1.12) brightness(1.04) saturate(178%)`。**blur 必须小**：模糊和折射在抢同一件事，背景糊得越狠，边缘那圈被折弯的纹理就越看不出来，最后只剩一块灰板子 |
 | 3 | 镜面高光 | `::after` 的径向渐变，位置由 `--mk-glass-x/y` 决定，`mix-blend-mode: screen` 让它在深色底上不发脏 |
 | 4 | 边缘亮线 | `::before` 加 `padding: 1.5px` 再用双 `mask` + `mask-composite: exclude` 掏空中间，只留外圈这一条反光的棱；外加两条 `inset` box-shadow（顶面亮、底面弱）+ 一圈 1px 外描边 |

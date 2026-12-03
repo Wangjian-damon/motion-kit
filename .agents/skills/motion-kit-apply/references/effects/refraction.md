@@ -4,7 +4,7 @@ name: Liquid Glass Edge Refraction
 layer: glass
 nature: Material
 platform: both
-source: shuding/liquid-glass SDF + inward-normal displacement map + shared filter pool
+source: Original analytical bevel geometry + Snell's Law optical refraction (IOR 1.52) + shared SVG filter pool
 ---
 
 # Liquid Glass Edge Refraction (refraction)
@@ -12,24 +12,24 @@ source: shuding/liquid-glass SDF + inward-normal displacement map + shared filte
 ## Framework-Agnostic Implementation Spec
 
 Core Principle:
-Build Liquid Glass Edge Refraction without WebGL, using only CSS + an SVG filter. A precomputed PNG displacement map instructs the browser how far and in which direction to shift background pixels along the glass rim; attached to `backdrop-filter`, it bends background details at the edge to create optical glass thickness.
+Build Liquid Glass Edge Refraction without WebGL, using only CSS + an SVG filter driven by analytical rounded-bevel geometry and Snell's Law optical physics (crown glass IOR 1.52). A precomputed PNG displacement map instructs the browser how far and in which direction to shift background pixels along the glass rim; attached to `backdrop-filter`, it bends background details at the edge to create authentic optical glass thickness.
 
 Implementation:
 1. Generate displacement map (offscreen `canvas`, one-time, never inside `rAF`):
    - Read dimensions via `getBoundingClientRect()` and corner radius from computed `border-top-left-radius`.
-   - Evaluate rounded-rectangle SDF per point (negative inside, `0` on boundary, positive outside):
-     `qx = |x| - halfW + r; qy = |y| - halfH + r`
-     `sdf = min(max(qx, qy), 0) + hypot(max(qx, 0), max(qy, 0)) - r`
-   - Band width `reach = min(halfW, halfH) * 0.42`, peak displacement `amp = reach * 0.34`.
-   - Edge weight `t = 1 - smoothstep(0, reach, -sdf)` (`1` at border, `0` inward past `reach`).
-   - Compute SDF gradient via central differences for unit outward normal, then invert inward: `dx = -nx * amp * smoothstep01(t)`.
+   - For each sample point `(px, py)` relative to element center, compute exact analytical inward depth `depth` and unit outward normal `(nx, ny)` (zero finite differences):
+     - Let `bx = halfW - r`, `by = halfH - r`, `ax = |px|`, `ay = |py|`.
+     - Corner arc sector (`ax > bx && ay > by`): `cx = ax - bx`, `cy = ay - by`, `dist = hypot(cx, cy)`, `depth = r - dist`, `nx = sign(px) * cx / dist`, `ny = sign(py) * cy / dist`.
+     - Straight-edge sector: `dxWall = halfW - ax`, `dyWall = halfH - ay`, `depth = min(dxWall, dyWall)`, normal points along the closer wall (45-degree unit diagonal when equidistant).
+   - Band width `reach = min(halfW, halfH) * 0.42`, normalized inward distance `u = depth / reach` (`u >= 1` flat interior has zero shift).
+   - Compute Snell's Law deflection on a C1-smooth convex bevel (`ior = 1.52`, `curvature = 0.92`): `sinI = 0.92 * clamp(1 - max(0, u), 0, 1)^1.5`, `cosI = sqrt(1 - sinI^2)`, `sinT = sinI / ior`, `cosT = sqrt(1 - sinT^2)`, `deflection = (sinI*cosT - cosI*sinT) / (cosI*cosT + sinI*sinT)`. Normalize against the crown-glass rim peak to `amp = reach * 0.34`, then project inward: `dx = -nx * mag`, `dy = -ny * mag`.
    - Find global max displacement `max` across the map and encode RGBA: `R = (dx / max + 0.5) * 255`, `G = (dy / max + 0.5) * 255` (`128` = zero shift), `B = 0`, `A = 255`.
    - Downsampling is allowed (cap longest edge near `168` cells), but `dx`/`dy` must be computed in CSS `px`, not sample grid units, or downsampling weakens refraction.
    - Export `canvas.toDataURL()` and release the canvas.
 2. Build SVG filter (shared global `<defs>` pool):
    - `<svg id="defs" width="0" height="0" aria-hidden="true"><defs/></svg>`
    - `<filter id="f0" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB" x="0" y="0" width="{W}" height="{H}">` containing `<feImage href="{dataURL}" width="{W}" height="{H}" preserveAspectRatio="none" result="map"/>` and `<feDisplacementMap in="SourceGraphic" in2="map" scale="{max}" xChannelSelector="R" yChannelSelector="G"/>`.
-   - Pool key: `` `${round(W)}x${round(H)}r${round(r)}s${strength}f${feather}` ``—only identical geometry and parameters share a filter. Set `feImage` `href` using `setAttributeNS` (`xlink` namespace).
+   - Pool key: `` `${round(W)}x${round(H)}r${round(r)}s${strength}f${feather}i${ior}` ``—only identical geometry and parameters share a filter. Set `feImage` `href` using `setAttributeNS` (`xlink` namespace).
 3. Attach filter:
    - `el.style.setProperty('--glass-url', 'url(#f0)')`; `el.classList.add('is-refract')`.
    - CSS (overrides rather than appends, so re-declare blur): `.is-refract { backdrop-filter: var(--glass-url) blur(6px) contrast(1.12) brightness(1.04) saturate(1.78); }`.

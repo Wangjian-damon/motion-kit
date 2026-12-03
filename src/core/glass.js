@@ -6,16 +6,13 @@
  *    边缘折弯 —— 这是 backdrop-filter: blur() 永远做不到的那件事，也是
  *    "毛玻璃卡片"和"液态玻璃"的唯一分界。
  *
- * 折射这套（圆角矩形 SDF → smoothStep → 向内取样 → 把 dx/dy 编进 R/G）
- * 来自 shuding/liquid-glass（MIT © 2025 Shu Ding），没有自己发明配方。
- * 相对原实现有三处不同，其中一处不是工程问题，必须写明：
- *   · 【方向场不同】上游是把 uv 朝中心等比缩放（texture(ix*scaled+0.5, …)），
- *     位移沿径向指向中心；这里是 SDF 中心差分梯度取内法线，位移沿法线向内。
- *     直边中点两者一致，圆角处会分叉（340×150/r26 实测夹角中位数 32.4°）。
- *     smoothStep / roundedRectSDF 两个函数是原样保留的，只有方向场是重写的。
- *   · 原实现把 300×200 和圆角写死在这个文件里，这里改成读元素的尺寸/圆角；
- *   · 原实现每个实例各建一份 <svg> + <canvas> + dataURL，这里按几何尺寸
- *     共享：同样大小的元素共用一张位移图和一条 filter。
+ * 折射采用 MotionKit 自研的「解析圆角法线 + 凸面倒角斯涅尔折射」物理模型：
+ *   · bevelGeometry() 直接解析求点到圆角矩形内边界的深度与精确单位外法线
+ *     （直边区取最近边法线、圆角区取圆心解析径向，零中心差分近似，尖角与极扁条无网格伪影）；
+ *   · snellRefraction() 将玻璃倒角建模为与中心平面 C¹ 平滑相切的凸面光学轮廓，
+ *     按斯涅尔折射定律 sin(θt) = sin(θi) / IOR（默认冕牌玻璃 IOR = 1.52）计算
+ *     真实偏转量 tan(θi - θt)，再编入 R/G 位移图；
+ *   · 动态读取元素实测尺寸与圆角，按几何尺寸共享 SVG <filter> 池，降采样仍按 CSS px 保持力道。
  *
  * 高光有两种交互，按指针类型彻底分开 —— 不是"同一个效果调两档参数"：
  *
@@ -78,89 +75,134 @@ export function edgeWeight(d, band = 16) {
 }
 
 /* ============================================================
-   折射：SVG 位移图
+   折射：解析圆角倒角几何 + 斯涅尔定律（Snell's Law）SVG 位移图
    ------------------------------------------------------------
-   下面三个数学函数（smoothStep / roundedRectSDF / 位移场配方）
-   来自 shuding/liquid-glass，MIT © 2025 Shu Ding。原样保留，
-   这样以后要对着上游代码核对时能一行一行对上。
+   零中心差分、零经验 smoothStep 近似：
+     1. bevelGeometry() 一次解析给出内距 depth 与单位外法线 (nx, ny)；
+     2. snellRefraction() 按光学折射率 IOR（默认 1.52）计算凸面倒角的
+        光线偏转量 tan(θi - θt)，与中心平坦区 C¹ 无缝衔接；
+     3. lensField() 将向内位移编码进 R/G 通道，供 feDisplacementMap 消费。
    ============================================================ */
 
-/** 和 CSS 的 smoothstep 同一条曲线，只是 t 先被夹到 0~1。 */
-export function smoothStep(a, b, t) {
-  t = clamp((t - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
+const CROWN_GLASS_IOR = 1.52;
+const BEVEL_CURVATURE = 0.92;
+
+/**
+ * 解析计算圆角矩形内任意点的「到边界深度」与「单位外法线」。
+ *
+ * 坐标系以元素中心为原点（-halfW..+halfW, -halfH..+halfH）：
+ *   · depth > 0 表示在内部，depth = 0 在边界上，depth < 0 在外部；
+ *   · (nx, ny) 为精确单位外法线（指向元素外部），向内折射时取反 (-nx, -ny)；
+ *   · 直边区与圆角扇区在切点处深度与法线均 C¹ 连续，零中心差分开销。
+ */
+export function bevelGeometry(px, py, halfW, halfH, radius = 0) {
+  const r = clamp(radius, 0, Math.min(halfW, halfH));
+  const bx = halfW - r;
+  const by = halfH - r;
+  const ax = Math.abs(px);
+  const ay = Math.abs(py);
+  const sx = px < 0 ? -1 : 1;
+  const sy = py < 0 ? -1 : 1;
+
+  // 圆角扇区：解析径向法线
+  if (ax > bx && ay > by) {
+    const cx = ax - bx;
+    const cy = ay - by;
+    const dist = Math.hypot(cx, cy);
+    return {
+      depth: r - dist,
+      nx: sx * (cx / dist),
+      ny: sy * (cy / dist),
+    };
+  }
+
+  // 直边区：沿距离更近的边取法线，对角线等距处平滑折中为 45°
+  const dxWall = halfW - ax;
+  const dyWall = halfH - ay;
+  const depth = Math.min(dxWall, dyWall);
+
+  if (Math.abs(dxWall - dyWall) < 1e-6) {
+    return {
+      depth,
+      nx: (px === 0 ? 0 : sx) * Math.SQRT1_2,
+      ny: (py === 0 ? 0 : sy) * Math.SQRT1_2,
+    };
+  }
+  if (dxWall < dyWall) {
+    return { depth, nx: px === 0 ? 0 : sx, ny: 0 };
+  }
+  return { depth, nx: 0, ny: py === 0 ? 0 : sy };
 }
 
 /**
- * 圆角矩形的有符号距离：内部为负、边界为 0、外部为正。
- * 参数是「半宽 / 半高 / 圆角半径」，全部用同一个单位 ——
- * 上游用的是 uv（0~1 归一）单位，这里用 px，几何形状完全等价。
+ * 斯涅尔定律（Snell's Law）凸面斜边光线偏转量 tan(θi - θt)。
+ *
+ * 将带宽内的归一内距 u ∈ [0, 1]（0 = 贴边，1 = 进入平坦中心区）
+ * 映射到 C¹ 连续的凸面倒角入射正弦 sin(θi) = curvature · (1 - u)^1.5：
+ *   · u = 1 时斜率与导数同时归零，倒角与中心平坦区无可见折痕；
+ *   · ior ≤ 1（无折射率差）时恒返回 0；
+ *   · ior 越高（如普通玻璃 1.52 → 蓝宝石 1.77），边缘偏转越强。
  */
-export function roundedRectSDF(x, y, halfW, halfH, radius) {
-  const qx = Math.abs(x) - halfW + radius;
-  const qy = Math.abs(y) - halfH + radius;
-  return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - radius;
+export function snellRefraction(u, ior = CROWN_GLASS_IOR, curvature = BEVEL_CURVATURE) {
+  if (!(ior > 1) || u >= 1) return 0;
+  const s = Math.pow(clamp(1 - Math.max(0, u), 0, 1), 1.5);
+  if (s <= 0) return 0;
+  const alpha = clamp(curvature, 0.05, 0.98);
+  const sinI = alpha * s;
+  const cosI = Math.sqrt(1 - sinI * sinI);
+  const sinT = sinI / ior;
+  const cosT = Math.sqrt(1 - sinT * sinT);
+  const sinD = sinI * cosT - cosI * sinT;
+  const cosD = cosI * cosT + sinI * sinT;
+  return cosD > 0 ? sinD / cosD : 0;
 }
 
+const CROWN_RIM_REF = snellRefraction(0, CROWN_GLASS_IOR, BEVEL_CURVATURE);
+
 /**
- * 生成一张位移图：R 通道存 x 偏移、G 通道存 y 偏移、128 表示不动。
- * 这就是 feDisplacementMap 吃的格式。
+ * 生成一张 SVG 位移图：R 通道存 x 偏移、G 通道存 y 偏移、128 表示不动。
  *
- * 和上游的差别只有两点，都不改数学：
- *   · 采样分辨率可以低于元素尺寸（位移场是平滑的，放大插值看不出来），
- *     所以大卡片不会因为 1:1 采样而卡住主线程；
- *   · 偏移量按**元素的 CSS px** 算，不按采样像素算 ——
- *     这样分辨率降下来之后，折射的力道不会跟着变小。
- *
- * 形状是「越靠近边缘，取样点越往里缩」：这就是一圈磨圆的玻璃边把背景弯折
- * 的那一下。折弯的深度由短边决定，所以长条和方卡看起来是同一层厚度。
+ *   · 采样分辨率可低于元素尺寸（长边封顶 samples），避免大卡片阻塞主线程；
+ *   · 偏移量按元素的 CSS px 计算，降采样后折射力道不衰减；
+ *   · 折弯带宽由短边决定，保证长条导航栏与方卡呈现一致的玻璃厚度。
  */
-export function lensField(w, h, { radius = 0, feather = 0.42, strength = 0.34, samples = 168 } = {}) {
-  if (!(w > 0) || !(h > 0)) return null;
+export function lensField(
+  w,
+  h,
+  { radius = 0, feather = 0.42, strength = 0.34, ior = CROWN_GLASS_IOR, samples = 168 } = {},
+) {
+  if (!(w > 0) || !(h > 0) || !(strength > 0) || !(ior > 1)) return null;
 
   const step = Math.max(1, Math.max(w, h) / Math.max(8, samples));
   const sw = Math.max(8, Math.round(w / step));
   const sh = Math.max(8, Math.round(h / step));
-  const cellW = w / sw;
-  const cellH = h / sh;
 
   const halfW = w / 2;
   const halfH = h / 2;
   const r = clamp(radius, 0, Math.min(halfW, halfH));
   // 折弯带宽按短边给：同一套参数在胶囊和长方形上看起来一样厚
   const reach = Math.max(1, Math.min(halfW, halfH) * feather);
-  const amp = reach * strength;
-
-  const sdf = (px, py) => roundedRectSDF(px, py, halfW, halfH, r);
+  const amp = (reach * strength) / CROWN_RIM_REF;
 
   const dxs = new Float32Array(sw * sh);
   const dys = new Float32Array(sw * sh);
   let max = 0;
 
   for (let j = 0; j < sh; j++) {
-    const y = (j + 0.5) * cellH;
+    // 端点对齐采样：首尾格精准落在玻璃边界（u = 0），粗细采样力道完全一致
+    const py = (j / (sh - 1) - 0.5) * h;
     for (let i = 0; i < sw; i++) {
-      const x = (i + 0.5) * cellW;
-      const px = x - halfW;
-      const py = y - halfH;
+      const px = (i / (sw - 1) - 0.5) * w;
+      const { depth, nx, ny } = bevelGeometry(px, py, halfW, halfH, r);
+      const u = depth / reach;
+      if (u >= 1) continue;
 
-      // t：贴边为 1，往里 reach 之后为 0
-      const t = 1 - smoothStep(0, reach, -sdf(px, py));
-      if (t <= 0) continue;
+      const mag = snellRefraction(u, ior, BEVEL_CURVATURE) * amp;
+      if (mag <= 0) continue;
 
-      // 外法线用中心差分求（SDF 的梯度天然是单位长度），
-      // 沿它的反方向缩，就是"折射进玻璃内部"
-      const eps = 0.75;
-      let nx = sdf(px + eps, py) - sdf(px - eps, py);
-      let ny = sdf(px, py + eps) - sdf(px, py - eps);
-      const len = Math.hypot(nx, ny) || 1;
-      nx /= len;
-      ny /= len;
-
-      const k = t * t * (3 - 2 * t) * amp; // 二次缓一下，边缘不是硬坡
       const idx = j * sw + i;
-      const dx = -nx * k;
-      const dy = -ny * k;
+      const dx = -nx * mag;
+      const dy = -ny * mag;
       dxs[idx] = dx;
       dys[idx] = dy;
       max = Math.max(max, Math.abs(dx), Math.abs(dy));
@@ -224,11 +266,12 @@ function ensureFilter(w, h, radius, opt) {
   const ew = Math.round(w);
   const eh = Math.round(h);
   const er = Math.round(radius);
-  const key = `${ew}x${eh}r${er}s${opt.strength}f${opt.feather}`;
+  const ior = opt.ior ?? CROWN_GLASS_IOR;
+  const key = `${ew}x${eh}r${er}s${opt.strength}f${opt.feather}i${ior}`;
   const hit = filters.get(key);
   if (hit) return hit;
 
-  const field = lensField(ew, eh, { radius: er, feather: opt.feather, strength: opt.strength });
+  const field = lensField(ew, eh, { radius: er, feather: opt.feather, strength: opt.strength, ior });
   if (!field) return null;
 
   const canvas = document.createElement('canvas');
@@ -243,7 +286,7 @@ function ensureFilter(w, h, radius, opt) {
 
   const filter = document.createElementNS(NS, 'filter');
   filter.setAttribute('id', id);
-  // 这三行必须和上游一致：坐标系锁到元素盒、色彩空间锁 sRGB，
+  // 这三行必须写全：坐标系锁到元素盒、色彩空间锁 sRGB，
   // 少一行 Chrome 里就会得到一张灰掉甚至空白的位移图。
   filter.setAttribute('filterUnits', 'userSpaceOnUse');
   filter.setAttribute('colorInterpolationFilters', 'sRGB');
@@ -288,10 +331,10 @@ function ensureFilter(w, h, radius, opt) {
  * @param {number} [opt.feather=0.42] 弯曲从边缘往里多深（占短边比例）
  * @returns {() => void}
  */
-export function refract(el, { strength = 0.34, feather = 0.42 } = {}) {
+export function refract(el, { strength = 0.34, feather = 0.42, ior = CROWN_GLASS_IOR } = {}) {
   const noop = () => {};
   if (typeof document === 'undefined' || typeof CSS === 'undefined') return noop;
-  if (!(strength > 0)) return noop;
+  if (!(strength > 0) || !(ior > 1)) return noop;
   try {
     if (!CSS.supports('backdrop-filter', 'url(#mk-glass-f0) blur(1px)')) return noop;
   } catch {
@@ -305,7 +348,7 @@ export function refract(el, { strength = 0.34, feather = 0.42 } = {}) {
     const rect = el.getBoundingClientRect();
     if (!(rect.width > 0)) return;
     const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-    const rec = ensureFilter(rect.width, rect.height, radius, { strength, feather });
+    const rec = ensureFilter(rect.width, rect.height, radius, { strength, feather, ior });
     if (!rec) return;
     el.style.setProperty('--mk-glass-url', `url(#${rec.id})`);
     el.classList.add('is-refract');

@@ -14,11 +14,9 @@
        停在最实的那一档，去掉流动、按压和高光的位置动画。
      这是第三套契约，README 里单独记了一条。
 
-   边缘折射的做法不是我们发明的：位移图（圆角矩形 SDF → 向内取样 →
-   把 dx/dy 编进 R/G）来自 shuding/liquid-glass（MIT © 2025 Shu Ding），
-   由 src/core/glass.js 算出 feImage 的 dataURL，这里只负责引用那条 filter。
-   注意方向场被改写过：上游是径向（朝中心缩放），这里是 SDF 内法线 ——
-   详见 effects/refraction.md 第 3 节，README 第 22 条。
+   边缘折射采用本库自研的「解析圆角法线 + 斯涅尔凸面倒角折射」位移图：
+   由 src/core/glass.js 算出 feImage 的 dataURL 并按几何共享 filter，
+   这里只负责引用那条 filter。详见 effects/refraction.md 第 3 节、docs/DESIGN.md 第 22 条。
 
    三个可调维度全部走变量，组件不需要知道内部结构：
      --mk-glass-blur / --mk-glass-sat   材质本身

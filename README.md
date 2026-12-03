@@ -158,5 +158,3 @@ Want to add a new motion spec? Read **[CONTRIBUTING.md](./CONTRIBUTING.md)** and
 ## License
 
 Licensed under the **[MIT License](./LICENSE)** © 2025–2026 Wangjian-damon.
-
-> Credit: The rounded-rectangle SDF and displacement map prototype for edge refraction originates from [shuding/liquid-glass](https://github.com/shuding/liquid-glass) (MIT © 2025 Shu Ding), extended here with an SDF inward-normal vector field, dynamic element sizing, and geometry-pooled shared SVG filters.

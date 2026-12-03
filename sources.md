@@ -399,7 +399,7 @@ transform: translateY(calc(var(--mk-i, calc(sibling-index() - (sibling-count() +
 | View Transitions | `developer.chrome.com/docs/web-platform/view-transitions` | 跨文档 / 同文档转场的 API 形状 | 兼容性差时的替代方案 |
 | Aceternity UI | `ui.aceternity.com` | 光、倾斜、卡片堆叠的构图 | 内部实现（多数靠 framer-motion） |
 | Magic UI | `magicui.design` | 光斑、跑马灯、文本动效的参数感觉 | 同上 |
-| **shuding/liquid-glass** | `github.com/shuding/liquid-glass`（MIT © 2025 Shu Ding） | **边缘折射的整套数学**：圆角矩形 SDF → smoothStep 求位移 → 编进 R/G → `feDisplacementMap`。外加三个必须照抄的属性：`filterUnits="userSpaceOnUse"`、`colorInterpolationFilters="sRGB"`、显式 `x/y/width/height` —— 少一行 Chrome 就给一张灰图 | 写死的 300×200 与 150px 圆角、每个实例各建一份 `<svg>`+`<canvas>`、拖拽交互、`window.liquidGlass` 全局。前两项在 `src/core/glass.js` 里换成了「读元素尺寸」+「按几何共享 filter 池」 |
+| **SVG `feDisplacementMap` + 斯涅尔光学折射** | W3C Filter Effects 1 + 经典几何光学（Snell's Law） | 自研**解析圆角边法线（`bevelGeometry`）+ 凸面倒角斯涅尔折射（`snellRefraction`，默认 `IOR = 1.52`）→ 编码 R/G → 共享 `<svg><filter>` 池**；外加三个必备属性：`filterUnits="userSpaceOnUse"`、`colorInterpolationFilters="sRGB"`、显式 `x/y/width/height` | 逐像素 1:1 采样、每实例独立 `<svg>`/`<canvas>`、WebGL 重运行时 |
 | 21st.dev | `21st.dev` | 点子池：什么效果正在流行（流行 ≠ 该收） | 整个实现 |
 | Codrops | `tympanus.net/codrops` | 实验性做法（shader、滚动叙事）的做法说明 | 大多数违反第 4 关 |
 | iOS / Android 原生控件 | 系统设置、App Store、Maps | 真实设备的跟手感 —— 这是唯一不可替代的来源 | — |

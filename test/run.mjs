@@ -11,7 +11,7 @@ import { spherePoint, coverflowPose, bar3dHeight, splitFlapDigits, bookCoverAngl
 import { dockScale } from '../src/core/dock.js';
 import { segIndexAt } from '../src/core/seg.js';
 import { scrambleFrame } from '../src/core/scramble.js';
-import { glassPoint, edgeWeight, smoothStep, roundedRectSDF, lensField, lingerRemaining } from '../src/core/glass.js';
+import { glassPoint, edgeWeight, bevelGeometry, snellRefraction, lensField, lingerRemaining } from '../src/core/glass.js';
 import { longPress } from '../src/core/tap.js';
 import { placeMenu } from '../src/core/context-menu.js';
 import { shareName, canShare, startShare } from '../src/core/flip.js';
@@ -621,47 +621,62 @@ t('edgeWeight：band=0 时安全返回 0', () => {
   assert.equal(edgeWeight(5, 0), 0);
 });
 
-/* 折射的数学来自 shuding/liquid-glass（MIT © 2025 Shu Ding）。
-   这里测的不是"原样没改"，而是它在我们这边必须成立的三件事：
-   向内折、格式对、分辨率换了力道不变。 */
+/* 自研折射数学：解析圆角几何法线（bevelGeometry）+ 斯涅尔凸面透镜定律（snellRefraction）。
+   验证解析几何连续性、光学折射率单调性、向内折射方向、格式以及降采样力道不变性。 */
 
-t('smoothStep：两端夹住，中点 0.5', () => {
-  assert.equal(smoothStep(0, 1, -3), 0);
-  assert.equal(smoothStep(0, 1, 4), 1);
-  assert.ok(Math.abs(smoothStep(0, 1, 0.5) - 0.5) < 1e-12);
-  // 反向区间（a > b）是单调不增的：值从 1 落到 0，不是从 0 升到 1
-  let prev = 1.1;
+t('bevelGeometry：直边与圆角边界深度精确、外法线严格为单位向量且四象限对称', () => {
+  const right = bevelGeometry(50, 0, 50, 50, 10);
+  assert.equal(right.depth, 0);
+  assert.deepEqual([right.nx, right.ny], [1, 0]);
+
+  const inside = bevelGeometry(0, 0, 50, 50, 10);
+  assert.equal(inside.depth, 50);
+
+  const outside = bevelGeometry(60, 0, 50, 50, 10);
+  assert.equal(outside.depth, -10);
+
+  // 圆角扇区内法线严格为单位长度且指向外侧
+  const arc = bevelGeometry(46, 46, 50, 50, 10);
+  assert.ok(Math.abs(Math.hypot(arc.nx, arc.ny) - 1) < 1e-12);
+  assert.ok(arc.nx > 0 && arc.ny > 0);
+  assert.ok(Math.abs(arc.depth - (10 - Math.hypot(6, 6))) < 1e-12);
+
+  // 四象限对称
+  for (const [x, y] of [[12, 7], [44, 43], [3, 44]]) {
+    const a = bevelGeometry(x, y, 50, 50, 10);
+    const b = bevelGeometry(-x, y, 50, 50, 10);
+    const c = bevelGeometry(x, -y, 50, 50, 10);
+    const d = bevelGeometry(-x, -y, 50, 50, 10);
+    assert.ok(Math.abs(a.depth - b.depth) < 1e-12 && Math.abs(a.depth - c.depth) < 1e-12 && Math.abs(a.depth - d.depth) < 1e-12);
+    assert.ok(Math.abs(a.nx + b.nx) < 1e-12 && Math.abs(a.ny + c.ny) < 1e-12);
+  }
+});
+
+t('snellRefraction：IOR=1 零偏转、中心平坦区归零、随内距严格单调递减且高 IOR 偏转更强', () => {
+  assert.equal(snellRefraction(0, 1), 0);
+  assert.equal(snellRefraction(0, 0.8), 0);
+  assert.equal(snellRefraction(1, 1.52), 0);
+  assert.equal(snellRefraction(1.5, 1.52), 0);
+
+  // 折射率越高，边缘弯折越强（空气 1.0 < 水 1.33 < 冕牌玻璃 1.52 < 蓝宝石 1.77）
+  assert.ok(snellRefraction(0, 1.33) > 0);
+  assert.ok(snellRefraction(0, 1.52) > snellRefraction(0, 1.33));
+  assert.ok(snellRefraction(0, 1.77) > snellRefraction(0, 1.52));
+
+  // 从边缘 u=0 到内边界 u=1 严格单调递减
+  let prev = Infinity;
   for (let i = 0; i <= 20; i++) {
-    const v = smoothStep(0.8, 0, i / 20);
-    assert.ok(v <= prev + 1e-12, `i=${i} 反向区间不单调`);
+    const v = snellRefraction(i / 20, 1.52);
+    assert.ok(v < prev, `u=${i / 20} 不单调递减`);
     prev = v;
   }
 });
 
-t('smoothStep：反向区间（a>b）方向不翻', () => {
-  assert.ok(smoothStep(0.8, 0, 0) > 0.99);
-  assert.ok(smoothStep(0.8, 0, 0.8) < 0.01);
-});
-
-t('roundedRectSDF：内部为负、边界 0、外部为正', () => {
-  assert.ok(roundedRectSDF(0, 0, 50, 50, 10) < 0);
-  assert.equal(roundedRectSDF(50, 0, 50, 50, 10), 0); // 右边中点正好在边界上
-  assert.equal(roundedRectSDF(60, 0, 50, 50, 10), 10); // 出了 10px 就是 10
-});
-
-t('roundedRectSDF：四象限对称，直边处与圆角处一致', () => {
-  for (const [x, y] of [[12, 7], [40, 30], [3, 44]]) {
-    const a = roundedRectSDF(x, y, 50, 50, 10);
-    assert.ok(Math.abs(roundedRectSDF(-x, y, 50, 50, 10) - a) < 1e-12);
-    assert.ok(Math.abs(roundedRectSDF(x, -y, 50, 50, 10) - a) < 1e-12);
-    assert.ok(Math.abs(roundedRectSDF(-x, -y, 50, 50, 10) - a) < 1e-12);
-  }
-});
-
-t('lensField：退化尺寸返回 null，不产出空图', () => {
+t('lensField：退化尺寸或 IOR<=1 返回 null，不产出空图', () => {
   assert.equal(lensField(0, 100), null);
   assert.equal(lensField(100, -5), null);
   assert.equal(lensField(100, 100, { strength: 0 }), null);
+  assert.equal(lensField(100, 100, { ior: 1 }), null);
 });
 
 t('lensField：位移一律朝内 —— 这是"折射"和"推挤"的分界', () => {
@@ -692,6 +707,21 @@ t('lensField：scale 与 strength 成正比（feDisplacementMap 只有一个 sca
   const a = lensField(120, 80, { radius: 16, strength: 0.2 }).scale;
   const b = lensField(120, 80, { radius: 16, strength: 0.4 }).scale;
   assert.ok(Math.abs(b / a - 2) < 0.02, `期望 2 倍，实际 ${b / a}`);
+});
+
+t('lensField：折射率 IOR 越高，边缘位移 scale 越强（水 1.33 < 玻璃 1.52 < 蓝宝石 1.77）', () => {
+  const water = lensField(160, 100, { radius: 20, ior: 1.33 }).scale;
+  const crown = lensField(160, 100, { radius: 20, ior: 1.52 }).scale;
+  const sapphire = lensField(160, 100, { radius: 20, ior: 1.77 }).scale;
+  assert.ok(water > 0 && crown > water && sapphire > crown, `${water} / ${crown} / ${sapphire}`);
+});
+
+t('bevelGeometry：直边与圆角切点处深度与法线 C¹ 连续', () => {
+  const straightSide = bevelGeometry(39.999, 50, 50, 50, 10);
+  const arcSide = bevelGeometry(40.001, 50, 50, 50, 10);
+  assert.ok(Math.abs(straightSide.depth - arcSide.depth) < 1e-4);
+  assert.ok(Math.abs(straightSide.nx - arcSide.nx) < 1e-3);
+  assert.ok(Math.abs(straightSide.ny - arcSide.ny) < 1e-3);
 });
 
 t('lensField：降采样后力道基本不变（偏移按 CSS px 算，不按采样像素）', () => {

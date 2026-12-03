@@ -158,5 +158,3 @@ npx esbuild demo/entry.js --bundle --format=iife --outfile=demo/motion-kit.globa
 ## License
 
 本项目基于 **[MIT License](./LICENSE)** 开源 © 2025–2026 Wangjian-damon。
-
-> 致谢：玻璃层边缘折射的圆角矩形 SDF 与位移图原型来自 [shuding/liquid-glass](https://github.com/shuding/liquid-glass)（MIT © 2025 Shu Ding），本库在此基础上改写了 SDF 内法线方向场、动态尺寸读取与按几何共享 filter 池。

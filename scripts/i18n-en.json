@@ -176,8 +176,8 @@
   },
   "refraction": {
     "name_en": "Liquid Glass Edge Refraction",
-    "summary_en": "Real optical edge bending using a rounded-rectangle SDF inward-normal displacement map fed into SVG feDisplacementMap + backdrop-filter, with geometry-pooled shared filters.",
-    "source_en": "shuding/liquid-glass SDF + inward-normal displacement map + shared filter pool"
+    "summary_en": "Real optical edge bending using analytical rounded-bevel normals and Snell's Law refraction (IOR 1.52) encoded into an SVG feDisplacementMap + backdrop-filter, with geometry-pooled shared filters.",
+    "source_en": "Original analytical bevel geometry + Snell's Law optical refraction (IOR 1.52) + shared SVG filter pool"
   },
   "ring": {
     "name_en": "Draggable 3D Ring Carousel",

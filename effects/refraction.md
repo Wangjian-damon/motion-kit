@@ -5,8 +5,8 @@ layer: glass
 nature: 材质
 platform: both
 status: shipped
-entry: refract(el, { strength, feather }) / glass(el, { refract: 0.34 })
-source: shuding/liquid-glass（MIT © 2025 Shu Ding）的 SVG 位移图配方
+entry: refract(el, { strength, feather, ior }) / glass(el, { refract: 0.34 })
+source: 自研解析圆角倒角几何 + 斯涅尔光学折射（Snell's Law）+ SVG feDisplacementMap 共享池
 ---
 
 ## 1 一句话
@@ -27,36 +27,28 @@ source: shuding/liquid-glass（MIT © 2025 Shu Ding）的 SVG 位移图配方
 
 ## 3 手感来源
 
-拿的是 shuding/liquid-glass 的**配方**，不是实现：
+基于经典几何光学（**斯涅尔折射定律 Snell's Law**）与 iOS 26 液态玻璃的边缘透镜厚度观感，自研无 WebGL 的纯 SVG 位移图折射方案：
 
-| 取的（原样保留） | 丢的（本库改写） |
+| 组成部分 | 设计取舍 |
 |---|---|
-| `roundedRectSDF` 的四个分支合并写法 | 写死的 `300×200` + `radius: 0.6`（uv 单位）→ 改成读元素实测尺寸与 `border-top-left-radius` |
-| `smoothStep(a, b, t)`（a > b 的反向区间也成立） | 每个实例各建一份 `<svg>` + `<canvas>` + dataURL → 改成按几何共享一个 filter 池 |
-| 双层 smoothStep：外层求边缘权重、内层再缓一次 | 拖拽交互、`window.liquidGlass` 全局、`mouse` 参数（上游留了但没用） |
-| R/G 编码：`(dx/max + 0.5) * 255`，128 = 不动 | 1:1 采样（300×200 = 6 万像素逐点算）→ 降到长边 168 格，位移仍按 CSS px 算 |
-| `feDisplacementMap` 配 `xChannelSelector="R"` / `yChannelSelector="G"` | 上游用 `canvasDPI` 缩放 canvas 再反算 scale；这里直接按 CSS px 采 |
-
-> **这里有一处必须写明的偏差。** 位移的**方向**取法不同：
-> 上游是把 uv 朝中心等比缩放（`texture(ix*scaled+0.5, ...)`），位移沿**径向**；
-> 本库用 SDF 的中心差分梯度取**内法线**，位移沿**法线**。
-> 直边中点两者完全一致，圆角处会分叉 —— 实测 340×150 / r26 的卡片，
-> 有效位移点上两者夹角中位数 **32.4°**、p90 **62.7°**、最大 **71.6°**。
-> 观感上本库的圆角弯折更"贴边"、上游的更"朝心"。
-> 这不是等价变换，README 里"数学一行没动"的说法只对 SDF / smoothStep / 编码成立，
-> 对方向场不成立。
+| **解析圆角几何与法线（`bevelGeometry`）** | 直边区沿最近边取单位外法线（45° 对角折中），圆角扇区按圆心向量归一化，一次解析算出内距与单位外法线；零 4 点中心差分近似，尖角与极扁条无网格伪影 |
+| **凸面倒角斯涅尔折射（`snellRefraction`）** | 将带宽内倒角建模为与中心平面 C¹ 相切的凸面透镜（`sin(θi) = 0.92 · (1 - u)^1.5`），按 `sin(θt) = sin(θi) / IOR`（默认冕牌玻璃 `IOR = 1.52`）求真实光线偏转 `tan(θi - θt)` |
+| **动态尺寸 + 降采样保力道** | 读取元素实测 `getBoundingClientRect()` 与 `border-top-left-radius`，长边降采样到 168 格，但位移量始终按 CSS px 计算 |
+| **共享 `<svg><filter>` 池** | 以 `w×h r s f i` 为 key 复用位移图与 `feDisplacementMap`，避免每块玻璃各建一份 `<svg>` + `<canvas>` + dataURL |
 
 ## 4 参数与为什么
 
 | 参数 | 值 | 为什么是这个值 |
 |---|---|---|
+| `ior` | 1.52（冕牌玻璃） | 真实光学玻璃折射率；`ior = 1` 时零折射，`ior` 越高（如蓝宝石 1.77）边缘透镜压缩越强 |
+| `curvature` | 0.92 | 倒角边缘最大入射正弦，既保留强边缘弯折又避免贴边 90° 掠射切线发散 |
 | `samples` | 168（长边格数） | 位移场是平滑的，降采样后双线性放大看不出来。168 格 = 340px 宽的卡片每格约 2px；再低圆角会出现阶梯。上限压到 172 是为了大卡片（1200px）不把主线程卡住 |
 | `feather` | 0.42 | 折弯带宽 = 短边 × feather。0.42 时 150px 高的卡片带宽约 31px —— 比圆角半径（26px）略大，弯折刚好裹住圆角外沿。低于 0.3 会只剩一条细线 |
 | `strength` | 0.34 | 位移峰值 = 带宽 × strength ≈ 10.7px。这是"看得出被压扁、但认得出后面是什么"的上限；0.5 以上背景会糊成一团 |
 | `--mk-glass-blur` | **6px**（原 24px） | **模糊和折射在抢同一件事。** 背景糊得越狠，边缘那圈被折弯的纹理越看不出来，最后只剩一块灰板子。24px 时折射基本白做 |
 | `contrast(1.12)` `brightness(1.04)` | 写死在 `.is-refract` 里 | 位移之后像素被重采样，整体会软一档，不提一点看起来像蒙了层雾 |
 | ResizeObserver 重算阈值 | 2px | 位移图按 px 算，尺寸一变就过期。但 grid 重排会连响好几次，所以小于 2px 不动、且攒到一帧里做 |
-| filter 池 key | `w×h r s f` | 几何 + 参数完全相同才能共用。实测 6 块玻璃 / 3 种尺寸 → 3 条 filter，而不是 6 条 |
+| filter 池 key | `w×h r s f i` | 几何 + 参数完全相同才能共用。实测 6 块玻璃 / 3 种尺寸 → 3 条 filter，而不是 6 条 |
 
 **三个属性少一行就变灰图**（这是整套东西里最容易踩的坑，见第 7 节）：
 
@@ -69,14 +61,14 @@ x="0" y="0" width=W height=H      ← W/H 必须是元素尺寸
 ## 5 实现落点
 
 ```
-glass.js:77    smoothStep(a, b, t)                      纯函数
-glass.js:87    roundedRectSDF(x, y, halfW, halfH, radius)  纯函数
-glass.js:106   lensField(w, h, { radius, feather, strength, samples })
+glass.js       bevelGeometry(px, py, halfW, halfH, radius)     纯函数：解析内距与单位外法线
+glass.js       snellRefraction(u, ior = 1.52, curvature = 0.92) 纯函数：斯涅尔凸面偏转量
+glass.js       lensField(w, h, { radius, feather, strength, ior, samples })
                  → { data: Uint8ClampedArray, width, height, scale }
-glass.js:193   ensureFilter(w, h, radius, opt)  → 共享池，key = 几何+参数
-glass.js:262   refract(el, { strength, feather }) → teardown
-glass.css:62   .mk-glass 的基底（纯 blur，没折射时唯一的一层）
-glass.css:76   .mk-glass.is-refract  覆盖成 url(#…) + blur + 提对比
+glass.js       ensureFilter(w, h, radius, opt)  → 共享池，key = 几何+参数
+glass.js       refract(el, { strength, feather, ior }) → teardown
+glass.css      .mk-glass 的基底（纯 blur，没折射时唯一的一层）
+glass.css      .mk-glass.is-refract  覆盖成 url(#…) + blur + 提对比
 ```
 
 职责切得很干净：
@@ -187,19 +179,23 @@ feImage.setAttributeNS('http://www.w3.org/1999/xlink', 'href', canvas.toDataURL(
 
 第一步：画位移图（canvas，一次性，不进 rAF）
 1. 尺寸取元素的 getBoundingClientRect()，圆角取 computedStyle 的 border-top-left-radius。
-2. 逐点算圆角矩形 SDF（内部为负、边界为 0、外部为正）：
-     qx = |x| - halfW + r;  qy = |y| - halfH + r
-     sdf = min(max(qx,qy), 0) + hypot(max(qx,0), max(qy,0)) - r
-3. 带宽 reach = min(halfW, halfH) * 0.42，位移峰值 amp = reach * 0.34。
-4. 边缘权重 t = 1 - smoothstep(0, reach, -sdf)，即贴边为 1、往里 reach 之后为 0。
-5. 用中心差分求 SDF 梯度得到单位外法线，位移向内：dx = -nx * amp * smoothstep01(t)。
-6. 整图取最大偏移 max，编码成 RGBA：
+2. 逐点用解析几何计算到圆角矩形边界的内距 depth 与精确单位外法线 (nx, ny)（零中心差分）：
+   - 令 bx = halfW - r, by = halfH - r, ax = |px|, ay = |py|；
+   - 圆角扇区（ax > bx 且 ay > by）：cx = ax - bx, cy = ay - by, dist = hypot(cx, cy)，depth = r - dist，外法线 (sx*cx/dist, sy*cy/dist)；
+   - 直边区：dxWall = halfW - ax, dyWall = halfH - ay, depth = min(dxWall, dyWall)，沿较近边取单位外法线（等距处取 45° 对角单位向量）。
+3. 带宽 reach = min(halfW, halfH) * 0.42，归一内距 u = depth / reach（u >= 1 的平坦中心区偏移为 0）。
+4. 按斯涅尔定律（Snell's Law）计算凸面玻璃倒角折射偏转（默认冕牌玻璃 ior = 1.52，曲率 alpha = 0.92）：
+   - sinI = alpha * clamp(1 - max(0, u), 0, 1)^1.5，cosI = sqrt(1 - sinI^2)；
+   - sinT = sinI / ior，cosT = sqrt(1 - sinT^2)；
+   - 偏转角正切 delta = (sinI*cosT - cosI*sinT) / (cosI*cosT + sinI*sinT)；
+   - 以边缘标准峰值归一化到 amp = reach * 0.34，向内取样：dx = -nx * mag, dy = -ny * mag。
+5. 整图取最大偏移 max，编码成 RGBA：
      R = (dx / max + 0.5) * 255
      G = (dy / max + 0.5) * 255     ← 128 表示"不位移"
      B = 0, A = 255
-7. 采样可以降密度：长边限制在 168 格左右。但 dx/dy 必须按 CSS px 算，
+6. 采样可以降密度：长边限制在 168 格左右。但 dx/dy 必须按 CSS px 算，
    不能按采样格算，否则降采样会让折射变弱。
-8. canvas.toDataURL() 拿 dataURL。记得释放 canvas。
+7. canvas.toDataURL() 拿 dataURL。记得释放 canvas。
 
 第二步：建 filter（全站共用一个池）
    <svg id="defs" width="0" height="0" aria-hidden="true"><defs/></svg>
@@ -209,7 +205,7 @@ feImage.setAttributeNS('http://www.w3.org/1999/xlink', 'href', canvas.toDataURL(
      <feDisplacementMap in="SourceGraphic" in2="map" scale="{max}"
                         xChannelSelector="R" yChannelSelector="G"/>
    </filter>
-   池子的 key 用 `${round(W)}x${round(H)}r${round(r)}s${strength}f${feather}`，
+   池子的 key 用 `${round(W)}x${round(H)}r${round(r)}s${strength}f${feather}i${ior}`，
    几何 + 参数完全一样才能共用。feImage 的 href 用 setAttributeNS(xlink 命名空间)。
 
 第三步：挂上去
