@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>Motion Kit · 跨平台 AI 动效资产库</title>
-<meta name="description" content="30 张去库化跨平台动效规范与零依赖活体样本库。一次安装，让 AI Agent 在任意技术栈里写出有物理直觉的微交互、手势、数据生长与液态玻璃。" />
+<meta name="description" content="69 张去库化跨平台动效规范、UI 工艺默认宪法与零依赖静态体检工具。一次安装，让 AI Agent 在任意技术栈里写出高级、克制、抗压的界面。" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Motion Kit · Framework-Agnostic AI Motion Asset Library" />
-<meta property="og:description" content="30 battle-tested UI motion specs, physics constants, and zero-dependency live previews. Install once, auto-applied by AI Agents." />
+<meta property="og:title" content="Motion Kit · UI Craft Baseline, Live Auditor & 69 AI Motion Specs" />
+<meta property="og:description" content="UI craft baseline, 12-rule zero-dep static auditor with Craft Score & AI Fix Prompt, and 69 live interactive motion specs." />
 <meta property="og:url" content="https://wangjian-damon.github.io/motion-kit/demo/" />
-<meta property="og:image" content="https://wangjian-damon.github.io/motion-kit/demo/og-cover.png" />
+<meta property="og:image" content="https://wangjian-damon.github.io/motion-kit/demo/preview-before-after.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Motion Kit · Framework-Agnostic AI Motion Asset Library" />
-<meta name="twitter:description" content="30 live interactive UI motion specs, physics constants & 0 runtime deps." />
-<meta name="twitter:image" content="https://wangjian-damon.github.io/motion-kit/demo/og-cover.png" />
+<meta name="twitter:title" content="Motion Kit · UI Craft Baseline, Live Auditor & 69 AI Motion Specs" />
+<meta name="twitter:description" content="Instant 0-100 UI Craft Auditor + 69 live framework-agnostic motion specs with 0 runtime deps." />
+<meta name="twitter:image" content="https://wangjian-damon.github.io/motion-kit/demo/preview-before-after.png" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090d'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23b8ff3d'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../styles/motion.css" />
 <link rel="stylesheet" href="../styles/mobile.css" />
@@ -158,11 +158,12 @@
   .sec-title a { color: var(--accent); text-decoration: none; font-size: 13.5px; }
 
   .play-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
   }
-  @media (max-width: 760px) { .play-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .play-grid { grid-template-columns: minmax(0, 1fr); } }
 
   .play-card {
+    min-width: 0;
     border: 1px solid var(--line); border-radius: 20px;
     background: rgba(12, 16, 23, 0.85); padding: 16px;
     display: flex; flex-direction: column; gap: 12px;
@@ -276,6 +277,7 @@
     <a class="brand" href="./index.html"><span class="brand-dot"></span>Motion Kit</a>
     <nav class="nav">
       <a href="./library.html" id="navLib" style="color:var(--accent);font-weight:560;">AI 灵感库 (69)</a>
+      <a href="./audit.html" id="navAudit">在线体检</a>
       <a href="./mobile.html" id="navMob">移动端</a>
       <a href="./web.html" id="navWeb">Web 端</a>
       <a href="./3d.html">3D</a>
@@ -300,6 +302,7 @@
     </div>
     <div class="hero-ctas">
       <a class="btn btn--accent mk-press" id="ctaBrowse" href="./library.html">浏览全部 69 个可交互灵感 →</a>
+      <a class="btn btn--ghost mk-press" id="ctaAudit" href="./audit.html">⚡ 在线 UI 体检 &amp; 对比台</a>
       <a class="btn btn--ghost mk-press" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer">★ Star on GitHub</a>
     </div>
   </section>
@@ -312,7 +315,11 @@
   <section class="play-grid" id="playGrid"></section>
 
   <!-- Before vs After -->
-  <section class="compare">
+  <div class="sec-title" style="margin-top:44px;">
+    <h2 id="cmpHeading">同一个业务 Prompt · 安装前后真机差距</h2>
+    <a id="cmpLink" href="./audit.html#compare">打开在线体检与交互对比台 →</a>
+  </div>
+  <section class="compare" style="margin-top:0;">
     <div class="cmp-box">
       <span class="cmp-kicker">Without MotionKit Skill</span>
       <h3>普通 AI 凭空写动效时常踩的坑</h3>
@@ -330,7 +337,7 @@
         <li>全程 <code>transform</code> / <code>clip-path</code> / <code>CSS 变量</code> 合成器运动，零动画库依赖</li>
         <li>自带经过单测的物理常量（<code>c=0.55</code> 橡胶阻尼、<code>28% / 0.55px/ms</code> 速度投影）</li>
         <li><code>grid-area: 1/1</code> 零宽跳 + <code>400ms</code> 防闪 + <code>320ms</code> 封顶级联，不拖慢扫读</li>
-        <li>三套分级降级契约（Motion 减 / 3D 归零 / 玻璃冻住）与可观测验收清单</li>
+        <li>三套分级降级契约（Motion 减 / 3D 归零 / 玻璃冻住）与 12 条静态 Lint 体检</li>
       </ul>
     </div>
   </section>
@@ -374,10 +381,10 @@
   </footer>
 </main>
 
-<script src="./motion-kit.global.js"></script>
-<script src="./registry.data.js"></script>
-<script src="./card-previews.js?v=2"></script>
-<script src="./i18n.js?v=2"></script>
+<script src="./motion-kit.global.js?v=69"></script>
+<script src="./registry.data.js?v=69"></script>
+<script src="./card-previews.js?v=69"></script>
+<script src="./i18n.js?v=69"></script>
 <script>
 (() => {
   const copy = async (text, btn, done = '已复制') => {
@@ -398,12 +405,12 @@
   const byId = new Map((reg?.effects || []).map((e) => [e.id, e]));
   const grid = document.getElementById('playGrid');
   const FEATURED = [
-    { id: 'shader-metaballs', zh: '原生 WebGL 3D 液态水银融合球 · 鼠标靠近吸附拉丝', en: 'Native WebGL 3D Raymarched Metaballs · Zero Three.js' },
-    { id: 'shader-globe', zh: '解析球面求交 3D 全息地球 · 零贴图 · 脉动信标', en: 'Analytical Ray-Sphere 3D Holographic Globe · 0 Textures' },
-    { id: 'refraction', zh: 'SDF 内法线位移图 · 真实折弯背景光带的液态玻璃', en: 'SDF Inward-Normal Liquid Glass Edge Refraction' },
-    { id: 'holo-card', zh: '3D 倾斜同步驱动彩虹光栅衍射箔与浮雕视差', en: '3D Holographic Diffraction Foil Card · Parallax Emboss' },
+    { id: 'state-button', zh: '四态零宽跳按钮 · grid-area 同格叠加 + 400ms 防闪 + 防连点', en: 'Zero-Width-Jump State Button · 400ms Anti-Flash & Lock' },
+    { id: 'number-flow', zh: '动态数字流 · 个位对齐只滚变化位 + tabular-nums + 读屏隔离', en: 'Live Number Flow · Ones-Anchored Digit Roll & Tabular Nums' },
     { id: 'ai-stream', zh: 'AI 流式柔显 + 智能锁底 · 上翻立即脱锁绝不抢滚轮', en: 'AI Token Stream Soft Reveal + Smart Auto-Scroll Lock' },
-    { id: 'voice-wave', zh: 'AI 语音对称频谱波 · 三态平滑能量 · 仅 scaleY 零重排', en: 'Symmetric AI Voice Waveform · 3-State Smooth Energy' },
+    { id: 'refraction', zh: '自研解析圆角法线 + 斯涅尔折射（IOR 1.52）· 真实折弯背景光带', en: 'Analytical Bevel & Snell’s Law (IOR 1.52) Liquid Glass Refraction' },
+    { id: 'holo-card', zh: '3D 倾斜同步驱动彩虹光栅衍射箔与浮雕视差', en: '3D Holographic Diffraction Foil Card · Parallax Emboss' },
+    { id: 'shader-metaballs', zh: '原生 WebGL 3D 液态水银融合球 · 零 Three.js · 鼠标靠近吸附拉丝', en: 'Native WebGL 3D Raymarched Metaballs · Zero Three.js' },
   ];
 
   const I18N_API = window.MK_I18N;
@@ -412,25 +419,31 @@
 
   const COPY = {
     zh: {
-      navLib: 'AI 灵感库 (69)', navMob: '移动端', navWeb: 'Web 端',
-      heroPill: '✦ Open Source MIT · 69 张去库化动效规范 + UI 工艺与静态审计 · 0 依赖 · 160 项单测',
+      navLib: 'AI 灵感库 (69)', navAudit: '在线体检', navMob: '移动端', navWeb: 'Web 端',
+      heroPill: '✦ Open Source MIT · 69 张去库化动效规范 + UI 工艺宪法 + 12 条静态审计 · 0 依赖',
       heroH1: '给 AI 装上有<em>物理直觉</em>的动效资产。',
-      heroSub: '框架会迭代，代码会腐烂，但物理规律、状态机、降级契约与踩坑边界不会过期。一次安装，让你的 AI Agent 在 React / Vue / Tailwind / Taro / Flutter / SwiftUI 里直接写出原生级手感。',
+      heroSub: '框架会迭代，代码会腐烂，但视觉层级、物理规律、降级契约与踩坑边界不会过期。一次安装，让你的 AI Agent 在 React / Vue / Tailwind / Taro / Flutter / SwiftUI 里一次交付高级手感。',
       copyNpx: '复制',
       ctaBrowse: '浏览全部 69 个可交互灵感 →',
+      ctaAudit: '⚡ 在线 UI 体检 & 对比台',
       playHeading: '先别看文档，直接动手试六个代表作',
-      playAll: '查看全部 69 张卡（含场景灵感、0.25× 慢放与 Cursor .mdc） →',
+      playAll: '查看全部 69 张卡（含高频产品交互、0.25× 慢放与 Cursor .mdc） →',
+      cmpHeading: '同一个业务 Prompt · 安装前后真机差距',
+      cmpLink: '打开在线体检与交互对比台 →',
       langBtn: 'EN',
     },
     en: {
-      navLib: 'Gallery (69)', navMob: 'Mobile', navWeb: 'Web',
-      heroPill: '✦ MIT Open Source · 69 Framework-Agnostic Specs + UI Craft & Lint · 0 Deps · 160 Tests',
-      heroH1: 'Give your AI agent <em>physical intuition</em> for UI motion.',
-      heroSub: 'Frameworks churn and snippets rot, but physics constants, state machines, degradation contracts, and browser pitfalls endure. Install once for Cursor, Claude Code, Antigravity &amp; Codex.',
+      navLib: 'Gallery (69)', navAudit: 'Audit Lab', navMob: 'Mobile', navWeb: 'Web',
+      heroPill: '✦ MIT Open Source · 69 Framework-Agnostic Specs + UI Craft Baseline & 12-Rule Auditor · 0 Deps',
+      heroH1: 'Give your AI agent <em>physical intuition</em> for UI craft.',
+      heroSub: 'Frameworks churn and snippets rot, but visual hierarchy, physics constants, degradation contracts, and browser pitfalls endure. Install once for Cursor, Claude Code, Antigravity &amp; Codex.',
       copyNpx: 'Copy',
       ctaBrowse: 'Explore All 69 Live Inspirations →',
+      ctaAudit: '⚡ Live UI Auditor & Lab',
       playHeading: 'Skip the docs — interact with 6 live highlights right here',
-      playAll: 'Browse all 69 specs (scenarios, 0.25× slow-mo &amp; Cursor .mdc) →',
+      playAll: 'Browse all 69 specs (Product Core, 0.25× slow-mo &amp; Cursor .mdc) →',
+      cmpHeading: 'Same Prompt · Before vs After Installing MotionKit',
+      cmpLink: 'Open Live Auditor & Interactive Compare Lab →',
       langBtn: '中文',
     },
   };
@@ -468,6 +481,7 @@
     const c = COPY[lang];
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
     document.getElementById('navLib').textContent = c.navLib;
+    document.getElementById('navAudit').textContent = c.navAudit;
     document.getElementById('navMob').textContent = c.navMob;
     document.getElementById('navWeb').textContent = c.navWeb;
     document.getElementById('heroPill').textContent = c.heroPill;
@@ -475,8 +489,11 @@
     document.getElementById('heroSub').innerHTML = c.heroSub;
     document.getElementById('copyNpx').textContent = c.copyNpx;
     document.getElementById('ctaBrowse').textContent = c.ctaBrowse;
+    document.getElementById('ctaAudit').textContent = c.ctaAudit;
     document.getElementById('playHeading').textContent = c.playHeading;
     document.getElementById('playAll').innerHTML = c.playAll;
+    document.getElementById('cmpHeading').textContent = c.cmpHeading;
+    document.getElementById('cmpLink').textContent = c.cmpLink;
     langBtn.textContent = c.langBtn;
     renderFeatured();
     I18N_API?.applyPage();

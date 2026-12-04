@@ -7,11 +7,11 @@
  *   node bin/mcp.mjs
  *
  * 提供 5 个极省 Token 的按需检索与审计工具：
- *   1. search_motion_specs   — 按中英文关键词、场景、性质或代码层检索 66 张动效卡
+ *   1. search_motion_specs   — 按中英文关键词、场景、性质或代码层检索 69 张动效卡
  *   2. get_motion_spec       — 按 id 读取完整去库化实现规范 + 可选自定义参数覆盖（品牌色/节奏/强度）
  *   3. list_motion_presets   — 列出精选场景套件（区分 Product Core 日常业务层与 Showcase 展示层）
  *   4. get_ui_craft_baseline — 获取精简版 UI 工艺、动效克制与反 AI 廉价味默认宪法
- *   5. audit_ui_code         — 对 CSS / HTML / Vue / React / Tailwind 代码跑静态 P0/P1/P2 审计
+ *   5. audit_ui_code         — 对 CSS / WXSS / HTML / Vue / React / Tailwind 代码跑 12 条静态 P0/P1/P2 审计（含评分与可选修复 Prompt）
  *
  * 兼容 Content-Length LSP 帧与换行分隔 JSON-RPC 2.0（适配 Claude Code / Cursor / Antigravity / Windsurf）。
  */
@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lintSource, formatLintReport, getUiCraftBaseline } from '../src/lint.js';
+import { lintSource, formatLintReport, generateFixPrompt, getUiCraftBaseline } from '../src/lint.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -100,14 +100,15 @@ export const MCP_TOOLS = [
   },
   {
     name: 'audit_ui_code',
-    description: 'Statically audit CSS, HTML, Vue, JSX/TSX, or Tailwind code for P0/P1/P2 UI craft and motion defects (transition: all, layout transitions, scale(0), ease-in entrances, unscoped :hover, missing prefers-reduced-motion, sluggish >450ms transitions, flex truncate without min-w-0, and AI-slop tropes).',
+    description: 'Statically audit CSS, WXSS, HTML, Vue, JSX/TSX, or Tailwind code across 12 UI craft & motion rules (Craft Score 0-100, exact fixes, and optional ready-to-apply AI Fix Prompt).',
     inputSchema: {
       type: 'object',
       required: ['code'],
       properties: {
         code: { type: 'string', description: 'Source code or stylesheet text to audit' },
-        filename: { type: 'string', description: 'Optional filename hint (e.g., "Modal.tsx", "Card.vue", "styles.css")' },
+        filename: { type: 'string', description: 'Optional filename hint (e.g., "Modal.tsx", "Card.vue", "styles.css", "card.wxss")' },
         lang: { type: 'string', enum: ['en', 'zh'], description: 'Report language (default "en")' },
+        asFixPrompt: { type: 'boolean', description: 'When true, return a copy-ready surgical fix prompt instead of the standard report' },
       },
     },
   },
@@ -182,7 +183,9 @@ export function handleMcpMessage(msg, registry) {
       }
       const lang = args.lang || 'en';
       const result = lintSource(code, { filename: String(args.filename || ''), lang });
-      const report = formatLintReport(result, { lang });
+      const report = args.asFixPrompt
+        ? generateFixPrompt(result, { lang })
+        : formatLintReport(result, { lang });
       return ok({ content: [{ type: 'text', text: report }] });
     }
 

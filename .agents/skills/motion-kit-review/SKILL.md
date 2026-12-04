@@ -17,14 +17,16 @@ A practical, evidence-first review workflow for **existing** pages and component
 
 ## Step 1 · Run Deterministic Static Lint First
 
-Before giving subjective feedback, run the zero-dependency static auditor to catch objective defects with exact `file:line` evidence:
+Before giving subjective feedback, run the zero-dependency 12-rule static auditor (supports CSS, SCSS, WXSS, ACSS, HTML, Vue, JSX/TSX, Svelte & Tailwind) to get a 0–100 Craft Score and exact `file:line` evidence:
 
 - If `motion-kit` is installed or available locally:
   ```bash
   npx -y github:wangjian-damon/motion-kit lint <target-file-or-dir>
+  # Or emit a surgical fix prompt directly:
+  npx -y github:wangjian-damon/motion-kit lint <target-file-or-dir> --prompt
   ```
   (Inside a repo that already has `motion-kit`, run `node bin/cli.mjs lint <target>`.)
-- If the `motion-kit` MCP server is connected, call `audit_ui_code` on the target code/stylesheets.
+- If the `motion-kit` MCP server is connected, call `audit_ui_code` (with optional `asFixPrompt: true`) on the target code/stylesheets.
 - If neither CLI nor MCP can be invoked in the current environment, run the equivalent checks manually in Step 2.
 
 ---

@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Motion Kit · UI 工艺在线体检 & 交互对比台</title>
+<meta name="description" content="粘贴任意 CSS / Tailwind / Vue / React / WXSS 代码，1 秒生成 UI 工艺评分（0–100）、12 项 P0/P1/P2 诊断与一键 AI 修复 Prompt；亲手对比 Before vs After 真实交互手感。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Motion Kit · Live UI Craft Auditor & Interactive Before/After Lab" />
+<meta property="og:description" content="Paste CSS / Tailwind / Vue / React / WXSS for an instant 0-100 Craft Score, 12-rule audit, and 1-click AI Fix Prompt — plus a live Before vs After Break-UI playground." />
+<meta property="og:image" content="https://wangjian-damon.github.io/motion-kit/demo/preview-before-after.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://wangjian-damon.github.io/motion-kit/demo/preview-before-after.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090d'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23b8ff3d'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../styles/motion.css" />
+<link rel="stylesheet" href="./demo.css" />
+<style>
+  :root {
+    --ink-1: #eef2f7;
+    --ink-2: #9aa5b6;
+    --ink-3: #647082;
+    --surface-1: rgba(255, 255, 255, 0.028);
+    --surface-2: #0c1119;
+    --hairline: rgba(255, 255, 255, 0.08);
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --ok: #4ade80;
+    --lab-slow: 1;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(880px 440px at 78% -12%, rgba(184, 255, 61, 0.08), transparent 62%),
+      radial-gradient(620px 380px at 10% 10%, rgba(56, 189, 248, 0.06), transparent 64%),
+      var(--bg);
+    color: var(--ink-1);
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid rgba(184, 255, 61, 0.65);
+    outline-offset: 2px;
+  }
+
+  /* ---------------- 顶栏 ---------------- */
+  .top {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    background: rgba(7, 9, 13, 0.78);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .top-in {
+    width: min(1140px, calc(100% - 40px));
+    margin: 0 auto; height: 58px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--ink-1); text-decoration: none; font-weight: 630; font-size: 14.5px;
+    letter-spacing: -0.015em;
+  }
+  .brand-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 12px rgba(184, 255, 61, 0.65);
+  }
+  .nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nav a {
+    color: var(--ink-2); text-decoration: none; font-size: 13px;
+    padding: 6px 11px; border-radius: 999px;
+    transition: color 140ms var(--mk-ease-out), background-color 140ms var(--mk-ease-out);
+  }
+  .nav a.is-cur { color: #07090d; background: var(--accent); font-weight: 600; }
+  .nav a.gh-star {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--ink-1); border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04); font-weight: 540; margin-left: 4px;
+  }
+  .lang-btn {
+    appearance: none; border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.03);
+    color: var(--ink-2); font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    transition: color 140ms var(--mk-ease-out), border-color 140ms var(--mk-ease-out);
+  }
+  @media (hover: hover) {
+    .nav a:hover { color: var(--ink-1); background: rgba(255, 255, 255, 0.05); }
+    .nav a.is-cur:hover { color: #07090d; background: var(--accent); }
+    .nav a.gh-star:hover { border-color: rgba(184, 255, 61, 0.55); background: rgba(184, 255, 61, 0.1); color: var(--accent); }
+    .lang-btn:hover { color: var(--ink-1); border-color: rgba(255, 255, 255, 0.28); }
+  }
+
+  .wrap { width: min(1140px, calc(100% - 40px)); margin: 0 auto; padding: 36px 0 88px; }
+
+  /* ---------------- Hero ---------------- */
+  .hero { margin-bottom: 28px; }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px;
+    border: 1px solid rgba(184, 255, 61, 0.26);
+    background: rgba(184, 255, 61, 0.06);
+    color: #d9ff8f; font-size: 12px; font-weight: 540; margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 4vw, 40px);
+    line-height: 1.1; letter-spacing: -0.03em; font-weight: 660;
+    margin: 0 0 10px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub {
+    color: var(--ink-2); max-width: 64ch; font-size: 15px; line-height: 1.6;
+    margin: 0 0 18px;
+  }
+  .jump-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; font-size: 13px; font-weight: 540;
+    padding: 8px 14px; border-radius: 10px;
+    border: 1px solid var(--hairline); background: var(--surface-1); color: var(--ink-1);
+    transition: border-color 150ms var(--mk-ease-out), background-color 150ms var(--mk-ease-out);
+  }
+  @media (hover: hover) {
+    .jump-chip:hover { border-color: rgba(184, 255, 61, 0.45); background: rgba(184, 255, 61, 0.06); }
+  }
+
+  /* ---------------- 公共按钮 ---------------- */
+  .btn-mk {
+    appearance: none; border: 1px solid var(--hairline); cursor: pointer;
+    border-radius: 10px; padding: 9px 14px; font: 560 13px/1 inherit;
+    background: rgba(255, 255, 255, 0.05); color: var(--ink-1);
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background-color 140ms var(--mk-ease-out), border-color 140ms var(--mk-ease-out), transform 80ms var(--mk-ease-out);
+  }
+  .btn-mk:active { transform: scale(0.97); }
+  .btn-mk--primary {
+    background: var(--accent); color: #07090d; border-color: var(--accent); font-weight: 640;
+  }
+  .btn-mk.is-copied { background: #22c55e; color: #041309; border-color: #22c55e; }
+  @media (hover: hover) {
+    .btn-mk:hover { border-color: rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.09); }
+    .btn-mk--primary:hover { background: #c8ff63; border-color: #c8ff63; color: #07090d; }
+  }
+
+  /* ---------------- Section 1: 在线代码体检 ---------------- */
+  .auditor-grid {
+    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .auditor-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .panel {
+    min-width: 0;
+    border: 1px solid var(--hairline); border-radius: 18px;
+    background: var(--surface-2); overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; padding: 14px 16px;
+    border-bottom: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .panel-title { font-size: 13.5px; font-weight: 620; color: var(--ink-1); margin: 0; }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px 0; }
+  .preset-pill {
+    appearance: none; border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.03);
+    color: var(--ink-2); font: 530 12px/1 inherit; padding: 7px 11px; border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 140ms var(--mk-ease-out), color 140ms var(--mk-ease-out), background-color 140ms var(--mk-ease-out);
+  }
+  .preset-pill.is-on {
+    border-color: rgba(184, 255, 61, 0.55); background: rgba(184, 255, 61, 0.11); color: var(--accent);
+  }
+  @media (hover: hover) {
+    .preset-pill:hover { color: var(--ink-1); border-color: rgba(255, 255, 255, 0.24); }
+  }
+
+  .file-select {
+    background: rgba(255, 255, 255, 0.05); color: var(--ink-1);
+    border: 1px solid var(--hairline); border-radius: 8px;
+    padding: 5px 9px; font: 520 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    cursor: pointer;
+  }
+  .editor-wrap { padding: 12px 16px 14px; }
+  .code-input {
+    width: 100%; min-height: 360px; resize: vertical;
+    background: #070a10; color: #dbe6f5;
+    border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 12px;
+    padding: 14px; line-height: 1.58; tab-size: 2;
+    font: 400 12.5px/1.58 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    transition: border-color 140ms var(--mk-ease-out);
+  }
+  .code-input:focus { border-color: rgba(184, 255, 61, 0.45); }
+
+  .cli-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 16px; border-top: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.015);
+  }
+  .cli-strip code {
+    font: 400 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    min-width: 0; flex: 1;
+  }
+  .cli-strip code b { color: var(--accent); font-weight: 500; margin-right: 6px; }
+
+  /* 右侧评分与诊断面板 */
+  .score-box {
+    display: flex; align-items: center; gap: 18px;
+    padding: 18px 18px 16px; border-bottom: 1px solid var(--hairline);
+  }
+  .score-ring-wrap { position: relative; width: 82px; height: 82px; flex: none; }
+  .score-ring-wrap svg { width: 82px; height: 82px; transform: rotate(-90deg); }
+  .score-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 7; }
+  .score-ring-fg {
+    fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round;
+    transition: stroke-dashoffset 280ms var(--mk-ease-out), stroke 220ms var(--mk-ease-out);
+  }
+  .score-num {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .score-num strong { font-size: 24px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+  .score-num span { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+
+  .score-meta { min-width: 0; flex: 1; }
+  .score-headline {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .grade-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: rgba(184, 255, 61, 0.14); color: var(--accent);
+    border: 1px solid rgba(184, 255, 61, 0.35);
+  }
+  .grade-badge.is-warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+  .grade-badge.is-bad { background: rgba(248, 113, 113, 0.14); color: var(--danger); border-color: rgba(248, 113, 113, 0.35); }
+
+  .sev-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .sev-pill {
+    padding: 4px 9px; border-radius: 7px; border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.03); color: var(--ink-2);
+  }
+  .sev-pill.has-p0 { border-color: rgba(248, 113, 113, 0.45); color: var(--danger); background: rgba(248, 113, 113, 0.08); }
+  .sev-pill.has-p1 { border-color: rgba(251, 191, 36, 0.4); color: var(--warn); background: rgba(251, 191, 36, 0.08); }
+  .sev-pill.has-p2 { border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1; }
+
+  .audit-acts {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 12px 16px; border-bottom: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .findings-list {
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+    max-height: 410px; overflow-y: auto;
+  }
+  .finding-card {
+    text-align: left; width: 100%; cursor: pointer;
+    border: 1px solid var(--hairline); border-radius: 12px;
+    background: rgba(255, 255, 255, 0.022); padding: 11px 13px;
+    color: inherit; font: inherit;
+    transition: border-color 140ms var(--mk-ease-out), background-color 140ms var(--mk-ease-out);
+  }
+  @media (hover: hover) {
+    .finding-card:hover { border-color: rgba(184, 255, 61, 0.35); background: rgba(255, 255, 255, 0.04); }
+  }
+  .finding-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 6px; }
+  .sev-tag {
+    font: 700 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 3px 6px; border-radius: 5px;
+  }
+  .sev-tag--P0 { background: rgba(248, 113, 113, 0.16); color: var(--danger); }
+  .sev-tag--P1 { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+  .sev-tag--P2 { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+  .line-tag {
+    font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink-3); font-variant-numeric: tabular-nums;
+  }
+  .rule-tag {
+    font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink-1);
+  }
+  .finding-msg { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; margin: 0 0 6px; }
+  .finding-snip {
+    display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: 400 11.5px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.35); color: #fca5a5;
+    margin-bottom: 6px;
+  }
+  .finding-fix {
+    font-size: 12px; color: #bbf7d0; line-height: 1.48;
+    padding: 6px 9px; border-radius: 8px;
+    background: rgba(34, 197, 94, 0.07); border: 1px solid rgba(34, 197, 94, 0.18);
+  }
+  .clean-state {
+    padding: 30px 18px; text-align: center;
+    border: 1px dashed rgba(74, 222, 128, 0.3); border-radius: 12px;
+    background: rgba(34, 197, 94, 0.05);
+  }
+  .clean-state strong { display: block; font-size: 15px; color: var(--ok); margin-bottom: 6px; }
+  .clean-state p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+  /* ---------------- Section 2: Before vs After 真机对比台 ---------------- */
+  .lab-section { margin-top: 56px; }
+  .lab-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .lab-head h2 {
+    font-size: clamp(21px, 3vw, 28px); letter-spacing: -0.025em;
+    margin: 0 0 6px; font-weight: 650;
+  }
+  .lab-head p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: 58ch; }
+
+  .lab-toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 12px 14px; border-radius: 14px;
+    border: 1px solid var(--hairline); background: var(--surface-1);
+    margin-bottom: 18px;
+  }
+  .lab-toggle {
+    appearance: none; border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.04); color: var(--ink-2);
+    font: 560 12.5px/1 inherit; padding: 8px 13px; border-radius: 9px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: border-color 140ms var(--mk-ease-out), color 140ms var(--mk-ease-out), background-color 140ms var(--mk-ease-out);
+  }
+  .lab-toggle.is-on {
+    border-color: rgba(184, 255, 61, 0.55); background: rgba(184, 255, 61, 0.13); color: var(--accent);
+  }
+  .lab-toggle--stress.is-on {
+    border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.14); color: #fca5a5;
+  }
+  @media (hover: hover) {
+    .lab-toggle:hover { color: var(--ink-1); border-color: rgba(255, 255, 255, 0.24); }
+  }
+  .lab-hint { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+
+  .lab-split {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start;
+  }
+  @media (max-width: 880px) { .lab-split { grid-template-columns: minmax(0, 1fr); } }
+
+  .lab-card {
+    min-width: 0;
+    border: 1px solid var(--hairline); border-radius: 18px;
+    background: var(--surface-2); padding: 20px; position: relative;
+  }
+  .lab-card--after {
+    border-color: rgba(184, 255, 61, 0.25);
+    box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.8);
+  }
+  .lab-badge-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .lab-pill {
+    font: 650 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 5px 9px; border-radius: 7px;
+  }
+  .lab-pill--bad { background: rgba(248, 113, 113, 0.13); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.28); }
+  .lab-pill--good { background: rgba(184, 255, 61, 0.12); color: var(--accent); border: 1px solid rgba(184, 255, 61, 0.3); }
+
+  /* 演示内容内部卡片 */
+  .demo-modal {
+    min-width: 0;
+    border-radius: 14px; padding: 18px; position: relative;
+    border: 1px solid var(--hairline); background: #0f1520;
+  }
+  .demo-modal--bad {
+    border: 2px solid rgba(168, 85, 247, 0.38);
+    background: #121728;
+  }
+  .demo-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px; position: relative;
+  }
+  .demo-top h3 { margin: 0; font-size: 16px; font-weight: 630; letter-spacing: -0.015em; }
+  .demo-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); }
+
+  /* 用户邮箱行（Break UI 对比焦点） */
+  .owner-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.025);
+    margin-bottom: 12px;
+  }
+  .owner-avatar {
+    width: 30px; height: 30px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    background: rgba(255, 255, 255, 0.08); color: var(--ink-1);
+  }
+  .owner-info--bad { flex: 1; overflow: visible; }
+  .owner-email--bad {
+    display: block; font-size: 13px; color: var(--ink-1); white-space: nowrap;
+  }
+  .owner-info--good { flex: 1; min-width: 0; }
+  .owner-email--good {
+    display: block; font-size: 13px; color: var(--ink-1);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .owner-role {
+    flex: none; font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06); color: var(--ink-2);
+  }
+  /* 让 Before 卡片在 Break UI 下真实展示横向溢出裁切问题而不撑破外层网格 */
+  .owner-row--bad { max-width: 100%; min-width: 0; overflow: hidden; }
+
+  /* 指标行（tabular-nums 对比焦点） */
+  .kpi-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+  }
+  .kpi-box {
+    padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.02);
+  }
+  .kpi-box small { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 4px; }
+  .kpi-val { font-size: 18px; font-weight: 660; letter-spacing: -0.02em; }
+  .kpi-val--bad { font-variant-numeric: proportional-nums; display: inline-block; }
+  .kpi-val--good { font-variant-numeric: tabular-nums; display: inline-flex; align-items: baseline; }
+
+  /* Popover 对比 */
+  .pop-wrap { position: relative; flex: none; }
+  .pop-trigger {
+    appearance: none; border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.05);
+    color: var(--ink-1); font: 540 12px/1 inherit; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+  }
+  .pop-menu {
+    position: absolute; right: 0; top: calc(100% + 6px); width: 168px; z-index: 10;
+    border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #141c2a; padding: 5px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    pointer-events: none; opacity: 0;
+  }
+  .pop-menu.is-open { pointer-events: auto; opacity: 1; }
+  .pop-item {
+    display: block; width: 100%; text-align: left; appearance: none; border: 0;
+    background: transparent; color: var(--ink-2); font: 500 12.5px/1.3 inherit;
+    padding: 7px 9px; border-radius: 6px; cursor: pointer;
+  }
+  @media (hover: hover) { .pop-item:hover { background: rgba(255, 255, 255, 0.07); color: var(--ink-1); } }
+
+  /* Before Popover: 故意还原 AI 常见错误 scale(0) + 600ms ease-in + center origin */
+  .pop-menu--bad {
+    transform-origin: center center;
+    /* motion-kit-ignore no-scale-zero — intentional Before contrast demo */
+    transform: scale(0);
+    /* motion-kit-ignore max-ui-duration, no-ease-in-enter — intentional Before contrast demo */
+    transition: transform calc(600ms * var(--lab-slow)) ease-in, opacity calc(600ms * var(--lab-slow)) ease-in;
+  }
+  .pop-menu--bad.is-open { transform: scale(1); }
+
+  /* After Popover: scale(0.95) + trigger-aligned origin + 180ms ease-out */
+  .pop-menu--good {
+    transform-origin: top right;
+    transform: translateY(-4px) scale(0.95);
+    transition:
+      transform calc(180ms * var(--lab-slow)) cubic-bezier(0.22, 1, 0.36, 1),
+      opacity calc(160ms * var(--lab-slow)) ease-out;
+  }
+  .pop-menu--good.is-open { transform: translateY(0) scale(1); }
+
+  /* Accordion 对比 */
+  .acc-box {
+    border: 1px solid var(--hairline); border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02); margin-bottom: 14px; overflow: hidden;
+  }
+  .acc-btn {
+    width: 100%; appearance: none; border: 0; background: transparent; color: var(--ink-1);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; font: 550 12.5px/1.3 inherit; cursor: pointer; text-align: left;
+  }
+  .acc-chev {
+    display: inline-block; color: var(--ink-3);
+    transition: transform calc(200ms * var(--lab-slow)) var(--mk-ease-out);
+  }
+  .acc-btn[aria-expanded="true"] .acc-chev { transform: rotate(180deg); color: var(--accent); }
+  .acc-body-bad { display: none; padding: 0 12px 11px; font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+  .acc-body-bad.is-open { display: block; }
+  .acc-grid {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows calc(240ms * var(--lab-slow)) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .acc-grid.is-open { grid-template-rows: 1fr; }
+  .acc-grid-inner { min-height: 0; overflow: hidden; }
+  .acc-grid-pad { padding: 0 12px 11px; font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Footer CTA 行：对比按钮宽跳 + 防闪 + 危险按钮间距 */
+  .demo-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-top: 12px; border-top: 1px solid var(--hairline);
+  }
+  .bad-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bad-cta {
+    appearance: none; border: 0; border-radius: 8px; cursor: pointer;
+    padding: 9px 14px; font: 600 12.5px/1 inherit; color: #fff;
+    background: #5b50d6;
+  }
+  .bad-danger {
+    appearance: none; border: 0; border-radius: 8px; cursor: pointer;
+    padding: 9px 14px; font: 600 12.5px/1 inherit; color: #fff;
+    background: #dc2626;
+  }
+
+  .good-danger {
+    appearance: none; border: 1px solid rgba(248, 113, 113, 0.25); background: transparent;
+    color: #fca5a5; border-radius: 9px; padding: 9px 12px; font: 540 12.5px/1 inherit; cursor: pointer;
+    transition: background-color 140ms var(--mk-ease-out), border-color 140ms var(--mk-ease-out);
+  }
+  @media (hover: hover) {
+    .good-danger:hover { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.45); }
+  }
+  .good-actions { display: flex; align-items: center; gap: 8px; }
+  .state-save {
+    display: inline-grid; place-items: center; min-width: 124px;
+    appearance: none; border: 0; border-radius: 9px; padding: 9px 15px;
+    background: var(--accent); color: #07090d; font: 640 12.5px/1 inherit; cursor: pointer;
+    transition: background-color 160ms var(--mk-ease-out), transform 80ms var(--mk-ease-out);
+  }
+  .state-save:active { transform: scale(0.97); }
+  .state-save.is-done { background: #4ade80; color: #041309; }
+  .state-save > span {
+    grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px;
+    transition: opacity calc(160ms * var(--lab-slow)) var(--mk-ease-out), transform calc(160ms * var(--lab-slow)) var(--mk-ease-out);
+  }
+  .state-save > span[data-hidden="true"] { opacity: 0; transform: translateY(6px); pointer-events: none; }
+  .mini-spin {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid rgba(7, 9, 13, 0.25); border-top-color: #07090d;
+    animation: lab-spin 650ms linear infinite;
+  }
+  @keyframes lab-spin { to { transform: rotate(360deg); } }
+
+  .demo-status { font-size: 11.5px; color: var(--ink-3); min-height: 18px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .demo-status.is-good { color: var(--ok); }
+  .demo-status.is-bad { color: var(--warn); }
+
+  .diff-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .diff-tag {
+    font: 530 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .diff-tag--bad { background: rgba(248, 113, 113, 0.1); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.22); }
+  .diff-tag--good { background: rgba(184, 255, 61, 0.08); color: #d9ff8f; border: 1px solid rgba(184, 255, 61, 0.22); }
+
+  /* 模拟减弱动效：After 遵守契约、Before 故意无视以演示差距 */
+  html.is-lab-reduce .pop-menu--good,
+  html.is-lab-reduce .acc-grid,
+  html.is-lab-reduce .acc-chev,
+  html.is-lab-reduce .state-save > span {
+    transition-duration: 1ms !important;
+  }
+  html.is-lab-reduce .pop-menu--good { transform: none; }
+  html.is-lab-reduce .mini-spin { animation: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .score-ring-fg, .pop-menu, .acc-grid, .acc-chev, .state-save > span, .btn-mk {
+      transition-duration: 1ms !important;
+    }
+    .mini-spin { animation: none; }
+  }
+
+  .site-foot {
+    margin-top: 56px; border-top: 1px solid var(--hairline); padding-top: 22px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    font-size: 12.5px; color: var(--ink-3);
+  }
+  .site-foot a { color: var(--ink-2); text-decoration: none; }
+  @media (hover: hover) { .site-foot a:hover { color: var(--accent); } }
+
+  @media (max-width: 720px) {
+    .top-in { width: calc(100% - 24px); height: auto; padding: 10px 0; flex-direction: column; align-items: stretch; gap: 8px; }
+    .nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a { flex: none; white-space: nowrap; }
+    .wrap { width: calc(100% - 24px); padding-top: 24px; }
+    .lab-hint { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./index.html"><span class="brand-dot"></span>Motion Kit</a>
+    <nav class="nav">
+      <a href="./library.html" id="navLib">AI 灵感库 (69)</a>
+      <a href="./audit.html" class="is-cur" id="navAudit">在线体检</a>
+      <a href="./web.html" id="navWeb">Web 端</a>
+      <a href="./mobile.html" id="navMob">移动端</a>
+      <a href="./3d.html">3D</a>
+      <button type="button" id="langToggle" class="lang-btn" title="Switch Chinese / English">EN</button>
+      <a class="gh-star" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer">★ Star</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="hero-kicker" id="heroKicker">✦ 12 条静态规则 · 0 后端纯本地运行 · 工艺评分 + 一键 AI 修复 Prompt</span>
+    <h1 id="heroTitle">粘贴代码，1 秒做 <em>UI 工艺体检</em>。</h1>
+    <p class="hero-sub" id="heroSub">
+      运行与 CLI（<code>motion-kit lint</code>）和 MCP（<code>audit_ui_code</code>）完全一致的零依赖引擎。
+      直接粘贴 CSS / Tailwind / Vue / React / 小程序 WXSS，立刻拿到 0–100 工艺评分、逐行修复方案，以及可粘贴进 Cursor / Claude Code 的精准修复 Prompt。
+    </p>
+    <div class="jump-bar">
+      <a class="jump-chip" href="#auditor" id="jumpAudit">① 在线代码体检（12 条规则）</a>
+      <a class="jump-chip" href="#compare" id="jumpCompare">② Before vs After 真机手感对比台 ↓</a>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 1: LIVE CODE AUDITOR ==================== -->
+  <section id="auditor" class="auditor-grid" aria-label="Live UI Code Auditor">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title" id="edTitle">源代码输入（本地实时审计，不上传服务器）</h2>
+        <select id="fileSelect" class="file-select" aria-label="File extension">
+          <option value="WebhookModal.tsx">WebhookModal.tsx (React/Tailwind)</option>
+          <option value="SettingsCard.vue">SettingsCard.vue (Vue SFC)</option>
+          <option value="components.css">components.css (CSS)</option>
+          <option value="card.wxss">card.wxss (Mini Program WXSS)</option>
+        </select>
+      </div>
+
+      <div class="preset-row" id="presetRow">
+        <button type="button" class="preset-pill is-on" data-preset="ai-tailwind" id="pBtn1">AI 默认弹窗 (Tailwind)</button>
+        <button type="button" class="preset-pill" data-preset="legacy-wxss" id="pBtn2">遗留样式 (CSS / WXSS)</button>
+        <button type="button" class="preset-pill" data-preset="clean-craft" id="pBtn3">MotionKit 达标写法 (100 分)</button>
+      </div>
+
+      <div class="editor-wrap">
+        <textarea id="codeInput" class="code-input" spellcheck="false" aria-label="Paste UI code to audit"></textarea>
+      </div>
+
+      <div class="cli-strip">
+        <code><b>$</b>npx github:wangjian-damon/motion-kit lint ./src --prompt</code>
+        <button type="button" class="btn-mk" id="copyCliBtn">复制 CLI</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="score-box">
+        <div class="score-ring-wrap" aria-hidden="true">
+          <svg viewBox="0 0 82 82">
+            <circle class="score-ring-bg" cx="41" cy="41" r="34"></circle>
+            <circle class="score-ring-fg" id="scoreArc" cx="41" cy="41" r="34" stroke-dasharray="213.63" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="score-num">
+            <strong id="scoreVal">100</strong>
+            <span>/ 100</span>
+          </div>
+        </div>
+        <div class="score-meta">
+          <div class="score-headline">
+            <span class="grade-badge" id="gradeBadge">A+</span>
+            <strong id="scoreStatus" style="font-size:14.5px;">工艺达标</strong>
+          </div>
+          <div class="sev-row">
+            <span class="sev-pill" id="pillP0">P0: 0</span>
+            <span class="sev-pill" id="pillP1">P1: 0</span>
+            <span class="sev-pill" id="pillP2">P2: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="audit-acts">
+        <button type="button" class="btn-mk btn-mk--primary" id="copyPromptBtn">复制 AI 修复 Prompt</button>
+        <button type="button" class="btn-mk" id="copyShareBtn">复制体检结果分享</button>
+      </div>
+
+      <div class="findings-list" id="findingsList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: INTERACTIVE BEFORE VS AFTER LAB ==================== -->
+  <section id="compare" class="lab-section">
+    <div class="lab-head">
+      <div>
+        <h2 id="labTitle">同一需求 · 亲手点一遍 Before vs After</h2>
+        <p id="labSub">别只看静态截图：分别点开左右两侧的「更多操作」浮层、折叠策略和「保存」按钮，再打开 Break UI 压测与 0.25× 慢放亲身感受区别。</p>
+      </div>
+    </div>
+
+    <div class="lab-toolbar">
+      <button type="button" class="lab-toggle lab-toggle--stress" id="toggleBreak">💥 Break UI 压测（超长邮箱 + 实时数值）</button>
+      <button type="button" class="lab-toggle" id="toggleSlow">🐢 0.25× 慢放（观察缓动与锚点）</button>
+      <button type="button" class="lab-toggle" id="toggleReduce">♿ 模拟减弱动效</button>
+      <span class="lab-hint" id="labHint">提示：点两侧按钮，80ms 秒回接口测试防闪与宽跳</span>
+    </div>
+
+    <div class="lab-split">
+      <!-- LEFT: WITHOUT MOTIONKIT -->
+      <article class="lab-card">
+        <div class="lab-badge-row">
+          <span class="lab-pill lab-pill--bad" id="badLabel">Before · AI 默认输出</span>
+          <span style="font-size:12px;color:var(--danger);font-variant-numeric:tabular-nums;" id="badScoreTag">Lint: 37/100 (D)</span>
+        </div>
+
+        <div class="demo-modal demo-modal--bad">
+          <div class="demo-top">
+            <div>
+              <h3 id="badModalTitle">Webhook 回调配置</h3>
+              <p class="demo-sub" id="badModalSub">配置生产事件推送与失败重试策略</p>
+            </div>
+            <div class="pop-wrap">
+              <button type="button" class="pop-trigger" id="badPopBtn">更多 ▾</button>
+              <div class="pop-menu pop-menu--bad" id="badPopMenu" role="menu">
+                <button type="button" class="pop-item" data-act="test">发送测试事件</button>
+                <button type="button" class="pop-item" data-act="rotate">轮换签名密钥</button>
+                <button type="button" class="pop-item" data-act="logs">查看投递日志</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="owner-row owner-row--bad">
+            <span class="owner-avatar">A</span>
+            <div class="owner-info--bad">
+              <span class="owner-email--bad" id="badEmail">alex@acme.io</span>
+            </div>
+            <span class="owner-role">Owner</span>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <small id="badKpi1">P95 延迟</small>
+              <span class="kpi-val kpi-val--bad" id="badLatency">128 ms</span>
+            </div>
+            <div class="kpi-box">
+              <small id="badKpi2">本月用量</small>
+              <span class="kpi-val kpi-val--bad" id="badCost">$42.80</span>
+            </div>
+          </div>
+
+          <div class="acc-box">
+            <button type="button" class="acc-btn" id="badAccBtn" aria-expanded="false">
+              <span id="badAccTitle">高级重试策略（硬切无过渡）</span>
+              <span class="acc-chev">▾</span>
+            </button>
+            <div class="acc-body-bad" id="badAccBody">
+              指数退避：5s → 30s → 5m，连续失败 5 次自动暂停通道。
+            </div>
+          </div>
+
+          <div class="demo-foot">
+            <div class="bad-btn-group">
+              <button type="button" class="bad-cta" id="badSaveBtn">保存配置</button>
+              <button type="button" class="bad-danger" id="badDelBtn">删除通道</button>
+            </div>
+          </div>
+          <div class="demo-status is-bad" id="badStatus"></div>
+        </div>
+
+        <div class="diff-tags" id="badTags">
+          <span class="diff-tag diff-tag--bad">scale(0) + 600ms ease-in</span>
+          <span class="diff-tag diff-tag--bad">按钮宽跳 + 80ms 闪屏 + 可连点</span>
+          <span class="diff-tag diff-tag--bad">缺 min-w-0 溢出</span>
+          <span class="diff-tag diff-tag--bad">主按钮与删除等权紧挨</span>
+        </div>
+      </article>
+
+      <!-- RIGHT: WITH MOTIONKIT -->
+      <article class="lab-card lab-card--after">
+        <div class="lab-badge-row">
+          <span class="lab-pill lab-pill--good" id="goodLabel">After · MotionKit 工艺基线</span>
+          <span style="font-size:12px;color:var(--ok);font-variant-numeric:tabular-nums;" id="goodScoreTag">Lint: 100/100 (A+)</span>
+        </div>
+
+        <div class="demo-modal">
+          <div class="demo-top">
+            <div>
+              <h3 id="goodModalTitle">Webhook 回调配置</h3>
+              <p class="demo-sub" id="goodModalSub">配置生产事件推送与失败重试策略</p>
+            </div>
+            <div class="pop-wrap">
+              <button type="button" class="pop-trigger" id="goodPopBtn">更多 ▾</button>
+              <div class="pop-menu pop-menu--good" id="goodPopMenu" role="menu">
+                <button type="button" class="pop-item" data-act="test">发送测试事件</button>
+                <button type="button" class="pop-item" data-act="rotate">轮换签名密钥</button>
+                <button type="button" class="pop-item" data-act="logs">查看投递日志</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="owner-row">
+            <span class="owner-avatar" style="background:rgba(184,255,61,0.14);color:var(--accent);">A</span>
+            <div class="owner-info--good">
+              <span class="owner-email--good" id="goodEmail" title="alex@acme.io">alex@acme.io</span>
+            </div>
+            <span class="owner-role">Owner</span>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <small id="goodKpi1">P95 延迟</small>
+              <span class="kpi-val kpi-val--good" id="goodLatency">128 ms</span>
+            </div>
+            <div class="kpi-box">
+              <small id="goodKpi2">本月用量</small>
+              <span class="kpi-val kpi-val--good" id="goodCost">$42.80</span>
+            </div>
+          </div>
+
+          <div class="acc-box">
+            <button type="button" class="acc-btn" id="goodAccBtn" aria-expanded="false">
+              <span id="goodAccTitle">高级重试策略（Grid 0fr → 1fr）</span>
+              <span class="acc-chev">▾</span>
+            </button>
+            <div class="acc-grid" id="goodAccBody" inert>
+              <div class="acc-grid-inner">
+                <div class="acc-grid-pad" id="goodAccText">
+                  指数退避：5s → 30s → 5m，连续失败 5 次自动暂停通道。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-foot">
+            <button type="button" class="good-danger" id="goodDelBtn">删除通道</button>
+            <div class="good-actions">
+              <button type="button" class="state-save" id="goodSaveBtn">
+                <span data-s="idle" data-hidden="false" id="goodIdleLbl">保存配置</span>
+                <span data-s="loading" data-hidden="true"><i class="mini-spin" aria-hidden="true"></i><em style="font-style:normal;" id="goodLoadLbl">保存中</em></span>
+                <span data-s="done" data-hidden="true" id="goodDoneLbl">✓ 已保存</span>
+              </button>
+            </div>
+          </div>
+          <div class="demo-status is-good" id="goodStatus"></div>
+        </div>
+
+        <div class="diff-tags" id="goodTags">
+          <span class="diff-tag diff-tag--good">scale(0.95) + 180ms ease-out</span>
+          <span class="diff-tag diff-tag--good">grid 1/1 零宽跳 + 400ms 防闪</span>
+          <span class="diff-tag diff-tag--good">min-w-0 truncate</span>
+          <span class="diff-tag diff-tag--good">tabular-nums + reduce-safe</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <span>Motion Kit · MIT Open Source · Zero-Dependency UI Craft &amp; Motion Toolkit</span>
+    <span>
+      <a href="./index.html" id="footHome">首页</a> ·
+      <a href="./library.html" id="footLib">AI 灵感库 (69)</a> ·
+      <a href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </span>
+  </footer>
+</main>
+
+<script src="./motion-kit.global.js?v=69"></script>
+<script src="./i18n.js?v=69"></script>
+<script>
+(() => {
+  const LINT = window.MKLint;
+  const I18N_API = window.MK_I18N;
+  let lang = I18N_API ? I18N_API.getLang() : 'zh';
+
+  const PRESETS = {
+    'ai-tailwind': {
+      filename: 'WebhookModal.tsx',
+      code: [
+        'export function WebhookModal({ email }: { email: string }) {',
+        '  return (',
+        '    <div className="relative bg-gradient-to-r from-purple-600 to-blue-500 p-6 rounded-2xl">',
+        '      <div className="pointer-events-none absolute -top-10 rounded-full blur-3xl w-40 h-40" />',
+        '      <h1>Webhook Settings</h1>',
+        '      <h4>Owner Account</h4>',
+        '      <div className="flex items-center gap-3">',
+        '        <span className="flex-1 truncate text-sm">{email}</span>',
+        '        <span className="badge">Owner</span>',
+        '      </div>',
+        '      <div className="transition-all duration-700 ease-in scale-0">',
+        '        <button className="outline-none transition-all ease-linear animate-pulse">',
+        '          Save Changes',
+        '        </button>',
+        '      </div>',
+        '    </div>',
+        '  );',
+        '}',
+      ].join('\n'),
+    },
+    'legacy-wxss': {
+      filename: 'card.wxss',
+      code: [
+        '.coupon-card {',
+        '  transition: all 650ms ease-in;',
+        '  will-change: width, height, top, left;',
+        '  outline: none;',
+        '}',
+        '.coupon-card:hover {',
+        '  transform: translateY(-4px);',
+        '}',
+        '.coupon-popover {',
+        '  transform: scale(0);',
+        '  transition: height 320ms linear;',
+        '}',
+      ].join('\n'),
+    },
+    'clean-craft': {
+      filename: 'WebhookModal.tsx',
+      code: [
+        'export function WebhookModal({ email }: { email: string }) {',
+        '  return (',
+        '    <section className="rounded-xl border border-white/10 bg-zinc-950 p-6">',
+        '      <h1 className="text-lg font-semibold tracking-tight">Webhook Settings</h1>',
+        '      <h2 className="mt-1 text-sm text-zinc-400">Owner Account</h2>',
+        '      <div className="mt-4 flex items-center gap-3">',
+        '        <span className="flex-1 min-w-0 truncate text-sm">{email}</span>',
+        '        <span className="shrink-0 text-xs text-zinc-400">Owner</span>',
+        '      </div>',
+        '      <div className="mt-5 origin-top-right scale-95 opacity-0 transition-transform duration-200 ease-out motion-reduce:transition-none">',
+        '        <button className="outline-none focus-visible:ring-2 focus-visible:ring-lime-400 transition-colors duration-150 ease-out">',
+        '          Save Changes',
+        '        </button>',
+        '      </div>',
+        '    </section>',
+        '  );',
+        '}',
+      ].join('\n'),
+    },
+  };
+
+  const COPY = {
+    zh: {
+      navLib: 'AI 灵感库 (69)', navAudit: '在线体检', navWeb: 'Web 端', navMob: '移动端', langBtn: 'EN',
+      heroKicker: '✦ 12 条静态规则 · 0 后端纯本地运行 · 工艺评分 + 一键 AI 修复 Prompt',
+      heroTitle: '粘贴代码，1 秒做 <em>UI 工艺体检</em>。',
+      heroSub: '运行与 CLI（<code>motion-kit lint</code>）和 MCP（<code>audit_ui_code</code>）完全一致的零依赖引擎。直接粘贴 CSS / Tailwind / Vue / React / 小程序 WXSS，立刻拿到 0–100 工艺评分、逐行修复方案，以及可粘贴进 Cursor / Claude Code 的精准修复 Prompt。',
+      jumpAudit: '① 在线代码体检（12 条规则）',
+      jumpCompare: '② Before vs After 真机手感对比台 ↓',
+      edTitle: '源代码输入（本地实时审计，不上传服务器）',
+      p1: 'AI 默认弹窗 (Tailwind)', p2: '遗留样式 (CSS / WXSS)', p3: 'MotionKit 达标写法 (100 分)',
+      copyCli: '复制 CLI', copyPrompt: '复制 AI 修复 Prompt', copyShare: '复制体检结果分享',
+      copied: '✓ 已复制',
+      statusClean: '工艺达标 · 0 项阻塞或告警',
+      statusWarn: (n) => `发现 ${n} 项可优化细节`,
+      statusBad: (n) => `发现 ${n} 项工艺与动效缺陷`,
+      cleanHead: '✓ 100/100 · 通过全部 12 条 UI 工艺与动效规则',
+      cleanBody: '未检测到 transition: all、布局属性过渡、scale(0)、入场 ease-in、裸 :hover、缺 :focus-visible 或 AI 廉价模板套路。',
+      fixPrefix: '修复建议：',
+      labTitle: '同一需求 · 亲手点一遍 Before vs After',
+      labSub: '别只看静态截图：分别点开左右两侧的「更多」浮层、折叠策略和「保存」按钮，再打开 Break UI 压测与 0.25× 慢放亲身感受区别。',
+      btnBreak: '💥 Break UI 压测（超长邮箱 + 实时数值）',
+      btnSlow: '🐢 0.25× 慢放（观察缓动与锚点）',
+      btnReduce: '♿ 模拟减弱动效',
+      labHint: '提示：点两侧按钮，80ms 秒回接口测试防闪与宽跳',
+      badLabel: 'Before · AI 默认输出', goodLabel: 'After · MotionKit 工艺基线',
+      modalTitle: 'Webhook 回调配置', modalSub: '配置生产事件推送与失败重试策略',
+      moreBtn: '更多 ▾', kpi1: 'P95 延迟', kpi2: '本月用量',
+      badAcc: '高级重试策略（硬切无过渡）', goodAcc: '高级重试策略（Grid 0fr → 1fr）',
+      accText: '指数退避：5s → 30s → 5m，连续失败 5 次自动暂停通道。',
+      save: '保存配置', saving: '保存中', saved: '✓ 已保存', del: '删除通道',
+      badSaving: '正在提交保存配置...',
+      badSavedNote: (n) => `已提交（第 ${n} 次 · 80ms 瞬闪且未锁连点）`,
+      goodSavedNote: '✓ 已保存（400ms 防闪 + 零宽跳 + 防连点）',
+      popItems: { test: '发送测试事件', rotate: '轮换签名密钥', logs: '查看投递日志' },
+      badTags: ['scale(0) + 600ms ease-in', '按钮宽跳 + 80ms 闪屏 + 可连点', '缺 min-w-0 溢出', '主按钮与删除等权紧挨'],
+      goodTags: ['scale(0.95) + 180ms ease-out', 'grid 1/1 零宽跳 + 400ms 防闪', 'min-w-0 truncate', 'tabular-nums + reduce-safe'],
+      footHome: '首页', footLib: 'AI 灵感库 (69)',
+    },
+    en: {
+      navLib: 'Gallery (69)', navAudit: 'Audit Lab', navWeb: 'Web', navMob: 'Mobile', langBtn: '中文',
+      heroKicker: '✦ 12 Static Rules · 100% Local in Browser · Craft Score + 1-Click AI Fix Prompt',
+      heroTitle: 'Paste UI code, get a <em>Craft Score</em> in 1s.',
+      heroSub: 'Runs the exact same zero-dependency engine as <code>motion-kit lint</code> and MCP <code>audit_ui_code</code>. Paste CSS, Tailwind, Vue, React, or WXSS to inspect P0/P1/P2 findings, exact fixes, and a copy-ready Cursor / Claude Code fix prompt.',
+      jumpAudit: '① Live Code Auditor (12 Rules)',
+      jumpCompare: '② Interactive Before vs After Lab ↓',
+      edTitle: 'Source Code Input (runs locally, never uploaded)',
+      p1: 'AI Default Modal (Tailwind)', p2: 'Legacy CSS / WXSS', p3: 'MotionKit Clean (100/100)',
+      copyCli: 'Copy CLI', copyPrompt: 'Copy AI Fix Prompt', copyShare: 'Copy Share Summary',
+      copied: '✓ Copied',
+      statusClean: 'Ship-ready · 0 craft or motion defects',
+      statusWarn: (n) => `${n} polish issue(s) detected`,
+      statusBad: (n) => `${n} UI craft & motion defect(s) detected`,
+      cleanHead: '✓ 100/100 · Passed all 12 UI craft & motion checks',
+      cleanBody: 'Zero transition: all, layout transitions, scale(0), ease-in entrances, unscoped :hover, missing :focus-visible, or AI-slop tropes.',
+      fixPrefix: 'Fix: ',
+      labTitle: 'Same Prompt · Feel Before vs After Live',
+      labSub: 'Don’t just read bullets — click "More ▾", toggle the accordion, hit "Save", and turn on Break-UI stress test + 0.25× slow-mo to feel the physics difference firsthand.',
+      btnBreak: '💥 Break-UI Stress (Long Email + Live Ticks)',
+      btnSlow: '🐢 0.25× Slow-Mo (Inspect Easing & Origin)',
+      btnReduce: '♿ Simulate Reduced Motion',
+      labHint: 'Tip: click Save on both sides (simulates 80ms fast API)',
+      badLabel: 'Before · Raw AI Default', goodLabel: 'After · MotionKit Craft Baseline',
+      modalTitle: 'Webhook Endpoint Settings', modalSub: 'Manage production event delivery & retry policy',
+      moreBtn: 'More ▾', kpi1: 'P95 Latency', kpi2: 'Monthly Usage',
+      badAcc: 'Retry Policy (abrupt jump)', goodAcc: 'Retry Policy (Grid 0fr → 1fr)',
+      accText: 'Exponential backoff: 5s → 30s → 5m. Auto-pauses after 5 consecutive failures.',
+      save: 'Save Changes', saving: 'Saving', saved: '✓ Saved', del: 'Delete Endpoint',
+      badSaving: 'Saving webhook configuration...',
+      badSavedNote: (n) => `Submitted (#${n} · 80ms flash & no double-click lock)`,
+      goodSavedNote: '✓ Saved (400ms anti-flash · 0px width jump · locked)',
+      popItems: { test: 'Send test event', rotate: 'Rotate signing secret', logs: 'View delivery logs' },
+      badTags: ['scale(0) + 600ms ease-in', 'width jump + 80ms flash', 'missing min-w-0 overflow', 'equal-weight Delete beside Save'],
+      goodTags: ['scale(0.95) + 180ms ease-out', 'grid 1/1 + 400ms anti-flash', 'min-w-0 truncate', 'tabular-nums + reduce-safe'],
+      footHome: 'Home', footLib: 'Gallery (69)',
+    },
+  };
+  const T = () => COPY[lang] || COPY.zh;
+
+  const codeInput = document.getElementById('codeInput');
+  const fileSelect = document.getElementById('fileSelect');
+  const scoreVal = document.getElementById('scoreVal');
+  const scoreArc = document.getElementById('scoreArc');
+  const gradeBadge = document.getElementById('gradeBadge');
+  const scoreStatus = document.getElementById('scoreStatus');
+  const pillP0 = document.getElementById('pillP0');
+  const pillP1 = document.getElementById('pillP1');
+  const pillP2 = document.getElementById('pillP2');
+  const findingsList = document.getElementById('findingsList');
+
+  let lastResult = null;
+  let lastScore = null;
+  const RING_CIRC = 2 * Math.PI * 34;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    const orig = btn.textContent;
+    btn.textContent = T().copied;
+    btn.classList.add('is-copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('is-copied'); }, 1350);
+  }
+
+  function focusLine(lineNum) {
+    const lines = codeInput.value.split('\n');
+    let start = 0;
+    for (let i = 0; i < lineNum - 1 && i < lines.length; i++) start += lines[i].length + 1;
+    const end = start + (lines[lineNum - 1]?.length || 0);
+    codeInput.focus();
+    codeInput.setSelectionRange(start, end);
+  }
+
+  function runAudit() {
+    if (!LINT) return;
+    const res = LINT.lintSource(codeInput.value, { filename: fileSelect.value, lang });
+    const sc = LINT.scoreLintResults(res);
+    lastResult = res;
+    lastScore = sc;
+
+    scoreVal.textContent = String(sc.score);
+    const offset = RING_CIRC * (1 - sc.score / 100);
+    scoreArc.style.strokeDashoffset = offset.toFixed(2);
+    const color = sc.score >= 85 && sc.P0 === 0 ? '#b8ff3d' : (sc.score >= 60 ? '#fbbf24' : '#f87171');
+    scoreArc.style.stroke = color;
+    scoreVal.style.color = color;
+
+    gradeBadge.textContent = sc.grade;
+    gradeBadge.className = 'grade-badge' + (sc.score < 60 || sc.P0 > 0 ? ' is-bad' : (sc.score < 85 ? ' is-warn' : ''));
+
+    const t = T();
+    scoreStatus.textContent = sc.total === 0 ? t.statusClean : (sc.score >= 70 ? t.statusWarn(sc.total) : t.statusBad(sc.total));
+
+    pillP0.textContent = `P0: ${sc.P0}`;
+    pillP1.textContent = `P1: ${sc.P1}`;
+    pillP2.textContent = `P2: ${sc.P2}`;
+    pillP0.className = 'sev-pill' + (sc.P0 ? ' has-p0' : '');
+    pillP1.className = 'sev-pill' + (sc.P1 ? ' has-p1' : '');
+    pillP2.className = 'sev-pill' + (sc.P2 ? ' has-p2' : '');
+
+    if (!res.findings.length) {
+      findingsList.innerHTML = `<div class="clean-state"><strong>${esc(t.cleanHead)}</strong><p>${esc(t.cleanBody)}</p></div>`;
+      return;
+    }
+
+    findingsList.innerHTML = res.findings.map((f) => `
+      <button type="button" class="finding-card" data-line="${f.line}">
+        <div class="finding-top">
+          <span class="sev-tag sev-tag--${f.severity}">${f.severity}</span>
+          <span class="line-tag">L${f.line}</span>
+          <span class="rule-tag">${esc(f.rule)}</span>
+        </div>
+        <p class="finding-msg">${esc(f.message)}</p>
+        ${f.snippet ? `<div class="finding-snip">${esc(f.snippet)}</div>` : ''}
+        ${f.fix ? `<div class="finding-fix">${esc(t.fixPrefix + f.fix)}</div>` : ''}
+      </button>
+    `).join('');
+
+    findingsList.querySelectorAll('.finding-card').forEach((el) => {
+      el.onclick = () => focusLine(Number(el.dataset.line) || 1);
+    });
+  }
+
+  function loadPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    fileSelect.value = p.filename;
+    codeInput.value = p.code;
+    document.querySelectorAll('#presetRow .preset-pill').forEach((b) => {
+      b.classList.toggle('is-on', b.dataset.preset === key);
+    });
+    runAudit();
+  }
+
+  document.querySelectorAll('#presetRow .preset-pill').forEach((b) => {
+    b.onclick = () => loadPreset(b.dataset.preset);
+  });
+  codeInput.addEventListener('input', runAudit);
+  fileSelect.addEventListener('change', runAudit);
+
+  document.getElementById('copyCliBtn').onclick = (e) => {
+    copyText('npx github:wangjian-damon/motion-kit lint ./src --prompt', e.currentTarget);
+  };
+  document.getElementById('copyPromptBtn').onclick = (e) => {
+    if (!lastResult || !LINT) return;
+    copyText(LINT.generateFixPrompt(lastResult, { lang }), e.currentTarget);
+  };
+  document.getElementById('copyShareBtn').onclick = (e) => {
+    if (!lastScore) return;
+    const msg = lang === 'en'
+      ? `MotionKit UI Craft Audit (${fileSelect.value}): ${lastScore.score}/100 (${lastScore.grade}) · P0: ${lastScore.P0}, P1: ${lastScore.P1}, P2: ${lastScore.P2}\nAudit your UI in 1s (zero install): https://wangjian-damon.github.io/motion-kit/demo/audit.html`
+      : `MotionKit UI 工艺体检（${fileSelect.value}）：${lastScore.score}/100（${lastScore.grade}）· P0: ${lastScore.P0}, P1: ${lastScore.P1}, P2: ${lastScore.P2}\n零安装在线体检：https://wangjian-damon.github.io/motion-kit/demo/audit.html`;
+    copyText(msg, e.currentTarget);
+  };
+
+  /* ==================== SECTION 2: BEFORE VS AFTER INTERACTIONS ==================== */
+  const badPopBtn = document.getElementById('badPopBtn');
+  const badPopMenu = document.getElementById('badPopMenu');
+  const goodPopBtn = document.getElementById('goodPopBtn');
+  const goodPopMenu = document.getElementById('goodPopMenu');
+
+  badPopBtn.onclick = (e) => { e.stopPropagation(); badPopMenu.classList.toggle('is-open'); };
+  goodPopBtn.onclick = (e) => { e.stopPropagation(); goodPopMenu.classList.toggle('is-open'); };
+  document.addEventListener('click', () => {
+    badPopMenu.classList.remove('is-open');
+    goodPopMenu.classList.remove('is-open');
+  });
+
+  // Accordion
+  const badAccBtn = document.getElementById('badAccBtn');
+  const badAccBody = document.getElementById('badAccBody');
+  badAccBtn.onclick = () => {
+    const open = !badAccBody.classList.contains('is-open');
+    badAccBody.classList.toggle('is-open', open);
+    badAccBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  const goodAccBtn = document.getElementById('goodAccBtn');
+  const goodAccBody = document.getElementById('goodAccBody');
+  goodAccBtn.onclick = () => {
+    const open = !goodAccBody.classList.contains('is-open');
+    goodAccBody.classList.toggle('is-open', open);
+    goodAccBtn.setAttribute('aria-expanded', String(open));
+    goodAccBody.inert = !open;
+  };
+
+  // Save Button Comparison (simulates 80ms fast API response)
+  const badSaveBtn = document.getElementById('badSaveBtn');
+  const badStatus = document.getElementById('badStatus');
+  let badClicks = 0;
+  badSaveBtn.onclick = () => {
+    badClicks++;
+    const n = badClicks;
+    badSaveBtn.textContent = T().badSaving;
+    setTimeout(() => {
+      badSaveBtn.textContent = T().save;
+      badStatus.textContent = T().badSavedNote(n);
+    }, 80);
+  };
+
+  const goodSaveBtn = document.getElementById('goodSaveBtn');
+  const goodStatus = document.getElementById('goodStatus');
+  let goodBusy = false;
+  function setGoodState(st) {
+    goodSaveBtn.classList.toggle('is-done', st === 'done');
+    goodSaveBtn.querySelectorAll(':scope > span').forEach((sp) => {
+      sp.dataset.hidden = String(sp.dataset.s !== st);
+    });
+  }
+  goodSaveBtn.onclick = () => {
+    if (goodBusy) return;
+    goodBusy = true;
+    const t0 = performance.now();
+    setGoodState('loading');
+    setTimeout(() => {
+      const wait = Math.max(0, 400 - (performance.now() - t0));
+      setTimeout(() => {
+        setGoodState('done');
+        goodStatus.textContent = T().goodSavedNote;
+        setTimeout(() => {
+          setGoodState('idle');
+          goodBusy = false;
+        }, 1200);
+      }, wait);
+    }, 80);
+  };
+
+  // Lab Toolbar: Break-UI Stress, Slow-Mo, Reduced Motion
+  const toggleBreak = document.getElementById('toggleBreak');
+  const toggleSlow = document.getElementById('toggleSlow');
+  const toggleReduce = document.getElementById('toggleReduce');
+  const badEmail = document.getElementById('badEmail');
+  const goodEmail = document.getElementById('goodEmail');
+  const badLatency = document.getElementById('badLatency');
+  const goodLatency = document.getElementById('goodLatency');
+  const badCost = document.getElementById('badCost');
+  const goodCost = document.getElementById('goodCost');
+
+  let stressOn = false;
+  let tickTimer = 0;
+  const LONG_EMAIL = 'alexandra.constantine.enterprise-admin@acme-global-holdings.io';
+  const SHORT_EMAIL = 'alex@acme.io';
+  const SAMPLE_LAT = [118, 842, 91, 1409, 204, 77];
+  const SAMPLE_COST = [42.8, 128.45, 99.1, 100.05, 84.99, 114.2];
+  let tickIdx = 0;
+
+  toggleBreak.onclick = () => {
+    stressOn = !stressOn;
+    toggleBreak.classList.toggle('is-on', stressOn);
+    const mail = stressOn ? LONG_EMAIL : SHORT_EMAIL;
+    badEmail.textContent = mail;
+    goodEmail.textContent = mail;
+    goodEmail.title = mail;
+    clearInterval(tickTimer);
+    if (stressOn) {
+      tickTimer = setInterval(() => {
+        tickIdx = (tickIdx + 1) % SAMPLE_LAT.length;
+        const lat = `${SAMPLE_LAT[tickIdx]} ms`;
+        const cost = `$${SAMPLE_COST[tickIdx].toFixed(2)}`;
+        badLatency.textContent = lat;
+        goodLatency.textContent = lat;
+        badCost.textContent = cost;
+        goodCost.textContent = cost;
+      }, 750);
+    } else {
+      badLatency.textContent = '128 ms';
+      goodLatency.textContent = '128 ms';
+      badCost.textContent = '$42.80';
+      goodCost.textContent = '$42.80';
+    }
+  };
+
+  toggleSlow.onclick = () => {
+    const on = toggleSlow.classList.toggle('is-on');
+    document.documentElement.style.setProperty('--lab-slow', on ? '4' : '1');
+  };
+
+  toggleReduce.onclick = () => {
+    const on = toggleReduce.classList.toggle('is-on');
+    document.documentElement.classList.toggle('is-lab-reduce', on);
+  };
+
+  /* ==================== BILINGUAL SYNC ==================== */
+  function applyLang() {
+    lang = I18N_API ? I18N_API.getLang() : lang;
+    const t = T();
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.getElementById('navLib').textContent = t.navLib;
+    document.getElementById('navAudit').textContent = t.navAudit;
+    document.getElementById('navWeb').textContent = t.navWeb;
+    document.getElementById('navMob').textContent = t.navMob;
+    document.getElementById('langToggle').textContent = t.langBtn;
+    document.getElementById('heroKicker').textContent = t.heroKicker;
+    document.getElementById('heroTitle').innerHTML = t.heroTitle;
+    document.getElementById('heroSub').innerHTML = t.heroSub;
+    document.getElementById('jumpAudit').textContent = t.jumpAudit;
+    document.getElementById('jumpCompare').textContent = t.jumpCompare;
+    document.getElementById('edTitle').textContent = t.edTitle;
+    document.getElementById('pBtn1').textContent = t.p1;
+    document.getElementById('pBtn2').textContent = t.p2;
+    document.getElementById('pBtn3').textContent = t.p3;
+    document.getElementById('copyCliBtn').textContent = t.copyCli;
+    document.getElementById('copyPromptBtn').textContent = t.copyPrompt;
+    document.getElementById('copyShareBtn').textContent = t.copyShare;
+    document.getElementById('labTitle').textContent = t.labTitle;
+    document.getElementById('labSub').textContent = t.labSub;
+    toggleBreak.textContent = t.btnBreak;
+    toggleSlow.textContent = t.btnSlow;
+    toggleReduce.textContent = t.btnReduce;
+    document.getElementById('labHint').textContent = t.labHint;
+    document.getElementById('badLabel').textContent = t.badLabel;
+    document.getElementById('goodLabel').textContent = t.goodLabel;
+    document.getElementById('badModalTitle').textContent = t.modalTitle;
+    document.getElementById('goodModalTitle').textContent = t.modalTitle;
+    document.getElementById('badModalSub').textContent = t.modalSub;
+    document.getElementById('goodModalSub').textContent = t.modalSub;
+    badPopBtn.textContent = t.moreBtn;
+    goodPopBtn.textContent = t.moreBtn;
+    document.getElementById('badKpi1').textContent = t.kpi1;
+    document.getElementById('goodKpi1').textContent = t.kpi1;
+    document.getElementById('badKpi2').textContent = t.kpi2;
+    document.getElementById('goodKpi2').textContent = t.kpi2;
+    document.getElementById('badAccTitle').textContent = t.badAcc;
+    document.getElementById('goodAccTitle').textContent = t.goodAcc;
+    badAccBody.textContent = t.accText;
+    document.getElementById('goodAccText').textContent = t.accText;
+    badSaveBtn.textContent = t.save;
+    document.getElementById('badDelBtn').textContent = t.del;
+    document.getElementById('goodDelBtn').textContent = t.del;
+    document.getElementById('goodIdleLbl').textContent = t.save;
+    document.getElementById('goodLoadLbl').textContent = t.saving;
+    document.getElementById('goodDoneLbl').textContent = t.saved;
+    document.getElementById('footHome').textContent = t.footHome;
+    document.getElementById('footLib').textContent = t.footLib;
+    document.querySelectorAll('.pop-item').forEach((el) => {
+      const k = el.dataset.act;
+      if (k && t.popItems[k]) el.textContent = t.popItems[k];
+    });
+    document.getElementById('badTags').innerHTML = t.badTags
+      .map((s) => `<span class="diff-tag diff-tag--bad">${esc(s)}</span>`).join('');
+    document.getElementById('goodTags').innerHTML = t.goodTags
+      .map((s) => `<span class="diff-tag diff-tag--good">${esc(s)}</span>`).join('');
+    I18N_API?.syncLinks(document);
+    runAudit();
+  }
+
+  window.addEventListener('mk-lang-change', applyLang);
+  loadPreset('ai-tailwind');
+  applyLang();
+})();
+</script>
+</body>
+</html>

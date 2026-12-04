@@ -5,8 +5,9 @@
  * 任何外部开发者无需克隆仓库，直接一行安装或审计：
  *   npx github:wangjian-damon/motion-kit install             # 全局安装 Apply + Review 双 Skill
  *   npx github:wangjian-damon/motion-kit install --project   # 安装到当前项目的 .agents/skills/
- *   npx github:wangjian-damon/motion-kit lint ./src          # 静态扫描 P0/P1/P2 UI 工艺与动效问题
- *   npx github:wangjian-damon/motion-kit list                # 查看全部 66 张跨平台动效资产
+ *   npx github:wangjian-damon/motion-kit lint ./src          # 静态扫描 P0/P1/P2 UI 工艺与动效问题（含评分与修复建议）
+ *   npx github:wangjian-damon/motion-kit lint ./src --prompt # 直接生成可粘贴给 AI 的精准修复 Prompt
+ *   npx github:wangjian-damon/motion-kit list                # 查看全部 69 张跨平台动效资产
  *   npx github:wangjian-damon/motion-kit show bottom-sheet   # 直接输出去库化 AI 提示词
  *   npx github:wangjian-damon/motion-kit mcp                 # 启动内置零依赖 MCP Server
  *   npx github:wangjian-damon/motion-kit uninstall           # 卸载全局 Skill
@@ -17,7 +18,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMcpServer } from './mcp.mjs';
-import { lintSource, formatLintReport, SUPPORTED_EXTENSIONS } from '../src/lint.js';
+import {
+  lintSource,
+  scoreLintResults,
+  formatLintReport,
+  generateFixPrompt,
+  SUPPORTED_EXTENSIONS,
+} from '../src/lint.js';
 import { renderConsumerCardMarkdown, renderSkillIndexMarkdown } from '../src/consumer-card.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -74,8 +81,8 @@ MotionKit · UI 工艺基线、跨平台动效资产库与静态审计 CLI
 用法:
   motion-kit install             全局安装双 Skill（motion-kit-apply + motion-kit-review）到本机 AI Agent
                                  选项：--project（项目级） --link（软链本地库） --lang en|zh（默认英文消费卡）
-  motion-kit lint [path]         静态扫描 CSS/HTML/Vue/React/Tailwind 的 P0/P1/P2 UI 与动效问题
-                                 选项：--lang zh|en  --json  --strict（存在 P1 即返回非零退出码）
+  motion-kit lint [path]         静态扫描 CSS/WXSS/HTML/Vue/React/Tailwind 的 12 条 UI 与动效规则（含工艺评分）
+                                 选项：--lang zh|en  --prompt（输出 AI 修复 Prompt）  --json  --strict（存在 P1 返回非零退出码）
   motion-kit list                按六大性质列出全部跨平台动效资产
   motion-kit show <id>           输出指定效果的去库化 AI 提示词（默认英文，--lang zh 输出中文）
   motion-kit mcp                 启动零依赖内置 MCP Server（5 个工具：检索/规格/预设/工艺宪法/代码审计）
@@ -84,6 +91,7 @@ MotionKit · UI 工艺基线、跨平台动效资产库与静态审计 CLI
 快速示例:
   npx github:wangjian-damon/motion-kit install
   npx github:wangjian-damon/motion-kit lint ./src --lang zh
+  npx github:wangjian-damon/motion-kit lint ./src --prompt
   npx github:wangjian-damon/motion-kit mcp
   npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
 `);
@@ -180,7 +188,7 @@ function installSkill() {
   }
 
   console.log('\n安装完成！现在在任意前端项目中：');
-  console.log('  · motion-kit-apply  自动提供 UI 工艺与动效物理底线 + 66 张跨平台动效规格');
+  console.log('  · motion-kit-apply  自动提供 UI 工艺与动效物理底线 + 69 张跨平台动效规格');
   console.log('  · motion-kit-review 自动提供交付前 P0/P1/P2 审查、Break-UI 压测与静态 Lint 引导');
 }
 
@@ -237,6 +245,7 @@ function collectFiles(targetPath) {
 function runLint(targetArg) {
   const lang = flagValues['--lang'] || 'en';
   const asJson = flags.has('--json');
+  const asPrompt = flags.has('--prompt');
   const strict = flags.has('--strict');
 
   let files;
@@ -249,7 +258,11 @@ function runLint(targetArg) {
   }
 
   if (!files.length) {
-    console.log(lang === 'zh' ? '未找到可审计的前端文件（.css/.scss/.html/.vue/.jsx/.tsx/.svelte）。' : 'No supported frontend files found (.css/.scss/.html/.vue/.jsx/.tsx/.svelte).');
+    console.log(
+      lang === 'zh'
+        ? '未找到可审计的前端文件（.css/.scss/.wxss/.acss/.html/.vue/.jsx/.tsx/.svelte）。'
+        : 'No supported frontend files found (.css/.scss/.wxss/.acss/.html/.vue/.jsx/.tsx/.svelte).',
+    );
     return;
   }
 
@@ -260,17 +273,10 @@ function runLint(targetArg) {
   });
 
   if (asJson) {
-    const totals = results.reduce(
-      (acc, r) => ({
-        files: acc.files + 1,
-        total: acc.total + r.summary.total,
-        P0: acc.P0 + r.summary.P0,
-        P1: acc.P1 + r.summary.P1,
-        P2: acc.P2 + r.summary.P2,
-      }),
-      { files: 0, total: 0, P0: 0, P1: 0, P2: 0 },
-    );
-    console.log(JSON.stringify({ summary: totals, results: results.filter((r) => r.findings.length) }, null, 2));
+    const summary = scoreLintResults(results);
+    console.log(JSON.stringify({ summary, results: results.filter((r) => r.findings.length) }, null, 2));
+  } else if (asPrompt) {
+    console.log(generateFixPrompt(results, { lang }));
   } else {
     console.log(formatLintReport(results, { lang }));
   }

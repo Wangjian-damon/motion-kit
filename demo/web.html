@@ -265,6 +265,10 @@
     border-color: rgba(184,255,61,0.45);
     background: rgba(184,255,61,0.04);
   }
+  .field input:focus-visible, .field textarea:focus-visible {
+    outline: 2px solid rgba(184, 255, 61, 0.4);
+    outline-offset: 2px;
+  }
   /* 焦点下划线：只用 transform 动，不触发重排 */
   .field::after {
     content: '';
@@ -531,6 +535,7 @@
       <a href="./fun.html" class="nav-fun">好玩的</a>
       <a href="./3d.html" class="nav-3d">3D</a>
       <a href="./mobile.html">移动端</a>
+      <a href="./audit.html">在线体检</a>
       <a href="./library.html" style="color:var(--accent)">AI 资产库</a>
     </nav>
     <div style="display:flex;align-items:center;gap:8px;">
@@ -1172,7 +1177,7 @@
 </main>
 
 <script src="../vendor/vue.global.prod.js"></script>
-<script src="./motion-kit.global.js"></script>
+<script src="./motion-kit.global.js?v=69"></script>
 <script>
   const { createApp, ref, reactive, onMounted, nextTick } = Vue;
 
@@ -1200,7 +1205,7 @@
       let stackSeq = 2;
       const stackToasts = ref([
         { id: 1, title: '已同步到云端', desc: '悬停可展开，横向轻甩可关闭' },
-        { id: 2, title: '编译完成 · 24 张资产卡', desc: '' },
+        { id: 2, title: '编译完成 · 69 张资产卡', desc: '' },
       ]);
       const pushStackToast = (tall) => {
         const id = ++stackSeq;
@@ -1331,8 +1336,8 @@
   app.use(MotionKit);
   app.mount('#app');
 </script>
-<script src="./i18n.js?v=2"></script>
-<script src="./registry.data.js"></script>
+<script src="./i18n.js?v=69"></script>
+<script src="./registry.data.js?v=69"></script>
 <script src="./asset-inspector.js?v=2"></script>
 </body>
 </html>

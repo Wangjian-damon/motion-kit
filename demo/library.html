@@ -127,6 +127,7 @@
     transition: border-color var(--mk-dur-1) var(--mk-ease-out);
   }
   .search:focus { border-color: rgba(184, 255, 61, 0.5); }
+  .search:focus-visible { outline: 2px solid rgba(184, 255, 61, 0.45); outline-offset: 2px; }
   .search::placeholder { color: var(--muted); }
 
   .chip {
@@ -528,6 +529,7 @@
     <a class="brand" href="./index.html" id="navBrand"><span class="brand-dot"></span>Motion Kit · AI 动效灵感库</a>
     <nav class="nav">
       <a href="./library.html" class="is-cur" data-i18n="nav_lib">灵感库</a>
+      <a href="./audit.html" data-i18n="nav_audit">在线体检</a>
       <a href="./web.html" data-i18n="nav_web">Web 端</a>
       <a href="./mobile.html" data-i18n="nav_mob">移动端</a>
       <a href="./fun.html" data-i18n="nav_fun">好玩的</a>
@@ -592,10 +594,10 @@
   </div>
 </div>
 
-<script src="./motion-kit.global.js"></script>
-<script src="./registry.data.js"></script>
-<script src="./card-previews.js?v=2"></script>
-<script src="./i18n.js?v=2"></script>
+<script src="./motion-kit.global.js?v=69"></script>
+<script src="./registry.data.js?v=69"></script>
+<script src="./card-previews.js?v=69"></script>
+<script src="./i18n.js?v=69"></script>
 <script>
 (() => {
   const reg = window.__MK_REGISTRY__;
@@ -678,6 +680,9 @@
     'shader-dna': './3d.html',
     'holo-card': './3d.html',
     'card-deck': './3d.html',
+    'accordion': './audit.html#compare',
+    'anchor-popover': './audit.html#compare',
+    'number-flow': './audit.html#compare',
   };
   const PRESETS = [
     { name: 'AI 原生对话交互套件 (5)', en: 'AI Chat & Voice Pack (5)', ids: ['ai-stream', 'voice-wave', 'dynamic-pill', 'shader-orb', 'fluid-height'] },
@@ -716,7 +721,8 @@
   const NATURE_EN = { '全部': 'All', '反馈': 'Feedback', '连续': 'Continuity', '方向': 'Direction', '权重': 'Weight', '材质': 'Material', '节奏': 'Rhythm' };
   const SCENARIOS = [
     { key: 'all', zh: '✦ 全部灵感', en: '✦ All Specs', ids: null },
-    { key: 'featured', zh: '🔥 编辑精选', en: '🔥 Featured', ids: ['shader-metaballs', 'shader-globe', 'shader-torus', 'shader-dna', 'shader-orb', 'refraction', 'holo-card', 'card-deck', 'flip-clock', 'book-3d', 'ai-stream', 'dynamic-pill'] },
+    { key: 'product', zh: '⚡ 高频产品交互', en: '⚡ Product Core', ids: ['state-button', 'toast-stack', 'accordion', 'anchor-popover', 'number-flow', 'tooltip-group', 'fluid-height', 'dynamic-pill', 'scroll-fade', 'bottom-sheet', 'snap-sheet', 'swipe', 'pull-refresh', 'shared-element', 'ai-stream'] },
+    { key: 'featured', zh: '🔥 编辑精选', en: '🔥 Featured', ids: ['state-button', 'number-flow', 'ai-stream', 'refraction', 'shader-metaballs', 'shader-globe', 'shader-torus', 'shader-dna', 'shader-orb', 'holo-card', 'card-deck', 'dynamic-pill'] },
     { key: 'hero', zh: '✨ Hero 主视觉', en: '✨ Hero & Shaders', ids: ['shader-aurora', 'shader-torus', 'shader-particles', 'shader-globe', 'shader-terrain', 'shader-metaballs', 'shader-dna', 'shader-ripple', 'border-run', 'tunnel', 'sphere', 'split'] },
     { key: 'ai', zh: '🤖 AI 产品交互', en: '🤖 AI Interfaces', ids: ['ai-stream', 'voice-wave', 'dynamic-pill', 'shader-orb', 'fluid-height', 'state-button', 'tooltip-group', 'scramble', 'toast-stack'] },
     { key: '3d', zh: '🧊 3D 与空间', en: '🧊 3D & Spatial', ids: ['shader-metaballs', 'shader-dna', 'shader-globe', 'shader-terrain', 'shader-torus', 'shader-particles', 'holo-card', 'card-deck', 'flip-clock', 'book-3d', 'coverflow', 'bar-3d', 'ring', 'depth', 'sphere', 'cube', 'fan', 'orbit', 'fold', 'tunnel'] },
@@ -736,7 +742,7 @@
   const I18N = {
     zh: {
       brand: 'Motion Kit · AI 动效灵感库',
-      nav_lib: '灵感库', nav_web: 'Web 端', nav_mob: '移动端', nav_fun: '好玩的',
+      nav_lib: '灵感库', nav_audit: '在线体检', nav_web: 'Web 端', nav_mob: '移动端', nav_fun: '好玩的',
       heroTitle: '把动效抽成 <em>Prompt 与 Skill</em>，<br />在任意技术栈零幻觉复现。',
       heroDesc: '按真实使用场景逛动效灵感，每张卡自带零依赖可交互预览台；点一下即可复制去库化 Prompt、Skill 或 Cursor <code>.mdc</code>，或一行安装到你的 AI Agent 全机自动复用。',
       installLabel: '✦ 开源一行安装（无需克隆，全机 Agent 自动取用）：',
@@ -754,7 +760,7 @@
     },
     en: {
       brand: 'Motion Kit · AI Motion Gallery',
-      nav_lib: 'Gallery', nav_web: 'Web', nav_mob: 'Mobile', nav_fun: 'Fun',
+      nav_lib: 'Gallery', nav_audit: 'Audit Lab', nav_web: 'Web', nav_mob: 'Mobile', nav_fun: 'Fun',
       heroTitle: 'Turn UI motion into <em>Prompts &amp; Skills</em><br />for any stack, zero runtime lock-in.',
       heroDesc: 'Browse 69 live, zero-dependency motion &amp; native WebGL 3D inspirations by use-case. Copy clean Prompt, Skill, or Cursor <code>.mdc</code> in 1 click — or install once for all your AI coding agents.',
       installLabel: '✦ 1-Command Agent Skill Install (Cursor / Claude Code / Antigravity):',
@@ -781,6 +787,7 @@
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
     document.getElementById('navBrand').innerHTML = `<span class="brand-dot"></span>${t.brand}`;
     document.querySelector('[data-i18n="nav_lib"]').textContent = t.nav_lib;
+    document.querySelector('[data-i18n="nav_audit"]').textContent = t.nav_audit;
     document.querySelector('[data-i18n="nav_web"]').textContent = t.nav_web;
     document.querySelector('[data-i18n="nav_mob"]').textContent = t.nav_mob;
     document.querySelector('[data-i18n="nav_fun"]').textContent = t.nav_fun;

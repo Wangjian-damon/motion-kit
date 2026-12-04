@@ -25,7 +25,7 @@ import { nextAccordionState, placeAnchored, tokenizeNumber, diffNumberFlow } fro
 import fs from 'node:fs';
 import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, renderSkillIndexMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
 import { handleMcpMessage, formatParametricOverride } from '../bin/mcp.mjs';
-import { lintSource, formatLintReport, getUiCraftBaseline } from '../src/lint.js';
+import { lintSource, scoreLintResults, formatLintReport, generateFixPrompt, getUiCraftBaseline } from '../src/lint.js';
 
 let pass = 0;
 const t = (name, fn) => {
@@ -1372,6 +1372,18 @@ t('MCP Server：initialize / tools/list / search / get(含自定义调参注入)
   }, registry);
   const auditText = auditBad.result.content[0].text;
   assert.ok(auditText.includes('no-unscoped-hover') && auditText.includes('no-transition-all') && auditText.includes('no-scale-zero'));
+  assert.ok(auditText.includes('Craft Score'));
+
+  const auditPrompt = handleMcpMessage({
+    jsonrpc: '2.0',
+    id: 531,
+    method: 'tools/call',
+    params: { name: 'audit_ui_code', arguments: { filename: 'Modal.css', code: '.modal { transition: all 600ms linear; outline: none; }', asFixPrompt: true } },
+  }, registry);
+  const promptText = auditPrompt.result.content[0].text;
+  assert.ok(promptText.includes('no-transition-all') && promptText.includes('no-linear-ui-motion') && promptText.includes('no-outline-none'));
+  assert.equal(/[\u4e00-\u9fff]/.test(promptText), false, 'MCP 默认英文修复 Prompt 不应含中文');
+  assert.equal(PRIVATE_ID_RE.test(promptText), false, 'MCP 修复 Prompt 不应泄露私有标识');
 
   const auditEmpty = handleMcpMessage({ jsonrpc: '2.0', id: 54, method: 'tools/call', params: { name: 'audit_ui_code', arguments: { code: '   ' } } }, registry);
   assert.equal(auditEmpty.result.isError, true);
@@ -1450,7 +1462,52 @@ t('lintSource(React/Vue/Tailwind)：捕获截断缺 min-w-0、AI 套路、跳级
   const hoverFinding = res.findings.find((f) => f.rule === 'no-unscoped-hover');
   assert.ok(hoverFinding && hoverFinding.line === 13, `Vue <style> 行号应为 13，实际 ${hoverFinding?.line}`);
   const report = formatLintReport(res, { lang: 'zh' });
-  assert.ok(report.includes('Card.vue') && report.includes('P1'));
+  assert.ok(report.includes('Card.vue') && report.includes('P1') && report.includes('工艺评分'));
+});
+
+t('lintSource(12规则扩展)：捕获 linear/outline-none/will-change、支持 .wxss 且不误报 linear() 弹簧与 <script> 文本', () => {
+  const wxss = [
+    '.card {',
+    '  transition: transform 240ms linear;',
+    '  will-change: width, height, top, left;',
+    '  outline: none;',
+    '}',
+  ].join('\n');
+  const res = lintSource(wxss, { filename: 'card.wxss' });
+  const rules = new Set(res.findings.map((f) => f.rule));
+  assert.ok(rules.has('no-linear-ui-motion'));
+  assert.ok(rules.has('no-will-change-abuse'));
+  assert.ok(rules.has('no-outline-none'));
+  assert.ok(res.findings.every((f) => typeof f.fix === 'string' && f.fix.length > 10));
+
+  const sc = scoreLintResults(res);
+  assert.ok(sc.score < 70 && ['C', 'D'].includes(sc.grade), `高缺陷文件评分应较低，实际 ${sc.score} (${sc.grade})`);
+
+  const fixEn = generateFixPrompt(res, { lang: 'en' });
+  assert.equal(/[\u4e00-\u9fff]/.test(fixEn), false, '英文修复 Prompt 不应含中文');
+  assert.equal(PRIVATE_ID_RE.test(fixEn), false, '英文修复 Prompt 不应泄露私有标识');
+  assert.ok(fixEn.includes('card.wxss') && fixEn.includes('no-outline-none'));
+
+  const fixZh = generateFixPrompt(res, { lang: 'zh' });
+  assert.ok(fixZh.includes('card.wxss') && fixZh.includes('工艺评分'));
+
+  // 合法写法零误报：CSS linear() 弹簧、60ms 指针跟手、focus-visible 替代、以及 HTML <script> 里的字符串
+  const cleanHtml = [
+    '<button class="outline-none focus-visible:ring-2 transition-colors ease-out duration-150">OK</button>',
+    '<style>',
+    '.spring { transition: transform 320ms linear(0, 0.9, 1); will-change: transform; }',
+    '.track { transition: transform 60ms linear; }',
+    '.btn { outline: none; }',
+    '.btn:focus-visible { outline: 2px solid #b8ff3d; }',
+    '@media (prefers-reduced-motion: reduce) { .spring, .track { transition-duration: 1ms; } }',
+    '</style>',
+    '<script>const sample = `<div class="transition-all scale-0 ease-linear outline-none"></div>`;</script>',
+  ].join('\n');
+  const cleanRes = lintSource(cleanHtml, { filename: 'Safe.vue' });
+  assert.equal(cleanRes.findings.length, 0, JSON.stringify(cleanRes.findings));
+  const cleanSc = scoreLintResults(cleanRes);
+  assert.equal(cleanSc.score, 100);
+  assert.equal(cleanSc.grade, 'A+');
 });
 
 t('对外双 Skill（apply & review）与 Craft Baseline 均零私有标识泄露', () => {

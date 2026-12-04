@@ -61,46 +61,85 @@ export const LINT_RULES = {
     severity: 'P1',
     en: 'Avoid `transition: all` / `transition-all`; explicitly transition compositor properties (`transform`, `opacity`) or `colors`.',
     zh: '避免使用 `transition: all` / `transition-all`，请显式指定 `transform`、`opacity` 或 `colors` 等属性。',
+    fix_en: 'Replace with `transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out` (or Tailwind `transition-transform` / `transition-colors`).',
+    fix_zh: '改为显式属性过渡，例如 `transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out`（或 Tailwind `transition-transform` / `transition-colors`）。',
   },
   'no-layout-transition': {
     severity: 'P1',
     en: 'Avoid transitioning layout properties (`width/height/top/left/margin/padding`); use `transform` or `grid-template-rows` instead.',
     zh: '禁止直接过渡布局属性（`width/height/top/left/margin/padding`），请改用 `transform` 或 `grid-template-rows`。',
+    fix_en: 'Use `transform: translate3d(...)` / `scaleX(...)`, or `grid-template-rows: 0fr -> 1fr` with `min-height: 0` for height collapse.',
+    fix_zh: '位移/进度改用 `transform: translate3d(...)` / `scaleX(...)`，折叠展开改用 `grid-template-rows: 0fr -> 1fr` 配内层 `min-height: 0`。',
   },
   'no-scale-zero': {
     severity: 'P1',
     en: 'Avoid starting modals/popovers from `scale(0)` / `scale-0`; start from `scale(0.95)` + `opacity: 0` anchored to the trigger.',
     zh: '弹窗与浮层避免从 `scale(0)` / `scale-0` 起步，应从 `scale(0.95)` + `opacity: 0` 并对齐触发锚点过渡。',
+    fix_en: 'Start from `transform: scale(0.95); opacity: 0;` (Tailwind `scale-95 opacity-0`) and align `transform-origin` to the trigger.',
+    fix_zh: '改为 `transform: scale(0.95); opacity: 0;`（Tailwind `scale-95 opacity-0`），并将 `transform-origin` 对齐触发元素。',
   },
   'no-ease-in-enter': {
     severity: 'P1',
     en: 'Avoid `ease-in` on non-exit UI animations; use `ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`) for entrances.',
     zh: '入场/交互动画不要使用 `ease-in`，应改用 `ease-out`（推荐 `cubic-bezier(0.22, 1, 0.36, 1)`）。',
+    fix_en: 'Switch easing to `cubic-bezier(0.22, 1, 0.36, 1)` or Tailwind `ease-out`.',
+    fix_zh: '改为 `cubic-bezier(0.22, 1, 0.36, 1)` 或 Tailwind `ease-out`。',
+  },
+  'no-linear-ui-motion': {
+    severity: 'P1',
+    en: 'Avoid `linear` / `ease-linear` on discrete UI transitions; linear motion feels robotic outside continuous spinners/progress.',
+    zh: '常规 UI 状态切换不要使用 `linear` / `ease-linear`，线性速度显得机械生硬（仅限持续旋转或滚动跟手）。',
+    fix_en: 'Use `cubic-bezier(0.22, 1, 0.36, 1)` (`ease-out`) for entrances or `cubic-bezier(0.65, 0, 0.35, 1)` (`ease-in-out`) for on-screen moves.',
+    fix_zh: '入场/反馈改用 `cubic-bezier(0.22, 1, 0.36, 1)`（`ease-out`），屏内位移改用 `ease-in-out`。',
   },
   'no-unscoped-hover': {
     severity: 'P1',
     en: 'Wrap `:hover` rules inside `@media (hover: hover)` so touch devices do not suffer sticky hover states.',
     zh: '裸写的 `:hover` 在触屏（尤其 iOS）上会粘滞残留，请包裹在 `@media (hover: hover)` 内。',
+    fix_en: 'Wrap the hover rule in `@media (hover: hover) { ... }`.',
+    fix_zh: '将 `:hover` 规则包裹进 `@media (hover: hover) { ... }`。',
+  },
+  'no-outline-none': {
+    severity: 'P1',
+    en: 'Removing `outline` (`outline: none` / `outline-none`) without a visible `:focus-visible` indicator breaks keyboard navigation.',
+    zh: '移除焦点轮廓（`outline: none` / `outline-none`）却未提供 `:focus-visible` 替代态，会破坏键盘导航可访问性。',
+    fix_en: 'Add a clear `:focus-visible` ring (e.g. `focus-visible:ring-2 focus-visible:ring-offset-2` or `:focus-visible { outline: 2px solid ...; outline-offset: 2px; }`).',
+    fix_zh: '补齐可见的 `:focus-visible` 焦点环（如 Tailwind `focus-visible:ring-2 focus-visible:ring-offset-2` 或 CSS `:focus-visible { outline: 2px solid ...; outline-offset: 2px; }`）。',
   },
   'require-reduced-motion': {
     severity: 'P0',
     en: 'File defines motion/animations without `prefers-reduced-motion` (or `motion-reduce:`) fallback.',
     zh: '文件定义了动效/动画，但缺少 `prefers-reduced-motion`（或 `motion-reduce:`）降级处理。',
+    fix_en: 'Add `@media (prefers-reduced-motion: reduce) { ... }` (or Tailwind `motion-reduce:transition-none` / `motion-reduce:animate-none`).',
+    fix_zh: '补充 `@media (prefers-reduced-motion: reduce) { ... }`（或 Tailwind `motion-reduce:transition-none` / `motion-reduce:animate-none`）。',
   },
   'max-ui-duration': {
     severity: 'P2',
     en: 'Routine UI transition exceeds 450ms; keep micro-interactions 150-200ms and panels/modals 200-380ms.',
     zh: '常规 UI `transition` 时长超过 450ms；微交互建议 150–200ms，弹窗/抽屉建议 200–380ms。',
+    fix_en: 'Tighten duration to 160–240ms for controls/popovers or <= 380ms for panels/drawers.',
+    fix_zh: '将时长压缩到控件/浮层 160–240ms、面板/抽屉不超过 380ms。',
   },
   'truncate-needs-min-w-0': {
     severity: 'P1',
     en: 'Flex/grid item uses `truncate` / `text-ellipsis` without `min-w-0`, which silently breaks text truncation.',
     zh: 'Flex/Grid 子项使用了 `truncate` / `text-ellipsis` 但缺少 `min-w-0`，会导致截断静默失效。',
+    fix_en: 'Add `min-w-0` (`min-width: 0`) on the flex/grid child so ellipsis truncation actually activates.',
+    fix_zh: '在对应的 Flex/Grid 子项上补上 `min-w-0`（`min-width: 0`），避免超长文本撑破容器。',
+  },
+  'no-will-change-abuse': {
+    severity: 'P2',
+    en: 'Avoid `will-change: all`, layout properties in `will-change`, or listing 4+ properties permanently (wastes GPU memory).',
+    zh: '避免使用 `will-change: all`、对布局属性设 `will-change` 或同时常驻 4 个以上属性（浪费显存）。',
+    fix_en: 'Restrict `will-change` to `transform` / `opacity` only during active motion and reset to `auto` when settled.',
+    fix_zh: '仅在运动瞬间限定 `will-change: transform` / `opacity`，静止后恢复 `auto`。',
   },
   'anti-slop-patterns': {
     severity: 'P2',
     en: 'Detected generic AI-slop pattern (cliché purple-blue gradient, decorative blur-3xl glow blob, or skipped heading level).',
     zh: '检测到典型 AI 廉价模板套路（紫蓝渐变、装饰性 blur-3xl 光斑或跳级标题层级）。',
+    fix_en: 'Use neutral surfaces with a restrained single accent, remove decorative glow blobs, and keep heading levels sequential (h1 -> h2 -> h3).',
+    fix_zh: '改用中性底色配克制的单一强调色，移除无意义装饰光斑，并保持标题层级连续（h1 -> h2 -> h3）。',
   },
 };
 
@@ -108,6 +147,8 @@ export const SUPPORTED_EXTENSIONS = new Set([
   '.css',
   '.scss',
   '.less',
+  '.wxss',
+  '.acss',
   '.html',
   '.htm',
   '.vue',
@@ -117,6 +158,7 @@ export const SUPPORTED_EXTENSIONS = new Set([
 ]);
 
 const EXIT_HINT_RE = /\b(?:leave|exit|close|closing|out|hide|collapse|dismiss)\b|is-closing/i;
+const CONTINUOUS_MOTION_HINT_RE = /progress|spin|spinner|marquee|ticker|scrub|dock|scroll|track|bar|loader|ring|wave|orbit|tunnel/i;
 
 function blankPreserveNewlines(str) {
   return str.replace(/[^\r\n]/g, ' ');
@@ -236,7 +278,7 @@ function splitTopLevelCommas(str) {
 
 function detectMode(filename, code) {
   const ext = (filename || '').toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || '';
-  if (ext === '.css' || ext === '.scss' || ext === '.less') return 'css';
+  if (ext === '.css' || ext === '.scss' || ext === '.less' || ext === '.wxss' || ext === '.acss') return 'css';
   if (ext === '.vue' || ext === '.html' || ext === '.htm' || ext === '.svelte') return 'html-sfc';
   if (ext === '.jsx' || ext === '.tsx' || ext === '.js' || ext === '.ts') return 'jsx';
   // Heuristic when no filename is passed (e.g. MCP snippet)
@@ -257,7 +299,7 @@ function extractStyleBlocks(code) {
   return blocks;
 }
 
-function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, addFinding) {
+function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, fullFileHasFocusVisible, addFinding) {
   const css = stripCommentsPreserveLines(cssRaw, true);
 
   let hasMotion = false;
@@ -324,6 +366,41 @@ function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, ad
       !EXIT_HINT_RE.test(val)
     ) {
       addFinding('no-ease-in-enter', line, `${prop}: ${val}`);
+    }
+
+    // Rule: no-linear-ui-motion (bare `linear` on UI transition; ignores CSS `linear(...)` spring functions and <=80ms pointer tracking)
+    if (
+      (prop === 'transition' || prop === 'transition-timing-function') &&
+      /(?<![-\w])linear(?![-\w(])/i.test(val) &&
+      !CONTINUOUS_MOTION_HINT_RE.test(enclosing)
+    ) {
+      const cleaned = val.replace(/[a-zA-Z_-]+\([^)]*\)/g, ' ');
+      const durMatch = cleaned.match(/(\d+(?:\.\d+)?)(ms|s)\b/i);
+      const ms = durMatch ? parseDurationToMs(durMatch[1], durMatch[2]) : Infinity;
+      if (ms > 80) {
+        addFinding('no-linear-ui-motion', line, `${prop}: ${val}`);
+      }
+    }
+
+    // Rule: no-outline-none (outline: none / 0 without :focus-visible replacement in file)
+    if (
+      prop === 'outline' &&
+      /^(?:none|0(?:px)?)(?:\s*!important)?$/i.test(val) &&
+      !/:focus:not\(:focus-visible\)/i.test(enclosing) &&
+      !fullFileHasFocusVisible
+    ) {
+      addFinding('no-outline-none', line, `${prop}: ${val}`);
+    }
+
+    // Rule: no-will-change-abuse (will-change: all, layout properties, or 4+ properties permanently)
+    if (prop === 'will-change') {
+      const props = val.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      const hasBadProp = props.some((p) =>
+        /^(?:all|width|height|top|left|right|bottom|margin|padding|box-shadow)$/.test(p),
+      );
+      if (hasBadProp || props.length >= 4) {
+        addFinding('no-will-change-abuse', line, `${prop}: ${val}`);
+      }
     }
 
     // Rule: no-scale-zero (uniform scale(0) only — ignores scaleX(0)/scaleY(0))
@@ -415,8 +492,10 @@ function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, ad
 
 function lintMarkup(codeRaw, rawLines, addFinding) {
   const code = stripCommentsPreserveLines(codeRaw, false);
-  // Remove <style> blocks so CSS isn't double-scanned as markup
-  const markup = code.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (m) => blankPreserveNewlines(m));
+  // Remove <style> and <script> blocks in HTML/Vue/Svelte SFCs so embedded CSS/JS strings aren't scanned as markup
+  const markup = code
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (m) => blankPreserveNewlines(m))
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => blankPreserveNewlines(m));
 
   // Scan class / className attribute values
   const classAttrRe = /\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\})/g;
@@ -437,6 +516,14 @@ function lintMarkup(codeRaw, rawLines, addFinding) {
 
     if (/\bease-in\b(?!-out)/.test(cls) && !EXIT_HINT_RE.test(cls) && !EXIT_HINT_RE.test(rawLines[line - 1] || '')) {
       addFinding('no-ease-in-enter', line, 'ease-in');
+    }
+
+    if (/\bease-linear\b/.test(cls) && !/\banimate-/.test(cls) && !CONTINUOUS_MOTION_HINT_RE.test(cls)) {
+      addFinding('no-linear-ui-motion', line, 'ease-linear');
+    }
+
+    if (/(?:^|\s)(?:focus:)?outline-none(?=\s|$)/.test(cls) && !/\bfocus-visible:(?:ring|outline|border|shadow)/.test(cls)) {
+      addFinding('no-outline-none', line, 'outline-none without focus-visible:');
     }
 
     const durMatch = cls.match(/\bduration-(?:(500|700|1000)|\[(\d+(?:\.\d+)?)(ms|s)\])\b/);
@@ -511,14 +598,16 @@ export function lintSource(code, { filename = '', lang = 'en' } = {}) {
       severity: severityOverride || meta.severity,
       line,
       message: useZh ? meta.zh : meta.en,
+      fix: useZh ? meta.fix_zh : meta.fix_en,
       snippet: String(snippet || '').trim().replace(/\s+/g, ' ').slice(0, 96),
     });
   };
 
   const fileHasReducedMotion = /prefers-reduced-motion|motion-reduce:/i.test(code);
+  const fileHasFocusVisible = /:focus-visible\b/i.test(code);
 
   if (mode === 'css') {
-    const res = lintCssBlock(code, 0, rawLines, fileHasReducedMotion, addFinding);
+    const res = lintCssBlock(code, 0, rawLines, fileHasReducedMotion, fileHasFocusVisible, addFinding);
     if (res.hasMotion && !fileHasReducedMotion) {
       addFinding(
         'require-reduced-motion',
@@ -534,7 +623,7 @@ export function lintSource(code, { filename = '', lang = 'en' } = {}) {
       let firstLine = 0;
       let anyKeyframes = false;
       for (const b of blocks) {
-        const res = lintCssBlock(b.css, b.lineOffset, rawLines, fileHasReducedMotion, addFinding);
+        const res = lintCssBlock(b.css, b.lineOffset, rawLines, fileHasReducedMotion, fileHasFocusVisible, addFinding);
         if (res.hasMotion) {
           anyMotion = true;
           if (!firstLine) firstLine = res.firstMotionLine;
@@ -563,39 +652,112 @@ export function lintSource(code, { filename = '', lang = 'en' } = {}) {
 }
 
 /**
- * Format one or more lint results into concise, readable Markdown / terminal output.
+ * Pure function: compute a deterministic 0-100 UI Craft & Motion score + letter grade.
  */
-export function formatLintReport(results, { lang = 'en' } = {}) {
+export function scoreLintResults(results) {
   const list = Array.isArray(results) ? results : [results];
-  const useZh = String(lang || '').toLowerCase() === 'zh';
   const totals = { files: list.length, issueFiles: 0, total: 0, P0: 0, P1: 0, P2: 0 };
-  const lines = [];
 
   for (const r of list) {
-    if (!r.findings.length) continue;
-    totals.issueFiles++;
+    if (!r || !r.summary) continue;
+    if (r.summary.total > 0) totals.issueFiles++;
     totals.total += r.summary.total;
     totals.P0 += r.summary.P0;
     totals.P1 += r.summary.P1;
     totals.P2 += r.summary.P2;
+  }
 
+  if (totals.total === 0) {
+    return { ...totals, score: 100, grade: 'A+' };
+  }
+
+  const rawPenalty = totals.P0 * 18 + totals.P1 * 9 + totals.P2 * 4;
+  const effectivePenalty = totals.files <= 1 ? rawPenalty : Math.round(rawPenalty / Math.sqrt(totals.files));
+  const score = Math.max(0, Math.min(98, 100 - effectivePenalty));
+
+  let grade = 'D';
+  if (score >= 95 && totals.P0 === 0) grade = 'A+';
+  else if (score >= 85 && totals.P0 === 0) grade = 'A';
+  else if (score >= 70) grade = 'B';
+  else if (score >= 50) grade = 'C';
+
+  return { ...totals, score, grade };
+}
+
+/**
+ * Format one or more lint results into concise, readable Markdown / terminal output.
+ */
+export function formatLintReport(results, { lang = 'en', showFix = true } = {}) {
+  const list = Array.isArray(results) ? results : [results];
+  const useZh = String(lang || '').toLowerCase() === 'zh';
+  const metrics = scoreLintResults(list);
+  const lines = [];
+
+  for (const r of list) {
+    if (!r.findings.length) continue;
     lines.push(r.filename || (useZh ? '(代码片段)' : '(snippet)'));
     for (const f of r.findings) {
       const snip = f.snippet ? ` — ${f.snippet}` : '';
       lines.push(`  [${f.severity}] L${f.line} ${f.rule}: ${f.message}${snip}`);
+      if (showFix && f.fix) {
+        lines.push(`      ${useZh ? '修复' : 'Fix'}: ${f.fix}`);
+      }
     }
     lines.push('');
   }
 
-  if (totals.total === 0) {
+  if (metrics.total === 0) {
     return useZh
-      ? `✓ MotionKit Lint 通过：已检查 ${totals.files} 个文件，未发现 P0/P1/P2 问题。`
-      : `✓ MotionKit Lint clean: scanned ${totals.files} file(s), 0 issues found.`;
+      ? `✓ MotionKit Lint 通过 · 工艺评分 ${metrics.score}/100 (${metrics.grade})：已检查 ${metrics.files} 个文件，未发现 P0/P1/P2 问题。`
+      : `✓ MotionKit Lint clean · Craft Score ${metrics.score}/100 (${metrics.grade}): scanned ${metrics.files} file(s), 0 issues found.`;
   }
 
   const header = useZh
-    ? `MotionKit Lint · 扫描 ${totals.files} 个文件，发现 ${totals.total} 项问题（P0: ${totals.P0} · P1: ${totals.P1} · P2: ${totals.P2}）`
-    : `MotionKit Lint · scanned ${totals.files} file(s), found ${totals.total} issue(s) (P0: ${totals.P0} · P1: ${totals.P1} · P2: ${totals.P2})`;
+    ? `MotionKit Lint · 工艺评分 ${metrics.score}/100 (${metrics.grade}) · 扫描 ${metrics.files} 个文件，发现 ${metrics.total} 项问题（P0: ${metrics.P0} · P1: ${metrics.P1} · P2: ${metrics.P2}）`
+    : `MotionKit Lint · Craft Score ${metrics.score}/100 (${metrics.grade}) · scanned ${metrics.files} file(s), found ${metrics.total} issue(s) (P0: ${metrics.P0} · P1: ${metrics.P1} · P2: ${metrics.P2})`;
 
   return [header, '', ...lines].join('\n').trim();
+}
+
+/**
+ * Pure function: turn lint findings into a surgical, copy-ready prompt for AI coding agents.
+ */
+export function generateFixPrompt(results, { lang = 'en' } = {}) {
+  const list = Array.isArray(results) ? results : [results];
+  const useZh = String(lang || '').toLowerCase() === 'zh';
+  const metrics = scoreLintResults(list);
+
+  if (metrics.total === 0) {
+    return useZh
+      ? `所有已扫描的 ${metrics.files} 个文件均已通过 MotionKit UI 工艺与动效审计（${metrics.score}/100 · ${metrics.grade}），无需修复。`
+      : `All ${metrics.files} scanned file(s) passed the MotionKit UI Craft & Motion audit (${metrics.score}/100 · ${metrics.grade}). No fixes needed.`;
+  }
+
+  const out = useZh
+    ? [
+        `请修复以下由 MotionKit 静态审计发现的 ${metrics.total} 项 UI 工艺与动效问题（当前工艺评分 ${metrics.score}/100 · ${metrics.grade}），严格保持现有框架与业务语义不变，仅改进样式、动效物理与边界抗压：`,
+        '',
+      ]
+    : [
+        `Fix the ${metrics.total} UI craft & motion issue(s) flagged by MotionKit Lint (current Craft Score: ${metrics.score}/100 · ${metrics.grade}). Keep the existing framework, component API, and visual intent intact — apply minimal, surgical fixes:`,
+        '',
+      ];
+
+  for (const r of list) {
+    if (!r.findings.length) continue;
+    out.push(`### ${r.filename || (useZh ? '(代码片段)' : '(snippet)')}`);
+    for (const f of r.findings) {
+      const snip = f.snippet ? ` (\`${f.snippet}\`)` : '';
+      out.push(`- [${f.severity}] L${f.line} \`${f.rule}\`${snip}: ${f.fix || f.message}`);
+    }
+    out.push('');
+  }
+
+  out.push(
+    useZh
+      ? '硬性约束：严禁引入额外动画运行时库；入场使用 ease-out（cubic-bezier(0.22, 1, 0.36, 1)）；所有 :hover 包裹在 @media (hover: hover)；补齐 prefers-reduced-motion 与 :focus-visible。'
+      : 'Constraints: Do not add runtime animation libraries; use ease-out (`cubic-bezier(0.22, 1, 0.36, 1)`) for entrances; guard `:hover` with `@media (hover: hover)`; include `prefers-reduced-motion` and `:focus-visible` fallbacks.',
+  );
+
+  return out.join('\n').trim();
 }

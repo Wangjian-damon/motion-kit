@@ -6,23 +6,23 @@
 [![AI Effect Cards](https://img.shields.io/badge/AI%20动效资产卡-69%20张实时可交互-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)
 [![Static UI Auditor](https://img.shields.io/badge/UI%20与动效静态审计-零依赖-22c55e.svg)](#方式-1作为-ai-ui-工艺与动效-skills-安装推荐任意技术栈一行安装)
 [![Zero Runtime](https://img.shields.io/badge/运行时依赖-0-22c55e.svg)](#方式-3作为零依赖前端原语引入vue-3--taro--原生-web)
-[![Tests](https://img.shields.io/badge/Tests-160%20passing-22c55e.svg)](#开发与校验)
+[![Tests](https://img.shields.io/badge/Tests-161%20passing-22c55e.svg)](#开发与校验)
 
 **装上一次，让你的 AI 在任意技术栈里写出的界面天然更高级、更克制、少返工。**
 
 一次安装即给 **Cursor / Claude Code / Antigravity / Codex** 装上三层互补能力：
 1. **常驻 UI 工艺与动效默认宪法** —— 三档字色层级、4/8px 亲密性节奏、单屏唯一主按钮、克制缓动与锚点缩放、`min-w-0` 截断防破版与反 AI 模板味底线。
 2. **69 张去库化跨平台动效规格** —— 涵盖高频产品微交互、AI 原生流式/语音交互、移动端物理手势、数据看板，以及按需启用的液态玻璃折射与 9 款零 Three.js 原生 WebGL 3D Shader；全部自带精确常量、降级契约与真实浏览器踩坑。
-3. **交付前确定性审查（`motion-kit-review` + `motion-kit lint`）** —— 零依赖静态扫描 CSS/HTML/Vue/React/Tailwind 的 P0/P1/P2 问题，并同步提供 MCP `audit_ui_code` 工具。
+3. **交付前确定性审查（`motion-kit-review` + `motion-kit lint` + [在线工艺体检台](https://wangjian-damon.github.io/motion-kit/demo/audit.html?lang=zh)）** —— 零依赖 12 条静态规则扫描 CSS/WXSS/HTML/Vue/React/Tailwind，输出 0–100 工艺评分、逐行修复建议与一键 AI 修复 Prompt（`--prompt` / MCP `audit_ui_code`）。
 
-> **[✦ 逛 AI 动效灵感画廊（69 张原地可交互）](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)** · **[Web 端展示面](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[移动端展示面](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D 与 WebGL 展厅 (22 场景)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
+> **[✦ 逛 AI 动效灵感画廊（69 张原地可交互）](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh)** · **[⚡ 在线 UI 工艺体检 & Before/After 对比台](https://wangjian-damon.github.io/motion-kit/demo/audit.html?lang=zh)** · **[Web 端展示面](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[移动端展示面](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D 与 WebGL 展厅 (22 场景)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
 
 ---
 
 ## 同一个业务 Prompt · 安装 MotionKit 前后对比
 
 <p align="center">
-  <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh">
+  <a href="https://wangjian-damon.github.io/motion-kit/demo/audit.html?lang=zh#compare">
     <img src="./demo/preview-before-after.png" alt="安装 MotionKit 前后的真实业务弹窗对比（UI 工艺、截断抗压、态变按钮、堆叠轻提示与 Lint 校验）" width="100%" />
   </a>
 </p>
@@ -35,7 +35,7 @@
       <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=zh">
         <img src="./demo/preview-gallery.png" alt="MotionKit AI 动效灵感画廊" width="100%" />
       </a>
-      <p align="center"><b>高频产品微交互与 66 张可交互规范</b><br/><sub>态变按钮 · 堆叠轻提示 · 流体高度 · AI 流式柔显 · 0.25× 慢放 · 一键复制 Prompt / Skill / <code>.mdc</code></sub></p>
+      <p align="center"><b>高频产品微交互与 69 张可交互规范</b><br/><sub>态变按钮 · 堆叠轻提示 · 手风琴 · 锚点浮层 · 动态数字流 · 0.25× 慢放 · 一键复制 Prompt / Skill / <code>.mdc</code></sub></p>
     </td>
     <td width="50%">
       <a href="https://wangjian-damon.github.io/motion-kit/demo/3d.html">
@@ -55,7 +55,7 @@
 | 绑定 React / Framer Motion / GSAP 运行时 | **去库化 AI 资产**：任意技术栈（React / Vue / Tailwind / Taro / Flutter / SwiftUI）零幻觉复现 |
 | 只给代码，不写参数依据与边界坑 | 每张卡写明**为什么是这个数**、**降级契约**、**`pointercancel` / Safari 实测坑**与**验收标准** |
 | 引入几百 KB Three.js 与外部 3D 模型 | **9 款原生 WebGL 3D Shader**：0KB Three.js、DPR 1.5 封顶、离屏/后台双停帧与 Context 释放 |
-| 看文档再跳去 Demo 找效果 | **所见即所得灵感画廊**：66 张卡原地可玩，支持按场景筛选、**抽屉实时调参自动注入 Prompt**、单卡直链分享与收藏夹 |
+| 看文档再跳去 Demo 找效果 | **所见即所得画廊 + 在线体检台**：69 张卡原地可玩，外加零安装 **0–100 工艺评分与 AI 修复 Prompt 生成器** |
 
 ---
 
@@ -63,7 +63,7 @@
 
 ### 方式 1：作为 AI UI 工艺与动效 Skills 安装（推荐，任意技术栈，一行安装）
 
-执行一次安装，本机所有项目里的 AI Agent（**Cursor / Claude Code / Antigravity / Codex**）即同时获得 **`motion-kit-apply`**（日常写 UI 立刻生效的工艺与动效物理底线 + 反 AI 模板味 + 66 张跨平台动效规格）和 **`motion-kit-review`**（交付前 P0/P1/P2 分级审查 + Break-UI 抗压自检 + 静态 Lint 引导）：
+执行一次安装，本机所有项目里的 AI Agent（**Cursor / Claude Code / Antigravity / Codex**）即同时获得 **`motion-kit-apply`**（日常写 UI 立刻生效的工艺与动效物理底线 + 反 AI 模板味 + 69 张跨平台动效规格）和 **`motion-kit-review`**（交付前 P0/P1/P2 分级审查 + Break-UI 抗压自检 + 静态 Lint 引导）：
 
 ```bash
 # 全局安装双 Skill（默认英文消费卡适配全球生态，加 --lang zh 安装中文消费卡）
@@ -73,8 +73,9 @@ npx github:wangjian-damon/motion-kit install --lang zh
 # 团队项目级安装（写入当前仓库 .agents/skills/，随 Git 共享）
 npx github:wangjian-damon/motion-kit install --project
 
-# 对任意前端项目跑零依赖静态 UI 工艺与动效审计（抓 P0/P1/P2 问题）
+# 对任意前端/小程序项目跑 12 条零依赖静态 UI 工艺与动效审计（含 0-100 评分）
 npx github:wangjian-damon/motion-kit lint ./src --lang zh
+npx github:wangjian-damon/motion-kit lint ./src --prompt --lang zh  # 直接生成 AI 修复 Prompt
 
 # 兼容开放 Skills 生态
 npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
@@ -144,7 +145,7 @@ app.use(MotionKit);
 ## 开发与校验
 
 ```bash
-# 编译 69 张卡片 → dist/registry.json + demo/registry.data.js + effects/INDEX.md + llms.txt + 自包含 Skills，并跑 160 项单测与零泄露门禁
+# 编译 69 张卡片 → dist/registry.json + demo/registry.data.js + effects/INDEX.md + llms.txt + 自包含 Skills，并跑 161 项单测与零泄露门禁
 npm run check
 
 # 重新打包浏览器演示页全局包

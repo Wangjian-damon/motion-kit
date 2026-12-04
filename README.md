@@ -6,23 +6,23 @@
 [![AI Effect Cards](https://img.shields.io/badge/AI%20Motion%20Specs-69%20Live-60a5fa.svg)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)
 [![Static UI Auditor](https://img.shields.io/badge/UI%20%26%20Motion%20Lint-Zero%20Deps-22c55e.svg)](#1-install-as-ai-agent-skills-recommended--any-stack-1-command)
 [![Zero Runtime](https://img.shields.io/badge/Runtime%20Deps-0-22c55e.svg)](#3-use-as-zero-dependency-primitives-vue-3--taro--vanilla-web)
-[![Tests](https://img.shields.io/badge/Tests-160%20passing-22c55e.svg)](#development--verification)
+[![Tests](https://img.shields.io/badge/Tests-161%20passing-22c55e.svg)](#development--verification)
 
 **Make every AI-generated UI look intentional, feel physically right, and ship without silent bugs — in any stack.**
 
 One install gives your coding agent (**Cursor, Claude Code, Antigravity, Codex**) three complementary layers:
 1. **Always-on UI Craft & Motion Baseline** — 3-tier ink hierarchy, 4/8px proximity rhythm, single primary CTA discipline, restrained easing/scale physics, Break-UI truncation & touch safety, and an anti-AI-slop floor.
 2. **69 Framework-Agnostic Motion Specs** — product micro-interactions, AI streaming/voice UI, mobile gestures, data displays, plus opt-in Liquid Glass & 9 native WebGL 3D shaders (0 Three.js), all with exact constants, degradation contracts, and browser pitfalls.
-3. **Deterministic Pre-Ship Audit (`motion-kit-review` + `motion-kit lint`)** — zero-dependency static auditor for CSS/HTML/Vue/React/Tailwind + MCP `audit_ui_code` tool.
+3. **Deterministic Pre-Ship Audit (`motion-kit-review` + `motion-kit lint` + [Live Browser Auditor](https://wangjian-damon.github.io/motion-kit/demo/audit.html?lang=en))** — zero-dependency 12-rule static auditor for CSS/WXSS/HTML/Vue/React/Tailwind with a 0–100 Craft Score, 1-click AI Fix Prompt (`--prompt`), and MCP `audit_ui_code`.
 
-> **[✦ Explore Live Inspiration Gallery (69 Interactive Mini-Stages)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)** · **[Web Showcase](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[Mobile Showcase](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D & WebGL Showcase (22 Scenes)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
+> **[✦ Live Inspiration Gallery (69 Specs)](https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en)** · **[⚡ Live UI Craft Auditor & Before/After Lab](https://wangjian-damon.github.io/motion-kit/demo/audit.html?lang=en)** · **[Web Showcase](https://wangjian-damon.github.io/motion-kit/demo/web.html)** · **[Mobile Showcase](https://wangjian-damon.github.io/motion-kit/demo/mobile.html)** · **[3D & WebGL (22 Scenes)](https://wangjian-damon.github.io/motion-kit/demo/3d.html)** · **[`llms.txt`](https://wangjian-damon.github.io/motion-kit/llms.txt)**
 
 ---
 
 ## Same Prompt · Before vs After Installing MotionKit
 
 <p align="center">
-  <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en">
+  <a href="https://wangjian-damon.github.io/motion-kit/demo/audit.html?lang=en#compare">
     <img src="./demo/preview-before-after.png" alt="Before vs After installing MotionKit on a real Webhook & Billing settings modal" width="100%" />
   </a>
 </p>
@@ -35,7 +35,7 @@ One install gives your coding agent (**Cursor, Claude Code, Antigravity, Codex**
       <a href="https://wangjian-damon.github.io/motion-kit/demo/library.html?lang=en">
         <img src="./demo/preview-gallery.png" alt="MotionKit AI Motion Inspiration Gallery" width="100%" />
       </a>
-      <p align="center"><b>Product Micro-Interactions &amp; 66 Live Specs</b><br/><sub>State Button · Toast Stack · Fluid Height · AI Stream · 0.25× slow-mo · 1-click Prompt / Skill / <code>.mdc</code></sub></p>
+      <p align="center"><b>Product Micro-Interactions &amp; 69 Live Specs</b><br/><sub>State Button · Toast Stack · Accordion · Anchor Popover · Number Flow · 0.25× slow-mo · 1-click Prompt / Skill / <code>.mdc</code></sub></p>
     </td>
     <td width="50%">
       <a href="https://wangjian-damon.github.io/motion-kit/demo/3d.html">
@@ -55,7 +55,7 @@ One install gives your coding agent (**Cursor, Claude Code, Antigravity, Codex**
 | Locked to React, Framer Motion, or GSAP runtimes | **Framework-agnostic AI specs**: reproduce cleanly in React, Vue, Tailwind, Taro, Flutter, SwiftUI, or vanilla web |
 | Ships code without explaining why constants exist | Every card documents **why each constant**, **degradation contracts**, **`pointercancel` & Safari pitfalls**, and **acceptance tests** |
 | Heavy 3D bundles (Three.js + GLTF models) | **9 native WebGL 3D shaders** with 0KB Three.js, DPR 1.5 cap, offscreen/tab-hide halt & clean context disposal |
-| Read docs in one tab, hunt demos in another | **WYSIWYG Inspiration Gallery**: all 66 cards run live in-place with scenario filters, **real-time parametric tuning → dynamic Prompt injection**, direct share links & curated Skill bundles |
+| Read docs in one tab, hunt demos in another | **WYSIWYG Gallery + Live Auditor**: all 69 cards run live in-place, plus an instant zero-install **0–100 Craft Score & AI Fix Prompt auditor** |
 
 ---
 
@@ -63,7 +63,7 @@ One install gives your coding agent (**Cursor, Claude Code, Antigravity, Codex**
 
 ### 1. Install as AI Agent Skills (Recommended — Any Stack, 1 Command)
 
-Install once so your AI coding agents (**Cursor, Claude Code, Antigravity, Codex**) gain both an always-on **UI Craft & Motion Engineering baseline** (restraint, easing/scale physics, edge-case resilience, anti-AI-slop floor) + **66 cross-platform motion specs** (`motion-kit-apply`) and a **pre-ship P0/P1/P2 UI & motion auditor** (`motion-kit-review`):
+Install once so your AI coding agents (**Cursor, Claude Code, Antigravity, Codex**) gain both an always-on **UI Craft & Motion Engineering baseline** (restraint, easing/scale physics, edge-case resilience, anti-AI-slop floor) + **69 cross-platform motion specs** (`motion-kit-apply`) and a **pre-ship P0/P1/P2 UI & motion auditor** (`motion-kit-review`):
 
 ```bash
 # Global install (English consumer specs by default; pass --lang zh for Chinese specs)
@@ -73,8 +73,9 @@ npx github:wangjian-damon/motion-kit install --lang zh
 # Team / project-level install (writes .agents/skills/ for Git sharing)
 npx github:wangjian-damon/motion-kit install --project
 
-# Run the zero-dependency static UI craft & motion linter on any project
+# Run the 12-rule zero-dependency static auditor (CSS / WXSS / HTML / Vue / React / Tailwind)
 npx github:wangjian-damon/motion-kit lint ./src
+npx github:wangjian-damon/motion-kit lint ./src --prompt   # Generate a ready-to-paste AI Fix Prompt
 
 # Open Skills ecosystem compatible
 npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
@@ -144,7 +145,7 @@ Full auto-synced index by nature and code layer: [`effects/INDEX.md`](./effects/
 ## Development & Verification
 
 ```bash
-# Compile all 69 effect cards -> dist/registry.json, demo/registry.data.js, effects/INDEX.md, llms.txt & self-contained Skills, then run all 160 unit, lint, MCP & zero-leak tests
+# Compile all 69 effect cards -> dist/registry.json, demo/registry.data.js, effects/INDEX.md, llms.txt & self-contained Skills, then run all 161 unit, lint, MCP & zero-leak tests
 npm run check
 
 # Rebundle browser showcase global script

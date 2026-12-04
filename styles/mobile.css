@@ -624,7 +624,7 @@
   opacity: 1;
   transition:
     transform var(--mk-dur-2) var(--mk-ease-snap),
-    opacity var(--mk-dur-1) linear;
+    opacity var(--mk-dur-1) var(--mk-ease-out);
 }
 
 @starting-style {
