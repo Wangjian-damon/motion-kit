@@ -1662,3 +1662,117 @@
   .mk-pill[data-state="thinking"] .mk-pill__dot { animation: none; }
   .mk-stream__chunk { animation: none; }
 }
+
+/* ============================================================
+   原语 40 · 命令面板（mk-cmdk）
+   顶部居中 scale(0.96) + 8px 上移入场，支持键盘焦点与列表高亮
+   ============================================================ */
+.mk-cmdk {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: start center;
+  padding-top: min(16vh, 120px);
+  background: rgba(7, 9, 13, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--mk-ease-out);
+}
+.mk-cmdk.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mk-cmdk__dialog {
+  width: min(540px, calc(100vw - 32px));
+  border-radius: 14px;
+  transform: translate3d(0, -8px, 0) scale(0.96);
+  transform-origin: 50% 0%;
+  transition: transform 200ms var(--mk-ease-out);
+}
+.mk-cmdk.is-open .mk-cmdk__dialog {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.mk-cmdk__item {
+  transition: background-color 120ms var(--mk-ease-out), color 120ms var(--mk-ease-out);
+}
+.mk-cmdk__item.is-active {
+  background: rgba(184, 255, 61, 0.14);
+}
+@media (hover: hover) {
+  .mk-cmdk__item:hover { background: rgba(255, 255, 255, 0.06); }
+}
+
+/* ============================================================
+   原语 41 · 拖拽重排列表（mk-reorder）
+   非拖拽项通过 --mk-shift-y 让位，拖拽项禁用过渡并抬升阴影
+   ============================================================ */
+.mk-reorder [data-mk-reorder-item] {
+  position: relative;
+  transform: translate3d(0, var(--mk-shift-y, 0px), 0);
+  transition: transform 220ms var(--mk-ease-out), box-shadow 180ms var(--mk-ease-out);
+}
+.mk-reorder [data-mk-reorder-item].is-dragging {
+  z-index: 10;
+  transition: none;
+  transform: translate3d(0, var(--mk-drag-y, 0px), 0) scale(1.015);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   原语 42 · 方向感知 Tab 内容切换（mk-dtabs）
+   根据 --mk-tab-dir（+1/-1）水平微移入场（14px），禁止过度滑动
+   ============================================================ */
+.mk-dtabs [data-mk-tab-panel] {
+  opacity: 0;
+  transform: translate3d(calc(var(--mk-tab-dir, 1) * 14px), 0, 0);
+  transition: opacity 180ms var(--mk-ease-out), transform 220ms var(--mk-ease-out);
+}
+.mk-dtabs [data-mk-tab-panel].is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.mk-dtabs [data-mk-tab-panel].is-static {
+  transition: none;
+}
+
+/* ============================================================
+   原语 43 · 骨架屏平滑交接（mk-skel）
+   合成层 translateX 扫光 + 内容/骨架屏双层交叉淡入
+   ============================================================ */
+.mk-skel {
+  position: relative;
+}
+.mk-skel__shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.mk-skel__shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: mk-skel-sweep 1.4s ease-in-out infinite;
+}
+@keyframes mk-skel-sweep {
+  to { transform: translate3d(100%, 0, 0); }
+}
+.mk-skel__body {
+  opacity: 1;
+  transition: opacity 200ms var(--mk-ease-out);
+}
+.mk-skel[data-loading="true"] .mk-skel__body {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-cmdk, .mk-cmdk__dialog, .mk-cmdk__item,
+  .mk-reorder [data-mk-reorder-item],
+  .mk-dtabs [data-mk-tab-panel],
+  .mk-skel__body {
+    transition-duration: 1ms;
+    transform: none;
+  }
+  .mk-skel__shimmer::after { animation: none; }
+}

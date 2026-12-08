@@ -1053,6 +1053,91 @@
       stage.appendChild(btn);
       return () => ctrl.destroy();
     },
+
+    'command-palette'(stage) {
+      stage.innerHTML = `<div class="pv-col" style="align-items:center;gap:8px;width:100%">
+        <div style="width:100%;max-width:240px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#0f1623;padding:8px">
+          <input data-q placeholder="筛选命令 (如 deploy)…" style="width:100%;box-sizing:border-box;padding:5px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:#07090d;color:#eef2f7;font-size:11.5px;margin-bottom:6px" />
+          <div data-list style="display:flex;flex-direction:column;gap:3px"></div>
+        </div>
+      </div>`;
+      const items = [
+        { id: 'deploy', label: 'Deploy to Production' },
+        { id: 'logs', label: 'Open Delivery Logs' },
+        { id: 'keys', label: 'Rotate Webhook Secret' },
+      ];
+      const input = stage.querySelector('[data-q]');
+      const list = stage.querySelector('[data-list]');
+      let active = 0;
+      const render = () => {
+        const matches = MK.filterCommands(items, input.value);
+        if (active >= matches.length) active = matches.length - 1;
+        if (active < 0 && matches.length) active = 0;
+        list.innerHTML = matches.map((m, i) => `<div style="padding:4px 7px;border-radius:6px;font-size:11px;background:${i === active ? 'rgba(184,255,61,0.16)' : 'transparent'};color:${i === active ? '#b8ff3d' : '#cbd5e1'}">${m.label}</div>`).join('') || '<div style="font-size:11px;color:#64748b;padding:4px">无匹配命令</div>';
+      };
+      input.oninput = () => { active = 0; render(); };
+      input.onkeydown = (e) => {
+        const matches = MK.filterCommands(items, input.value);
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = MK.nextCommandIndex(active, matches.length, 1); render(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); active = MK.nextCommandIndex(active, matches.length, -1); render(); }
+      };
+      render();
+      return () => {};
+    },
+
+    'drag-reorder'(stage) {
+      stage.innerHTML = `<div class="mk-reorder" data-r style="width:100%;max-width:220px;display:flex;flex-direction:column;gap:6px">
+        <div data-mk-reorder-item="a" tabindex="0" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#131b29;border:1px solid rgba(255,255,255,0.09);font-size:11.5px;color:#eef2f7"><span data-mk-drag-handle style="cursor:grab;color:#8b95a5;touch-action:none">⋮⋮</span>① 计费与发票</div>
+        <div data-mk-reorder-item="b" tabindex="0" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#131b29;border:1px solid rgba(255,255,255,0.09);font-size:11.5px;color:#eef2f7"><span data-mk-drag-handle style="cursor:grab;color:#8b95a5;touch-action:none">⋮⋮</span>② Webhook 签名</div>
+        <div data-mk-reorder-item="c" tabindex="0" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#131b29;border:1px solid rgba(255,255,255,0.09);font-size:11.5px;color:#eef2f7"><span data-mk-drag-handle style="cursor:grab;color:#8b95a5;touch-action:none">⋮⋮</span>③ 团队权限</div>
+      </div>`;
+      const ctrl = MK.dragReorder(stage.querySelector('[data-r]'));
+      return () => ctrl.destroy();
+    },
+
+    'tabs-direction'(stage) {
+      stage.innerHTML = `<div data-dt style="width:100%;max-width:240px">
+        <div style="display:flex;gap:4px;margin-bottom:8px">
+          <button type="button" data-mk-tab class="pv-btn">概览</button>
+          <button type="button" data-mk-tab class="pv-btn">用量</button>
+          <button type="button" data-mk-tab class="pv-btn">日志</button>
+        </div>
+        <div style="padding:10px 12px;border-radius:9px;background:#131b29;border:1px solid rgba(255,255,255,0.08);font-size:11.5px;color:#cbd5e1;overflow:hidden">
+          <div data-mk-tab-panel>系统运行正常 · 99.98% SLA</div>
+          <div data-mk-tab-panel hidden>本月 API 调用 1.24M 次</div>
+          <div data-mk-tab-panel hidden>最近投递 200 OK · 42ms</div>
+        </div>
+      </div>`;
+      const ctrl = MK.directionalTabs(stage.querySelector('[data-dt]'), { defaultIndex: 0 });
+      return () => ctrl.destroy();
+    },
+
+    'skeleton-fade'(stage) {
+      stage.innerHTML = `<div class="mk-skel" data-sk data-loading="true" style="width:100%;max-width:230px;min-height:66px;padding-top:18px">
+        <div class="mk-skel__body" style="padding:10px 12px;border-radius:9px;background:#131b29;border:1px solid rgba(255,255,255,0.08);font-size:11.5px;color:#eef2f7">
+          <strong style="display:block;color:#b8ff3d">已就绪 · 平滑交接</strong>
+          <span style="color:#9aa5b6">120ms 防闪 + 220ms 最短驻留</span>
+        </div>
+        <div class="mk-skel__shimmer" style="position:absolute;inset:18px 0 0;border-radius:9px;background:#161f2e;pointer-events:none;transition:opacity 180ms ease-out"></div>
+      </div>`;
+      const root = stage.querySelector('[data-sk]');
+      const shim = stage.querySelector('.mk-skel__shimmer');
+      const ctrl = MK.skeletonFade(root, { delay: 120, minShow: 220 });
+      let loading = true;
+      const syncShim = () => {
+        shim.style.opacity = root.getAttribute('data-loading') === 'true' ? '1' : '0';
+      };
+      const obs = new MutationObserver(syncShim);
+      obs.observe(root, { attributes: true, attributeFilter: ['data-loading'] });
+      syncShim();
+      const btn = miniBtn('切换加载态', 'pv-corner');
+      btn.onclick = () => {
+        loading = !loading;
+        ctrl.setLoading(loading);
+      };
+      stage.appendChild(btn);
+      return () => { obs.disconnect(); ctrl.destroy(); };
+    },
   };
 
   window.mountCardPreview = function mountCardPreview(id, stageEl) {

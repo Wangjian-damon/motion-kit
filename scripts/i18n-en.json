@@ -343,5 +343,25 @@
     "name_en": "AI Symmetric Voice Waveform",
     "summary_en": "Nine center-weighted sine-envelope bars animated strictly via compositor scaleY across idle, listening, speaking, or live mic energy with offscreen/tab-hide halt.",
     "source_en": "ChatGPT Voice / Siri waveform (center Hann envelope + dual harmonics + scaleY)"
+  },
+  "command-palette": {
+    "name_en": "Command Palette & Prefix Filter",
+    "summary_en": "Keyboard-first Cmd/Ctrl+K palette anchored at 16vh dropping in from scale(0.96) + -8px with prefix-ranked filtering and deterministic focus restoration.",
+    "source_en": "Linear / Raycast / Vercel Cmd+K (16vh top anchor + scale(0.96) drop + focus restore)"
+  },
+  "drag-reorder": {
+    "name_en": "Drag-to-Reorder List",
+    "summary_en": "Zero-library sortable list with a 6px drag dead-zone, CSS-variable sibling displacement, unconditional pointercancel snap-back, and Alt+Arrow keyboard fallback.",
+    "source_en": "Linear / iOS list reorder (6px dead-zone + variable shift + pointercancel safe reset)"
+  },
+  "tabs-direction": {
+    "name_en": "Direction-Aware Tabs",
+    "summary_en": "Index-delta directional panel transitions (+/-14px horizontal fade-in) with zero initial-mount animation and full WAI-ARIA arrow/Home/End keyboard navigation.",
+    "source_en": "iOS segmented views / Rauno directional tabs (+/-14px delta shift + static mount)"
+  },
+  "skeleton-fade": {
+    "name_en": "Anti-Flash Skeleton Crossfade",
+    "summary_en": "Compositor-only translateX shimmer paired with a 120ms anti-flash delay gate and 220ms minimum show timer so fast responses never flicker a skeleton.",
+    "source_en": "Linear / Vercel loading handoff (120ms delay gate + 220ms min show + compositor shimmer)"
   }
 }

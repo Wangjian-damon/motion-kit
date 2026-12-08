@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fluid-height",
+  "type": "registry:ui",
+  "title": "Fluid Height Container",
+  "description": "ResizeObserver-measured dynamic height container with first-frame silent guard and compositor-friendly shell.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/fluid-height.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function FluidHeight({ children, className = '' }: { children: React.ReactNode; className?: string }) {\n  const innerRef = React.useRef<HTMLDivElement>(null);\n  const [height, setHeight] = React.useState<number | null>(null);\n  const mountedRef = React.useRef(false);\n\n  React.useEffect(() => {\n    const el = innerRef.current;\n    if (!el || typeof ResizeObserver === 'undefined') return;\n    const ro = new ResizeObserver((entries) => {\n      const h = entries[0]?.contentRect?.height;\n      if (typeof h === 'number') setHeight(Math.round(h * 10) / 10);\n      mountedRef.current = true;\n    });\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, []);\n\n  return (\n    <div\n      style={{ height: height === null ? 'auto' : `${height}px` }}\n      className={`overflow-hidden ${mountedRef.current ? 'transition-[height] duration-[260ms] ease-out motion-reduce:transition-none' : ''} ${className}`}\n    >\n      <div ref={innerRef}>{children}</div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

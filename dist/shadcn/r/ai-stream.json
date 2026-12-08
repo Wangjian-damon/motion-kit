@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-stream",
+  "type": "registry:ui",
+  "title": "AI Token Stream & Smart Auto-Scroll",
+  "description": "Append-only token stream with 36px near-bottom auto-scroll lock that yields immediately when the user scrolls up.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/ai-stream.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function isNearBottom(scrollTop: number, scrollHeight: number, clientHeight: number, threshold = 36): boolean {\n  if (scrollHeight <= clientHeight) return true;\n  return scrollHeight - (scrollTop + clientHeight) <= threshold;\n}\n\nexport function AIStream({\n  chunks,\n  streaming = false,\n  className = '',\n}: {\n  chunks: string[];\n  streaming?: boolean;\n  className?: string;\n}) {\n  const scrollRef = React.useRef<HTMLDivElement>(null);\n  const [locked, setLocked] = React.useState(true);\n\n  const handleScroll = React.useCallback(() => {\n    const el = scrollRef.current;\n    if (!el) return;\n    setLocked(isNearBottom(el.scrollTop, el.scrollHeight, el.clientHeight, 36));\n  }, []);\n\n  React.useEffect(() => {\n    const el = scrollRef.current;\n    if (el && locked) {\n      el.scrollTop = el.scrollHeight;\n    }\n  }, [chunks, locked]);\n\n  const scrollToBottom = () => {\n    const el = scrollRef.current;\n    if (!el) return;\n    el.scrollTop = el.scrollHeight;\n    setLocked(true);\n  };\n\n  return (\n    <div className={`relative ${className}`}>\n      <div\n        ref={scrollRef}\n        onScroll={handleScroll}\n        aria-live={streaming ? 'polite' : 'off'}\n        className=\"max-h-96 overflow-y-auto pr-1 text-sm leading-relaxed\"\n      >\n        {chunks.map((chunk, i) => (\n          <span\n            key={i}\n            className=\"inline transition-opacity duration-200 ease-out motion-reduce:transition-none\"\n          >\n            {chunk}\n          </span>\n        ))}\n      </div>\n      {!locked && (\n        <button\n          type=\"button\"\n          onClick={scrollToBottom}\n          className=\"absolute bottom-3 right-3 rounded-full border border-white/15 bg-zinc-900/95 px-3 py-1.5 text-xs font-medium text-zinc-100 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-offset-2 transition-opacity duration-150 ease-out motion-reduce:transition-none\"\n        >\n          ↓ Scroll to bottom\n        </button>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

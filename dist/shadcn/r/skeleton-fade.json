@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton-fade",
+  "type": "registry:ui",
+  "title": "Anti-Flash Skeleton Crossfade",
+  "description": "120ms anti-flash delay gate + 220ms minimum show timer so fast responses never flicker a skeleton.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/skeleton-fade.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function skeletonRemaining(startedAt: number, now: number, { delay = 120, minShow = 220 } = {}) {\n  const elapsed = now - startedAt;\n  if (elapsed < delay) return { showSkeleton: false, remaining: 0 };\n  return { showSkeleton: true, remaining: Math.max(0, minShow - (elapsed - delay)) };\n}\n\nexport function SkeletonFade({\n  loading,\n  skeleton,\n  children,\n}: {\n  loading: boolean;\n  skeleton: React.ReactNode;\n  children: React.ReactNode;\n}) {\n  const [showSkel, setShowSkel] = React.useState(false);\n  const startedRef = React.useRef(0);\n\n  React.useEffect(() => {\n    let timer: ReturnType<typeof setTimeout> | null = null;\n    if (loading) {\n      startedRef.current = performance.now();\n      timer = setTimeout(() => setShowSkel(true), 120);\n    } else {\n      const check = skeletonRemaining(startedRef.current, performance.now());\n      timer = setTimeout(() => setShowSkel(false), check.remaining);\n    }\n    return () => { if (timer) clearTimeout(timer); };\n  }, [loading]);\n\n  return (\n    <div aria-busy={loading} className=\"relative\">\n      <div className={`transition-opacity duration-200 ease-out motion-reduce:transition-none ${showSkel ? 'opacity-0' : 'opacity-100'}`}>\n        {children}\n      </div>\n      {showSkel && (\n        <div aria-hidden=\"true\" className=\"absolute inset-0 pointer-events-none\">\n          {skeleton}\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

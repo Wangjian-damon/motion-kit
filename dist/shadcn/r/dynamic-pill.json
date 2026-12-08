@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dynamic-pill",
+  "type": "registry:ui",
+  "title": "Dynamic Status Pill",
+  "description": "Single persistent status capsule morphing cleanly across idle, thinking, done, and error phases.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/dynamic-pill.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport type PillState = 'idle' | 'thinking' | 'done' | 'error';\n\nconst PILL_STYLES: Record<PillState, { dot: string; border: string; label: string }> = {\n  idle: { dot: 'bg-zinc-400', border: 'border-white/10', label: 'Ready' },\n  thinking: { dot: 'bg-lime-400 animate-pulse motion-reduce:animate-none', border: 'border-lime-400/35', label: 'Thinking…' },\n  done: { dot: 'bg-emerald-400', border: 'border-emerald-400/35', label: 'Completed' },\n  error: { dot: 'bg-red-400', border: 'border-red-400/35', label: 'Error' },\n};\n\nexport function DynamicPill({ state, label }: { state: PillState; label?: string }) {\n  const cfg = PILL_STYLES[state] ?? PILL_STYLES.idle;\n  return (\n    <div\n      role=\"status\"\n      aria-live=\"polite\"\n      className={`inline-flex items-center gap-2 rounded-full border bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-zinc-100 transition-colors duration-200 ease-out motion-reduce:transition-none ${cfg.border}`}\n    >\n      <span aria-hidden=\"true\" className={`h-2 w-2 rounded-full ${cfg.dot}`} />\n      <span>{label ?? cfg.label}</span>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

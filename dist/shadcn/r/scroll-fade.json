@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-fade",
+  "type": "registry:ui",
+  "title": "Edge Scroll Fade Container",
+  "description": "Dynamic mask-image edge feathering that signals horizontal overflow and vanishes smoothly at boundaries.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/scroll-fade.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function scrollFadeStops(scrollLeft: number, scrollWidth: number, clientWidth: number, fadePx = 28) {\n  const max = Math.max(0, scrollWidth - clientWidth);\n  if (max <= 1) return { left: 0, right: 0 };\n  return {\n    left: Math.min(fadePx, Math.max(0, scrollLeft)),\n    right: Math.min(fadePx, Math.max(0, max - scrollLeft)),\n  };\n}\n\nexport function ScrollFade({ children, className = '' }: { children: React.ReactNode; className?: string }) {\n  const ref = React.useRef<HTMLDivElement>(null);\n  const [stops, setStops] = React.useState({ left: 0, right: 0 });\n\n  const update = React.useCallback(() => {\n    const el = ref.current;\n    if (!el) return;\n    setStops(scrollFadeStops(el.scrollLeft, el.scrollWidth, el.clientWidth));\n  }, []);\n\n  React.useEffect(() => {\n    update();\n    window.addEventListener('resize', update);\n    return () => window.removeEventListener('resize', update);\n  }, [update]);\n\n  const mask = `linear-gradient(90deg, transparent 0px, black ${stops.left}px, black calc(100% - ${stops.right}px), transparent 100%)`;\n\n  return (\n    <div\n      ref={ref}\n      onScroll={update}\n      style={{ maskImage: mask, WebkitMaskImage: mask }}\n      className={`overflow-x-auto ${className}`}\n    >\n      {children}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

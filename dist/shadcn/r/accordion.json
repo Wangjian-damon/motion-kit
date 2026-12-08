@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Smooth Grid Accordion",
+  "description": "Zero-measurement bidirectional disclosure powered by CSS Grid 0fr -> 1fr with inert focus isolation.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/accordion.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function nextAccordionState(\n  openIds: string[],\n  targetId: string,\n  { single = true, collapsible = true } = {},\n): string[] {\n  const cur = new Set(openIds);\n  if (cur.has(targetId)) {\n    if (!collapsible && cur.size <= 1) return [...cur];\n    cur.delete(targetId);\n    return [...cur];\n  }\n  if (single) return [targetId];\n  cur.add(targetId);\n  return [...cur];\n}\n\nexport interface AccordionItem {\n  id: string;\n  title: React.ReactNode;\n  content: React.ReactNode;\n}\n\nexport function Accordion({\n  items,\n  single = true,\n  collapsible = true,\n  defaultOpen = [],\n  className = '',\n}: {\n  items: AccordionItem[];\n  single?: boolean;\n  collapsible?: boolean;\n  defaultOpen?: string[];\n  className?: string;\n}) {\n  const [openIds, setOpenIds] = React.useState<string[]>(defaultOpen);\n\n  return (\n    <div className={`divide-y divide-black/10 dark:divide-white/10 ${className}`}>\n      {items.map((item) => {\n        const isOpen = openIds.includes(item.id);\n        return (\n          <div key={item.id} className=\"py-1\">\n            <button\n              type=\"button\"\n              aria-expanded={isOpen}\n              onClick={() => setOpenIds((prev) => nextAccordionState(prev, item.id, { single, collapsible }))}\n              className=\"flex w-full items-center justify-between gap-3 py-3 text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-offset-2 rounded-md\"\n            >\n              <span className=\"flex-1 min-w-0 truncate\">{item.title}</span>\n              <span\n                aria-hidden=\"true\"\n                className={`shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${\n                  isOpen ? 'rotate-180' : 'rotate-0'\n                }`}\n              >\n                ▾\n              </span>\n            </button>\n            <div\n              aria-hidden={!isOpen}\n              inert={!isOpen ? ('' as unknown as boolean) : undefined}\n              className={`grid transition-[grid-template-rows] duration-[260ms] ease-out motion-reduce:transition-none ${\n                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'\n              }`}\n            >\n              <div\n                className={`min-h-0 overflow-hidden transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${\n                  isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'\n                }`}\n              >\n                <div className=\"pb-3 text-sm opacity-75\">{item.content}</div>\n              </div>\n            </div>\n          </div>\n        );\n      })}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

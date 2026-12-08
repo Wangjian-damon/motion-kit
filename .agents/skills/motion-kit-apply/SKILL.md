@@ -17,7 +17,7 @@ description: >-
 
 This is a **self-contained, zero-library-leak** skill that combines two layers:
 1. **Always-on UI Craft & Motion Baseline (Step 0)** — ensures every everyday component, dialog, list, form, and dashboard looks intentional, feels physically right, and survives real-world edge cases.
-2. **69 Cross-Platform Motion Specs (Steps 1–3)** — progressive-disclosure physics constants, state machines, degradation contracts, and browser pitfall protections loaded only on demand.
+2. **73 Cross-Platform Motion Specs (Steps 1–3)** — progressive-disclosure physics constants, state machines, degradation contracts, and browser pitfall protections loaded only on demand.
 
 ---
 
@@ -61,16 +61,25 @@ Unless explicitly requested by the user or required by an existing brand spec, *
 
 ---
 
-## Step 1 · Route by Tier & Nature (Load Specs Only When Relevant)
+## Step 1 · Auto-Compose by Scene (1-Sentence Intent -> Cohesive Blueprint)
 
-When the task involves specific interactive motions, gestures, AI interfaces, data visuals, or spatial surfaces, read [references/registry-index.md](./references/registry-index.md) and match the exact `id`.
+Do **not** dump random animations or hunt through all 69 cards one by one. First match the user's 1-sentence request to a cohesive **Scene Blueprint** (strictly capped at **4–5 non-conflicting specs** + an explicit **"Do NOT Animate"** budget):
 
-**Respect the two-tier boundary — do not inject showcase flair into routine business UI:**
+- **If `motion-kit` MCP is connected**: call `compose_ui_blueprint({ intent, stack })` first — it returns the layout craft, role-mapped specs, exact constants, and "Do NOT Animate" list in one compact call.
+- **Without MCP**, map the request directly to one primary scene bundle and load only its matched cards in Step 2:
+  - **SaaS Billing / Settings / Forms**: `state-button` (primary save CTA) + `number-flow` (live spend/quota) + `accordion` (advanced policy/FAQ) + `anchor-popover` (overflow menu) + `toast-stack` (async feedback). *Do NOT animate*: typing, inline validation, sub-tabs.
+  - **AI Chat / Copilot / Voice**: `ai-stream` (token reveal + smart scroll lock) + `voice-wave` (speech waveform) + `dynamic-pill` (agent status) + `fluid-height` (auto-grow composer/tray) + `tooltip-group` (toolbar hints). *Do NOT animate*: sidebar thread switch, per-token bounce, fighting user upward scroll.
+  - **Real-Time Data Dashboard / Finance**: `number-flow` (headline KPIs) + `cell-flash` (directional delta cells) + `bar-grow` (quota bars, <=320ms stagger cap) + `sparkline-draw` (inline trends) + `scroll-fade` (wide table overflow). *Do NOT animate*: filters, sorting, pagination, full-table refresh staggers.
+  - **Mobile App / Taro Mini Program / Commerce**: `snap-sheet` (SKU/filter drawer) + `tap` (80ms press) + `swipe` (row actions) + `pull-refresh` / `rubber-band` (damped overscroll) + `sticky-title`. *Do NOT animate*: bare `:hover`, per-frame `setData`/`setState` during drag.
+  - **Editorial Product Landing Page**: `enter` (once-only reveal) + `seg` (pricing switch) + `number-flow` (price toggle) + `spotlight` (subtle pointer light) + `accordion` (FAQ); opt-in single focal `refraction` or `shader-aurora` only when expressly requested. *Do NOT animate*: scroll hijacking, blocking hero CTA, multiple simultaneous shaders.
+  - **Enterprise CRUD Workbench / Admin Table**: `tooltip-group` (toolbar icons) + `anchor-popover` (row menus) + `state-button` (batch submit) + `toast-stack` (batch undo) + `scroll-fade`. *Do NOT animate*: sidebar nav, search typing, checkboxes, dense row hover lift.
+
+For single-effect additions outside these bundles, consult [references/registry-index.md](./references/registry-index.md) and **respect the two-tier boundary** — never inject Tier 2 Showcase flair into routine business UI unless explicitly asked:
 - **Tier 1 · Product Core (Default for Apps, SaaS, Forms, AI Chat, Mobile)**: `motion` and `mobile` layers.
   - **Feedback**: `tap`, `ripple`, `long-press`, `context-menu`, `state-button`, `tooltip-group`, `cell-flash`, `voice-wave`
-  - **Continuity**: `accordion`, `bottom-sheet`, `pop`, `seg`, `shared-element`, `toast-stack`, `fluid-height`, `dynamic-pill`
-  - **Direction**: `anchor-popover`, `edge-back`, `swipe`, `sticky-title`, `scroll-fade`
-  - **Weight**: `pull-refresh`, `detent`, `dock`, `snap-sheet`, `rubber-band`, `magnetic`
+  - **Direction**: `anchor-popover`, `edge-back`, `swipe`, `sticky-title`, `scroll-fade`, `command-palette`, `tabs-direction`
+  - **Continuity**: `accordion`, `bottom-sheet`, `pop`, `seg`, `shared-element`, `toast-stack`, `fluid-height`, `dynamic-pill`, `skeleton-fade`
+  - **Weight**: `pull-refresh`, `detent`, `dock`, `snap-sheet`, `rubber-band`, `magnetic`, `drag-reorder`
   - **Rhythm**: `number-flow`, `enter`, `count-up`, `split`, `bar-grow`, `sparkline-draw`, `ai-stream`, `scramble`
 - **Tier 2 · Showcase / Spatial / Shaders (Opt-in Only — use only when explicitly requested or building a creative/marketing showcase)**:
   - **Glass (`glass`)**: `glass-base`, `refraction`, `glass-tap`

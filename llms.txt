@@ -4,17 +4,23 @@
 
 ## Quick Install & Audit for AI Agents
 
-- CLI install (Apply + Review skills, no clone required): `npx github:wangjian-damon/motion-kit install`
+- Scan your repo & generate tailored rules: `npx github:wangjian-damon/motion-kit scan . --write-rule`
+- 1-sentence UI & motion blueprint composer: `npx github:wangjian-damon/motion-kit plan "<intent>" --stack react-tailwind --from ./DESIGN.md`
+- Copy zero-dep React + Tailwind + TS primitives (`shadcn` compatible, 14 components incl. AI/GenUI streaming): `npx github:wangjian-damon/motion-kit add state-button accordion`
+- CLI install (Apply + Review skills, or `--cursor-rule`): `npx github:wangjian-damon/motion-kit install`
 - Project-level team install: `npx github:wangjian-damon/motion-kit install --project`
-- Static UI & motion lint (P0/P1/P2): `npx github:wangjian-damon/motion-kit lint ./src`
-- Built-in MCP server (5 tools: search, spec, presets, craft baseline, code audit): `npx github:wangjian-damon/motion-kit mcp`
+- Static UI & motion lint (18 rules, P0/P1/P2 + SARIF): `npx github:wangjian-damon/motion-kit lint ./src`
+- Built-in MCP server (6 tools + native Resources & Prompts): `npx github:wangjian-damon/motion-kit mcp`
 - Skills ecosystem: `npx skills add wangjian-damon/motion-kit --skill motion-kit-apply` / `--skill motion-kit-review`
+- Zero-Dep shadcn Registry JSON: https://wangjian-damon.github.io/motion-kit/dist/shadcn/registry.json
+- Live 1-Sentence Composer: https://wangjian-damon.github.io/motion-kit/demo/composer.html
+- Live UI Auditor & Before/After Lab: https://wangjian-damon.github.io/motion-kit/demo/audit.html
 - Live Interactive AI Asset Library: https://wangjian-damon.github.io/motion-kit/demo/library.html
 - Machine-Readable Registry JSON: https://wangjian-damon.github.io/motion-kit/dist/registry.json
-- Apply Skill (UI Craft Baseline + 66 Specs): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/SKILL.md
+- Apply Skill (UI Craft Baseline + 73 Specs): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/SKILL.md
 - Review Skill (P0/P1/P2 UI Audit & Break-UI): https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-review/SKILL.md
 
-## Framework-Agnostic Effect Specs (69)
+## Framework-Agnostic Effect Specs (73)
 
 ### Feedback / 反馈 (11)
 - [Live Table Cell Flash (cell-flash)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/cell-flash.md): Directional green/red 80ms attack + 650ms decay pulse on live metric ticks, locked with tabular-nums so table columns never jitter horizontally.
@@ -29,7 +35,7 @@
 - [Warmup Tooltip Group (tooltip-group)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/tooltip-group.md): Shared toolbar tooltip state machine: waits 400ms on cold hover to prevent accidental flicker, then switches at 0ms instantly across neighbors within a 300ms warmup window.
 - [AI Symmetric Voice Waveform (voice-wave)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/voice-wave.md): Nine center-weighted sine-envelope bars animated strictly via compositor scaleY across idle, listening, speaking, or live mic energy with offscreen/tab-hide halt.
 
-### Continuity / 连续 (10)
+### Continuity / 连续 (11)
 - [Smooth Grid Accordion (accordion)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/accordion.md): Zero-measurement bidirectional disclosure using CSS Grid 0fr -> 1fr tracks, subtle inner fade/translate, chevron rotation, and automatic inert focus isolation when collapsed.
 - [Draggable Bottom Sheet (bottom-sheet)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/bottom-sheet.md): Touch-first modal sheet rising from the bottom edge: dismisses when dragged past 28% height or flicked fast (>0.55px/ms), otherwise springs smoothly back.
 - [Dynamic Status Pill (dynamic-pill)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/dynamic-pill.md): Single persistent container morphing smoothly across idle, thinking, done, and error states — transitioning pill radius, padding, semantic border, and breathing indicator dot.
@@ -39,10 +45,12 @@
 - [WebGL 3D Liquid Mercury Metaballs (shader-metaballs)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/shader-metaballs.md): Polynomial smooth-min blending 5 orbiting 3D chrome droplets plus 1 pointer-attracted droplet via 42-step SDF raymarching and iridescent specular reflections.
 - [WebGL 3D Wireframe Terrain (shader-terrain)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/shader-terrain.md): Single gl.LINES draw call rendering a 28×28 static-VBO terrain mesh displaced in the vertex shader with traveling valley ridges, elevation coloring, and horizon fog.
 - [Shared Element View Transition (shared-element)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/shared-element.md): Card-to-detail morph powered purely by browser-native View Transitions API (`view-transition-name`) with deterministic safe-ID generation and zero JS FLIP measurement.
+- [Anti-Flash Skeleton Crossfade (skeleton-fade)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/skeleton-fade.md): Compositor-only translateX shimmer paired with a 120ms anti-flash delay gate and 220ms minimum show timer so fast responses never flicker a skeleton.
 - [Sonner Stacked Toasts (toast-stack)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/toast-stack.md): Stacks notifications cleanly with 14px peeking edges and 5% scale cascade, expands on hover with timer pause, and supports velocity-based horizontal swipe dismiss.
 
-### Direction / 方向 (11)
+### Direction / 方向 (13)
 - [Anchored Popover & Viewport Flip (anchor-popover)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/anchor-popover.md): Zero-Floating-UI anchored popover using native CSS Anchor Positioning with pure-function viewport flip/clamp fallback and trigger-aligned scale(0.95) entrance.
+- [Command Palette & Prefix Filter (command-palette)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/command-palette.md): Keyboard-first Cmd/Ctrl+K palette anchored at 16vh dropping in from scale(0.96) + -8px with prefix-ranked filtering and deterministic focus restoration.
 - [3D Cover Flow Gallery (coverflow)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/coverflow.md): Classic Apple Cover Flow computed from a single relative-offset pure function: centered focal card forward in Z, side cards symmetrically angled ±42° with click, drag, and arrow keys.
 - [Left-Edge Swipe Back (edge-back)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/edge-back.md): Interactive drag-to-navigate starting within 20px of the left edge; commits back navigation past 1/3 viewport width or a crisp rightward flick.
 - [3D Card Fan Spread (fan)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/fan.md): Cards stacked around a shared bottom pivot fan open symmetrically on hover by multiplying a single CSS spread coefficient — keeping the center card upright.
@@ -52,12 +60,14 @@
 - [WebGL 3D Holographic Globe (shader-globe)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/shader-globe.md): Analytical ray-sphere intersection (zero mesh, zero texture) rendering cosine-corrected lat/lon grid, dotted FBM continents, pulsing city beacons, and Fresnel atmosphere.
 - [Scroll-Driven Sticky Hairline (sticky-title)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/sticky-title.md): Automatically fades in a crisp bottom hairline border as a sticky header scrolls past 0–48px via CSS `animation-timeline: scroll()` — zero JS, zero listeners.
 - [Swipe-to-Reveal List Action (swipe)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/swipe.md): Horizontal drag on mobile list rows revealing fixed-width actions behind; latches open past 40% travel or a quick leftward flick while preserving vertical scroll.
+- [Direction-Aware Tabs (tabs-direction)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/tabs-direction.md): Index-delta directional panel transitions (+/-14px horizontal fade-in) with zero initial-mount animation and full WAI-ARIA arrow/Home/End keyboard navigation.
 - [Infinite 3D Depth Tunnel (tunnel)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/tunnel.md): Ten concentric frames flying along Z from -900px to +200px sharing one CSS @keyframes rule staggered via negative animation-delay so frame 0 is already full.
 
-### Weight / 权重 (9)
+### Weight / 权重 (10)
 - [3D Draggable Card Stack (card-deck)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/card-deck.md): Layered Z-axis card stack with 1:1 pointer-capture drag, coupled 3D yaw/tilt, crisp fling-to-back cycling past 82px, and pointercancel safety bounce-back.
 - [Discrete Detent Slider (detent)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/detent.md): Stepped tactile slider that commits immediately on every notch crossing with optional haptic pulse and snaps crisply on release.
 - [macOS Dock Magnification (dock)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/dock.md): Quadratic distance-falloff icon magnification driven by layout offsetLeft (never jittering getBoundingClientRect) so neighbors scale smoothly with zero boundary kink.
+- [Drag-to-Reorder List (drag-reorder)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/drag-reorder.md): Zero-library sortable list with a 6px drag dead-zone, CSS-variable sibling displacement, unconditional pointercancel snap-back, and Alt+Arrow keyboard fallback.
 - [Magnetic Pull Button (magnetic)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/magnetic.md): Gently pulls a CTA button toward the cursor within a 90px field (capped at 14px offset) and springs cleanly back to rest on pointer exit.
 - [Magnetic Repulsion Dot Grid (mgrid)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/mgrid.md): Interactive dot matrix where points within 90px smoothly part away from the pointer along a quadratic falloff curve, seamlessly settling to zero at the edge.
 - [Pull-to-Refresh with Damping (pull-refresh)](https://wangjian-damon.github.io/motion-kit/.agents/skills/motion-kit-apply/references/effects/pull-refresh.md): Over-scroll drag gesture at list top with progressive resistance, threshold commit feedback, async loading hold, and smooth release snap-back.

@@ -1,7 +1,7 @@
 # MotionKit Effect Spec Index (Auto-Generated)
 
 > Compiled automatically from `effects/*.md` via `node scripts/build-registry.mjs`. Do not edit manually.
-> Contains **69** framework-agnostic, zero-library-leak motion specs. Prefer `Product` (`motion` / `mobile`) for everyday product UI; load `Showcase` (`glass` / `3d` / `webgl` / `fun`) only when explicitly requested.
+> Contains **73** framework-agnostic, zero-library-leak motion specs. Prefer `Product` (`motion` / `mobile`) for everyday product UI; load `Showcase` (`glass` / `3d` / `webgl` / `fun`) only when explicitly requested.
 
 ## Feedback (11)
 
@@ -19,7 +19,7 @@
 | `tooltip-group` | Warmup Tooltip Group | Product (motion) | web | Shared toolbar tooltip state machine: waits 400ms on cold hover to prevent accidental flicker, then switches at 0ms instantly across neighbors within a 300ms warmup window. | `./effects/tooltip-group.md` |
 | `voice-wave` | AI Symmetric Voice Waveform | Product (motion) | both | Nine center-weighted sine-envelope bars animated strictly via compositor scaleY across idle, listening, speaking, or live mic energy with offscreen/tab-hide halt. | `./effects/voice-wave.md` |
 
-## Continuity (10)
+## Continuity (11)
 
 | id | Name | Tier | Platform | Summary | Spec |
 |---|---|---|---|---|---|
@@ -32,13 +32,15 @@
 | `shader-metaballs` | WebGL 3D Liquid Mercury Metaballs | Showcase (webgl) | both | Polynomial smooth-min blending 5 orbiting 3D chrome droplets plus 1 pointer-attracted droplet via 42-step SDF raymarching and iridescent specular reflections. | `./effects/shader-metaballs.md` |
 | `shader-terrain` | WebGL 3D Wireframe Terrain | Showcase (webgl) | both | Single gl.LINES draw call rendering a 28×28 static-VBO terrain mesh displaced in the vertex shader with traveling valley ridges, elevation coloring, and horizon fog. | `./effects/shader-terrain.md` |
 | `shared-element` | Shared Element View Transition | Product (motion) | both | Card-to-detail morph powered purely by browser-native View Transitions API (`view-transition-name`) with deterministic safe-ID generation and zero JS FLIP measurement. | `./effects/shared-element.md` |
+| `skeleton-fade` | Anti-Flash Skeleton Crossfade | Product (motion) | both | Compositor-only translateX shimmer paired with a 120ms anti-flash delay gate and 220ms minimum show timer so fast responses never flicker a skeleton. | `./effects/skeleton-fade.md` |
 | `toast-stack` | Sonner Stacked Toasts | Product (motion) | both | Stacks notifications cleanly with 14px peeking edges and 5% scale cascade, expands on hover with timer pause, and supports velocity-based horizontal swipe dismiss. | `./effects/toast-stack.md` |
 
-## Direction (11)
+## Direction (13)
 
 | id | Name | Tier | Platform | Summary | Spec |
 |---|---|---|---|---|---|
 | `anchor-popover` | Anchored Popover & Viewport Flip | Product (motion) | both | Zero-Floating-UI anchored popover using native CSS Anchor Positioning with pure-function viewport flip/clamp fallback and trigger-aligned scale(0.95) entrance. | `./effects/anchor-popover.md` |
+| `command-palette` | Command Palette & Prefix Filter | Product (motion) | web | Keyboard-first Cmd/Ctrl+K palette anchored at 16vh dropping in from scale(0.96) + -8px with prefix-ranked filtering and deterministic focus restoration. | `./effects/command-palette.md` |
 | `coverflow` | 3D Cover Flow Gallery | Showcase (3d) | both | Classic Apple Cover Flow computed from a single relative-offset pure function: centered focal card forward in Z, side cards symmetrically angled ±42° with click, drag, and arrow keys. | `./effects/coverflow.md` |
 | `edge-back` | Left-Edge Swipe Back | Product (mobile) | touch | Interactive drag-to-navigate starting within 20px of the left edge; commits back navigation past 1/3 viewport width or a crisp rightward flick. | `./effects/edge-back.md` |
 | `fan` | 3D Card Fan Spread | Showcase (3d) | both | Cards stacked around a shared bottom pivot fan open symmetrically on hover by multiplying a single CSS spread coefficient — keeping the center card upright. | `./effects/fan.md` |
@@ -48,15 +50,17 @@
 | `shader-globe` | WebGL 3D Holographic Globe | Showcase (webgl) | both | Analytical ray-sphere intersection (zero mesh, zero texture) rendering cosine-corrected lat/lon grid, dotted FBM continents, pulsing city beacons, and Fresnel atmosphere. | `./effects/shader-globe.md` |
 | `sticky-title` | Scroll-Driven Sticky Hairline | Product (mobile) | both | Automatically fades in a crisp bottom hairline border as a sticky header scrolls past 0–48px via CSS `animation-timeline: scroll()` — zero JS, zero listeners. | `./effects/sticky-title.md` |
 | `swipe` | Swipe-to-Reveal List Action | Product (mobile) | touch | Horizontal drag on mobile list rows revealing fixed-width actions behind; latches open past 40% travel or a quick leftward flick while preserving vertical scroll. | `./effects/swipe.md` |
+| `tabs-direction` | Direction-Aware Tabs | Product (motion) | both | Index-delta directional panel transitions (+/-14px horizontal fade-in) with zero initial-mount animation and full WAI-ARIA arrow/Home/End keyboard navigation. | `./effects/tabs-direction.md` |
 | `tunnel` | Infinite 3D Depth Tunnel | Showcase (3d) | both | Ten concentric frames flying along Z from -900px to +200px sharing one CSS @keyframes rule staggered via negative animation-delay so frame 0 is already full. | `./effects/tunnel.md` |
 
-## Weight (9)
+## Weight (10)
 
 | id | Name | Tier | Platform | Summary | Spec |
 |---|---|---|---|---|---|
 | `card-deck` | 3D Draggable Card Stack | Showcase (3d) | both | Layered Z-axis card stack with 1:1 pointer-capture drag, coupled 3D yaw/tilt, crisp fling-to-back cycling past 82px, and pointercancel safety bounce-back. | `./effects/card-deck.md` |
 | `detent` | Discrete Detent Slider | Product (mobile) | both | Stepped tactile slider that commits immediately on every notch crossing with optional haptic pulse and snaps crisply on release. | `./effects/detent.md` |
 | `dock` | macOS Dock Magnification | Product (motion) | web | Quadratic distance-falloff icon magnification driven by layout offsetLeft (never jittering getBoundingClientRect) so neighbors scale smoothly with zero boundary kink. | `./effects/dock.md` |
+| `drag-reorder` | Drag-to-Reorder List | Product (motion) | both | Zero-library sortable list with a 6px drag dead-zone, CSS-variable sibling displacement, unconditional pointercancel snap-back, and Alt+Arrow keyboard fallback. | `./effects/drag-reorder.md` |
 | `magnetic` | Magnetic Pull Button | Product (motion) | web | Gently pulls a CTA button toward the cursor within a 90px field (capped at 14px offset) and springs cleanly back to rest on pointer exit. | `./effects/magnetic.md` |
 | `mgrid` | Magnetic Repulsion Dot Grid | Showcase (fun) | web | Interactive dot matrix where points within 90px smoothly part away from the pointer along a quadratic falloff curve, seamlessly settling to zero at the edge. | `./effects/mgrid.md` |
 | `pull-refresh` | Pull-to-Refresh with Damping | Product (mobile) | touch | Over-scroll drag gesture at list top with progressive resistance, threshold commit feedback, async loading hold, and smooth release snap-back. | `./effects/pull-refresh.md` |

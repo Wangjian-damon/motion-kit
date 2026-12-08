@@ -36,7 +36,7 @@ description: >-
 - **定位归属**：
   - 人工显式要求直接入库 / 补齐存量代码卡 → 写入 `effects/<id>.md`
   - 定时 Agent 自主巡检发现的新候选 → **必须先写入 `effects/_pending/<id>.md`**（Human-in-the-loop，等待人类 Review 后再移入 `effects/`）
-- **Frontmatter 必填**：`id`（与文件名一致，小写短横线）、`name`、`layer`（`motion|mobile|fun|3d|glass`）、`nature`（**只能填一个**：`反馈|连续|方向|权重|材质|节奏`）、`platform`（`web|touch|both`）、`status`（`shipped|planned|rejected`）、`entry`、`source`。
+- **Frontmatter 必填**：`id`（与文件名一致，小写短横线）、`name`、`layer`（`motion|mobile|fun|3d|glass|webgl`）、`nature`（**只能填一个**：`反馈|连续|方向|权重|材质|节奏`）、`platform`（`web|touch|both`）、`status`（`shipped|planned|rejected`）、`entry`、`source`。
 - **质量铁律**：
   - 第 4 栏参数表里**每个数字都必须回答「为什么不是别的值」**，答不出的不要写。
   - 第 7 栏「容易做错的地方」不能为空，必须写实测坑点、边界事件（如 `pointercancel`、`prefers-reduced-motion`、平台差异）。

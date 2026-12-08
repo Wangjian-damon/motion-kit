@@ -331,3 +331,488 @@ export function numberFlow(el, initialValue = 0, { format, reduced } = {}) {
     },
   };
 }
+
+/* ---------------- 4. 命令面板（command-palette） ---------------- */
+
+/**
+ * 纯函数：环形步进命令面板选中索引。
+ * @param {number} current 当前选中索引（可为 -1）
+ * @param {number} count 过滤后的命令条数
+ * @param {number} delta 步进偏移（如 +1 / -1）
+ * @returns {number}
+ */
+export function nextCommandIndex(current, count, delta = 1) {
+  const n = Math.floor(Number(count) || 0);
+  if (n <= 0) return -1;
+  const cur = Number.isFinite(Number(current)) ? Math.floor(Number(current)) : -1;
+  const d = Math.floor(Number(delta) || 0);
+  if (cur < 0) return d >= 0 ? (d % n) : (n - ((-d) % n || n)) % n;
+  return (((cur + d) % n) + n) % n;
+}
+
+/**
+ * 纯函数：按关键词过滤并排序命令项（前缀命中 > 包含命中）。
+ * @param {Array<{ id: string, label: string, keywords?: string }>} items
+ * @param {string} query
+ */
+export function filterCommands(items, query = '') {
+  const list = Array.isArray(items) ? items : [];
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return [...list];
+  const prefix = [];
+  const contains = [];
+  for (const item of list) {
+    const label = String(item?.label || '').toLowerCase();
+    const hay = `${label} ${String(item?.keywords || '').toLowerCase()} ${String(item?.id || '').toLowerCase()}`;
+    if (label.startsWith(q)) prefix.push(item);
+    else if (hay.includes(q)) contains.push(item);
+  }
+  return [...prefix, ...contains];
+}
+
+export function commandPalette(root, { items = [], onSelect, onOpenChange } = {}) {
+  if (!root || typeof document === 'undefined') {
+    return { open() {}, close() {}, toggle() {}, isOpen: () => false, setItems() {}, destroy() {} };
+  }
+  root.classList.add('mk-cmdk');
+  const input = root.querySelector('[data-mk-cmdk-input]');
+  const listEl = root.querySelector('[data-mk-cmdk-list]');
+
+  let currentItems = Array.isArray(items) ? items : [];
+  let filtered = filterCommands(currentItems, '');
+  let activeIdx = filtered.length ? 0 : -1;
+  let isOpen = false;
+  let prevFocus = null;
+
+  const renderList = () => {
+    if (!listEl) return;
+    const nodes = [...listEl.querySelectorAll('[data-mk-cmdk-item]')];
+    if (nodes.length && currentItems.length === 0) {
+      filtered = nodes.map((el, i) => ({
+        id: el.getAttribute('data-mk-cmdk-item') || String(i),
+        label: el.textContent || '',
+        el,
+      }));
+    }
+    const q = input ? input.value : '';
+    const matches = currentItems.length ? filterCommands(currentItems, q) : filtered.filter((x) => !q || x.label.toLowerCase().includes(q.trim().toLowerCase()));
+    filtered = matches;
+    if (activeIdx >= filtered.length) activeIdx = filtered.length - 1;
+    if (activeIdx < 0 && filtered.length) activeIdx = 0;
+
+    if (currentItems.length) {
+      listEl.innerHTML = '';
+      filtered.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mk-cmdk__item' + (i === activeIdx ? ' is-active' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false');
+        btn.setAttribute('data-mk-cmdk-item', item.id);
+        btn.textContent = item.label;
+        btn.onclick = () => selectIndex(i);
+        listEl.appendChild(btn);
+      });
+    } else {
+      nodes.forEach((n) => {
+        const id = n.getAttribute('data-mk-cmdk-item') || '';
+        const idx = filtered.findIndex((x) => x.id === id);
+        n.hidden = idx === -1;
+        n.classList.toggle('is-active', idx === activeIdx && idx !== -1);
+      });
+    }
+  };
+
+  const selectIndex = (idx) => {
+    const item = filtered[idx];
+    if (!item) return;
+    onSelect?.(item);
+    close();
+  };
+
+  const open = () => {
+    if (isOpen) return;
+    prevFocus = document.activeElement;
+    isOpen = true;
+    root.classList.add('is-open');
+    root.setAttribute('aria-hidden', 'false');
+    renderList();
+    requestAnimationFrame(() => input?.focus?.());
+    onOpenChange?.(true);
+  };
+
+  const close = () => {
+    if (!isOpen) return;
+    isOpen = false;
+    root.classList.remove('is-open');
+    root.setAttribute('aria-hidden', 'true');
+    if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+    prevFocus = null;
+    onOpenChange?.(false);
+  };
+
+  const onDocKey = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (isOpen) close();
+      else open();
+      return;
+    }
+    if (!isOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIdx = nextCommandIndex(activeIdx, filtered.length, 1);
+      renderList();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIdx = nextCommandIndex(activeIdx, filtered.length, -1);
+      renderList();
+    } else if (e.key === 'Enter' && activeIdx >= 0) {
+      e.preventDefault();
+      selectIndex(activeIdx);
+    }
+  };
+
+  const onInput = () => {
+    activeIdx = 0;
+    renderList();
+  };
+
+  const onBackdropClick = (e) => {
+    if (e.target === root) close();
+  };
+
+  document.addEventListener('keydown', onDocKey);
+  input?.addEventListener('input', onInput);
+  root.addEventListener('click', onBackdropClick);
+  renderList();
+
+  return {
+    open,
+    close,
+    toggle: () => (isOpen ? close() : open()),
+    isOpen: () => isOpen,
+    setItems(next) {
+      currentItems = Array.isArray(next) ? next : [];
+      activeIdx = 0;
+      renderList();
+    },
+    destroy() {
+      document.removeEventListener('keydown', onDocKey);
+      input?.removeEventListener('input', onInput);
+      root.removeEventListener('click', onBackdropClick);
+    },
+  };
+}
+
+/* ---------------- 5. 拖拽排序（drag-reorder） ---------------- */
+
+/**
+ * 纯函数：不可变数组重排，越界自动钳制。
+ */
+export function reorderList(items, fromIndex, toIndex) {
+  const arr = Array.isArray(items) ? [...items] : [];
+  const n = arr.length;
+  if (n <= 1) return arr;
+  const from = Math.floor(Number(fromIndex));
+  const to = Math.floor(Number(toIndex));
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return arr;
+  const clampedFrom = clamp(from, 0, n - 1);
+  const clampedTo = clamp(to, 0, n - 1);
+  if (clampedFrom === clampedTo) return arr;
+  const [moved] = arr.splice(clampedFrom, 1);
+  arr.splice(clampedTo, 0, moved);
+  return arr;
+}
+
+/**
+ * 纯函数：根据拖拽中心 Y 与各槽位中点数组，计算目标落槽索引。
+ * @param {number} dragCenterY
+ * @param {number[]} midpoints
+ * @returns {number}
+ */
+export function targetSlotIndex(dragCenterY, midpoints) {
+  if (!Array.isArray(midpoints) || midpoints.length === 0) return 0;
+  const y = Number(dragCenterY);
+  if (!Number.isFinite(y)) return 0;
+  let slot = 0;
+  for (let i = 0; i < midpoints.length; i++) {
+    if (y > midpoints[i]) slot = i;
+  }
+  return clamp(slot, 0, midpoints.length - 1);
+}
+
+export function dragReorder(listEl, { onReorder, deadZone = 6 } = {}) {
+  if (!listEl || typeof document === 'undefined') {
+    return { destroy() {} };
+  }
+  listEl.classList.add('mk-reorder');
+
+  let active = null;
+
+  const getItems = () => [...listEl.querySelectorAll('[data-mk-reorder-item]')];
+
+  const resetVisuals = (items) => {
+    for (const el of items) {
+      el.classList.remove('is-dragging');
+      el.style.removeProperty('--mk-drag-y');
+      el.style.removeProperty('--mk-shift-y');
+    }
+  };
+
+  const onPointerDown = (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const handle = e.target.closest?.('[data-mk-drag-handle]');
+    const item = e.target.closest?.('[data-mk-reorder-item]');
+    if (!item || (listEl.querySelector('[data-mk-drag-handle]') && !handle)) return;
+    const items = getItems();
+    const fromIdx = items.indexOf(item);
+    if (fromIdx === -1) return;
+
+    const rects = items.map((el) => el.getBoundingClientRect());
+    const midpoints = rects.map((r) => r.top + r.height / 2);
+    const step = rects[1] ? rects[1].top - rects[0].top : rects[fromIdx].height + 8;
+
+    active = {
+      item,
+      items,
+      fromIdx,
+      toIdx: fromIdx,
+      startY: e.clientY,
+      startCenterY: midpoints[fromIdx],
+      midpoints,
+      itemHeight: step,
+      dragging: false,
+      pointerId: e.pointerId,
+    };
+    item.setPointerCapture?.(e.pointerId);
+  };
+
+  const onPointerMove = (e) => {
+    if (!active) return;
+    const dy = e.clientY - active.startY;
+    if (!active.dragging) {
+      if (Math.abs(dy) < deadZone) return;
+      active.dragging = true;
+      active.item.classList.add('is-dragging');
+    }
+    active.item.style.setProperty('--mk-drag-y', `${dy.toFixed(1)}px`);
+    const nextSlot = targetSlotIndex(active.startCenterY + dy, active.midpoints);
+    active.toIdx = nextSlot;
+
+    active.items.forEach((el, idx) => {
+      if (idx === active.fromIdx) return;
+      let shift = 0;
+      if (active.fromIdx < nextSlot && idx > active.fromIdx && idx <= nextSlot) shift = -active.itemHeight;
+      else if (active.fromIdx > nextSlot && idx >= nextSlot && idx < active.fromIdx) shift = active.itemHeight;
+      el.style.setProperty('--mk-shift-y', `${shift.toFixed(1)}px`);
+    });
+  };
+
+  const finish = (cancelled) => {
+    if (!active) return;
+    const { items, fromIdx, toIdx, dragging } = active;
+    resetVisuals(items);
+    active = null;
+    if (cancelled || !dragging || fromIdx === toIdx) return;
+    const moved = items[fromIdx];
+    const ref = items[toIdx];
+    if (fromIdx < toIdx) ref.after(moved);
+    else ref.before(moved);
+    onReorder?.({ fromIndex: fromIdx, toIndex: toIdx, order: getItems().map((el) => el.getAttribute('data-mk-reorder-item')) });
+  };
+
+  const onPointerUp = () => finish(false);
+  const onPointerCancel = () => finish(true);
+
+  const onKeyDown = (e) => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    const item = e.target.closest?.('[data-mk-reorder-item]');
+    if (!item) return;
+    const items = getItems();
+    const fromIdx = items.indexOf(item);
+    const toIdx = clamp(fromIdx + (e.key === 'ArrowDown' ? 1 : -1), 0, items.length - 1);
+    if (fromIdx === -1 || fromIdx === toIdx) return;
+    e.preventDefault();
+    if (fromIdx < toIdx) items[toIdx].after(item);
+    else items[toIdx].before(item);
+    item.focus?.();
+    onReorder?.({ fromIndex: fromIdx, toIndex: toIdx, order: getItems().map((el) => el.getAttribute('data-mk-reorder-item')) });
+  };
+
+  listEl.addEventListener('pointerdown', onPointerDown);
+  listEl.addEventListener('pointermove', onPointerMove);
+  listEl.addEventListener('pointerup', onPointerUp);
+  listEl.addEventListener('pointercancel', onPointerCancel);
+  listEl.addEventListener('keydown', onKeyDown);
+
+  return {
+    destroy() {
+      listEl.removeEventListener('pointerdown', onPointerDown);
+      listEl.removeEventListener('pointermove', onPointerMove);
+      listEl.removeEventListener('pointerup', onPointerUp);
+      listEl.removeEventListener('pointercancel', onPointerCancel);
+      listEl.removeEventListener('keydown', onKeyDown);
+    },
+  };
+}
+
+/* ---------------- 6. 方向感知 Tab 切换（tabs-direction） ---------------- */
+
+/**
+ * 纯函数：根据前后索引返回切换方向（1 向右进 / -1 向左进 / 0 不变）。
+ */
+export function tabDirection(prevIndex, nextIndex) {
+  const prev = Number(prevIndex);
+  const next = Number(nextIndex);
+  if (!Number.isFinite(prev) || !Number.isFinite(next) || prev === next) return 0;
+  return next > prev ? 1 : -1;
+}
+
+/**
+ * 纯函数：计算键盘导航后的目标 Tab 索引（支持 ArrowLeft / ArrowRight / Home / End）。
+ */
+export function nextTabIndex(current, count, key) {
+  const n = Math.floor(Number(count) || 0);
+  if (n <= 0) return -1;
+  const cur = clamp(Math.floor(Number(current) || 0), 0, n - 1);
+  if (key === 'Home') return 0;
+  if (key === 'End') return n - 1;
+  if (key === 'ArrowRight') return (cur + 1) % n;
+  if (key === 'ArrowLeft') return (cur - 1 + n) % n;
+  return cur;
+}
+
+export function directionalTabs(root, { defaultIndex = 0, onChange } = {}) {
+  if (!root || typeof document === 'undefined') {
+    return { select() {}, getIndex: () => 0, destroy() {} };
+  }
+  root.classList.add('mk-dtabs');
+  const tabs = [...root.querySelectorAll('[data-mk-tab]')];
+  const panels = [...root.querySelectorAll('[data-mk-tab-panel]')];
+  let cur = clamp(defaultIndex, 0, Math.max(0, tabs.length - 1));
+
+  const apply = (nextIdx, animate = true) => {
+    const dir = tabDirection(cur, nextIdx);
+    cur = nextIdx;
+    root.style.setProperty('--mk-tab-dir', String(dir || 1));
+    tabs.forEach((t, i) => {
+      const on = i === cur;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    panels.forEach((p, i) => {
+      const on = i === cur;
+      p.classList.toggle('is-static', !animate);
+      p.classList.toggle('is-active', on);
+      p.hidden = !on;
+    });
+  };
+
+  const select = (idx) => {
+    const next = clamp(idx, 0, Math.max(0, tabs.length - 1));
+    if (next === cur) return;
+    apply(next, true);
+    onChange?.(next);
+  };
+
+  const offs = tabs.map((t, i) => {
+    const onClick = () => select(i);
+    const onKey = (e) => {
+      const next = nextTabIndex(cur, tabs.length, e.key);
+      if (next !== cur) {
+        e.preventDefault();
+        select(next);
+        tabs[next]?.focus?.();
+      }
+    };
+    t.addEventListener('click', onClick);
+    t.addEventListener('keydown', onKey);
+    return () => {
+      t.removeEventListener('click', onClick);
+      t.removeEventListener('keydown', onKey);
+    };
+  });
+
+  apply(cur, false);
+
+  return {
+    select,
+    getIndex: () => cur,
+    destroy() {
+      offs.forEach((f) => f());
+    },
+  };
+}
+
+/* ---------------- 7. 骨架屏平滑交接（skeleton-fade） ---------------- */
+
+/**
+ * 纯函数：防闪屏骨架屏计时。
+ * 若在 delay (120ms) 内完成加载，直接跳过骨架屏；一旦展示骨架屏则至少保持 minShow (220ms)。
+ */
+export function skeletonRemaining(startedAt, now, { delay = 120, minShow = 220 } = {}) {
+  const t0 = Number(startedAt);
+  const t1 = Number(now);
+  const d = Math.max(0, Number(delay) || 0);
+  const min = Math.max(0, Number(minShow) || 0);
+  if (!Number.isFinite(t0) || !Number.isFinite(t1) || t1 <= t0) {
+    return { showSkeleton: false, remaining: 0 };
+  }
+  const elapsed = t1 - t0;
+  if (elapsed < d) {
+    return { showSkeleton: false, remaining: 0 };
+  }
+  return { showSkeleton: true, remaining: Math.max(0, min - (elapsed - d)) };
+}
+
+export function skeletonFade(root, { delay = 120, minShow = 220 } = {}) {
+  if (!root) {
+    return { setLoading() {}, destroy() {} };
+  }
+  root.classList.add('mk-skel');
+  let startedAt = 0;
+  let delayTimer = null;
+  let hideTimer = null;
+  let showing = false;
+  let alive = true;
+
+  const setLoading = (loading) => {
+    if (!alive) return;
+    clearTimeout(delayTimer);
+    clearTimeout(hideTimer);
+    if (loading) {
+      startedAt = performance.now();
+      showing = false;
+      delayTimer = setTimeout(() => {
+        if (!alive) return;
+        showing = true;
+        root.setAttribute('data-loading', 'true');
+      }, delay);
+    } else {
+      const check = skeletonRemaining(startedAt, performance.now(), { delay, minShow });
+      if (!showing && !check.showSkeleton) {
+        root.setAttribute('data-loading', 'false');
+        return;
+      }
+      hideTimer = setTimeout(() => {
+        if (!alive) return;
+        showing = false;
+        root.setAttribute('data-loading', 'false');
+      }, check.remaining);
+    }
+  };
+
+  return {
+    setLoading,
+    destroy() {
+      alive = false;
+      clearTimeout(delayTimer);
+      clearTimeout(hideTimer);
+    },
+  };
+}

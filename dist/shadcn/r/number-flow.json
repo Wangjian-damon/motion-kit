@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-flow",
+  "type": "registry:ui",
+  "title": "Ones-Anchored Number Flow",
+  "description": "Smoothly rolls only changed digits with ones-anchored stability, tabular-nums, and screen-reader isolation.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/number-flow.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function tokenizeNumber(str: string) {\n  const tokens: Array<{ key: string; char: string; digit?: number }> = [];\n  const clean = String(str);\n  const dotIdx = clean.indexOf('.');\n  const intPart = dotIdx === -1 ? clean : clean.slice(0, dotIdx);\n  let digitIdx = 0;\n  for (let i = intPart.length - 1; i >= 0; i--) {\n    const ch = intPart[i];\n    if (/\\d/.test(ch)) {\n      tokens.unshift({ key: `int-${digitIdx++}`, char: ch, digit: Number(ch) });\n    } else {\n      tokens.unshift({ key: `sym-${i}`, char: ch });\n    }\n  }\n  if (dotIdx !== -1) {\n    tokens.push({ key: 'dot', char: '.' });\n    const frac = clean.slice(dotIdx + 1);\n    for (let i = 0; i < frac.length; i++) {\n      const ch = frac[i];\n      tokens.push(/\\d/.test(ch) ? { key: `frac-${i}`, char: ch, digit: Number(ch) } : { key: `fsym-${i}`, char: ch });\n    }\n  }\n  return tokens;\n}\n\nconst DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];\n\nexport function NumberFlow({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {\n  const formatted = `${prefix}${Number(value).toLocaleString()}${suffix}`;\n  const tokens = React.useMemo(() => tokenizeNumber(formatted), [formatted]);\n\n  return (\n    <span aria-label={formatted} className=\"inline-flex items-baseline tabular-nums leading-[1.15]\">\n      <span aria-hidden=\"true\" className=\"inline-flex items-baseline\">\n        {tokens.map((tok) =>\n          tok.digit === undefined ? (\n            <span key={tok.key}>{tok.char}</span>\n          ) : (\n            <span key={tok.key} className=\"inline-block h-[1.15em] overflow-hidden align-bottom\">\n              <span\n                style={{ transform: `translate3d(0, ${-tok.digit * 1.15}em, 0)` }}\n                className=\"flex flex-col transition-transform duration-300 ease-out motion-reduce:transition-none\"\n              >\n                {DIGITS.map((d) => (\n                  <span key={d} className=\"h-[1.15em] leading-[1.15] text-center\">\n                    {d}\n                  </span>\n                ))}\n              </span>\n            </span>\n          ),\n        )}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # 动效知识库 · 索引（自动同步）
 
-> 共收录 **69** 张跨平台八栏效果卡片。由 `node scripts/build-registry.mjs` 编译自 `effects/*.md` 自动更新，请勿手改。
+> 共收录 **73** 张跨平台八栏效果卡片。由 `node scripts/build-registry.mjs` 编译自 `effects/*.md` 自动更新，请勿手改。
 > 准入标准与缺口队列见 [`sources.md`](../sources.md)，新卡片模板见 [`_TEMPLATE.md`](./_TEMPLATE.md)。
 
 ## 按六大性质索引
@@ -21,7 +21,7 @@
 | [热身提示组](./tooltip-group.md) | `tooltip-group` | `motion` | web | 工具栏里一组图标按钮共用同一个状态机：首次悬停等 `400ms` 防止鼠标路过误闪；一旦弹出并进入 `300ms` 热身窗，滑到相邻按钮时提示以 `0ms` 瞬切跟随并自动钳制在容器边界内。 |
 | [AI 语音对称频谱波](./voice-wave.md) | `voice-wave` | `motion` | both | 一排 9 根细圆角频谱柱通过中心加权正弦包络与双谐波叠加，仅以合成层 `scaleY` 实时律动；支持 `idle / listening / speaking` 三态（或实时麦克风音量 `0..1`）平滑升档，且滚出视口或切后台自动停帧。 |
 
-### 连续（10）
+### 连续（11）
 
 | 效果 | id | 层 | 平台 | 一句话 |
 |---|---|---|---|---|
@@ -34,13 +34,15 @@
 | [WebGL 3D 液态水银融合球](./shader-metaballs.md) | `shader-metaballs` | `webgl` | both | 零 Three.js、零网格重构，用多项式平滑最小函数 `smin(d1, d2, k)` 把 5 颗公转 3D 球体与 1 颗随鼠标游走的引力液滴在片元着色器里实时融合成一团拉丝粘连的液态水银。 |
 | [WebGL 3D 赛博地形波浪线框](./shader-terrain.md) | `shader-terrain` | `webgl` | both | 一次性把 28×28 线框网格上传至 GPU 静态 VBO，每帧在顶点着色器里用多频行波实时掀起起伏山脉与中央峡谷，按海拔从深海蓝渐变到荧光绿山脊并带远景透视淡出。 |
 | [共享元素转场](./shared-element.md) | `shared-element` | `motion` | both | 点列表里的一张卡，**那张卡自己长大成详情页**，不是淡入一个新页面；返回时是同一段的逆向。 |
+| [骨架屏防闪平滑交接](./skeleton-fade.md) | `skeleton-fade` | `motion` | both | 用 120ms 延时门槛过滤极快响应（快接口直接跳过骨架屏不闪一帧），一旦出现骨架屏则至少稳定停留 220ms 后再与真实内容交叉淡入交接。 |
 | [堆叠轻提示](./toast-stack.md) | `toast-stack` | `motion` | both | 多条轻提示默认叠成一摞（最前完整、后两条各露 14px 边并逐级缩 5%），悬停或点击时展开成列表并暂停倒计时，横向一甩即走、剩余条目同步补位。 |
 
-### 方向（11）
+### 方向（13）
 
 | 效果 | id | 层 | 平台 | 一句话 |
 |---|---|---|---|---|
 | [原生锚点浮层](./anchor-popover.md) | `anchor-popover` | `motion` | both | 让气泡面板、下拉菜单或操作浮层牢牢贴住触发按钮：优先走原生 CSS Anchor Positioning，并在不支持或受限于定位容器时自动切到纯函数视口翻转与触发器对齐的 `scale(0.95)` 弹出，零 Floating UI 运行时依赖。 |
+| [命令面板与极速过滤](./command-palette.md) | `command-palette` | `motion` | web | 按下 `Cmd/Ctrl + K` 从屏幕上方 16vh 处以 `scale(0.96) + translateY(-8px)` 轻巧落入，提供前缀优先过滤、零延迟上下键高亮切换与关闭后精确焦点归还。 |
 | [3D 封面流画廊](./coverflow.md) | `coverflow` | `3d` | both | 居中封面正对观众且沿 Z 轴微向前凸出，左右两侧封面以对称 `±42°` 斜切退后叠排；点任意侧卡、左右滑或按方向键，整排封面丝滑滑切并自动更新层次。 |
 | [边缘返回](./edge-back.md) | `edge-back` | `mobile` | touch | 从左边缘 20px 内起手往右拖，页面跟着走；拖过 1/3 屏宽或向右甩，松手返回。 |
 | [扇形手牌展开](./fan.md) | `fan` | `3d` | both | 多张卡片绕底部中心点叠成一把闭合扇子，悬停或点击时只需改一个 `--spread` 角度变量，整副卡片同步对称张开成优雅扇面。 |
@@ -50,15 +52,17 @@
 | [WebGL 3D 交互全息地球](./shader-globe.md) | `shader-globe` | `webgl` | both | 不用 Three.js 也不用球体贴图，直接在 GLSL 里对单位球做解析射线求交（`z = sqrt(R² - r²)`），单帧画出带经纬线网格、点阵发光大陆、城市脉动信标与大气边缘辉光的 3D 全息地球。 |
 | [吸顶与滚动阴影](./sticky-title.md) | `sticky-title` | `mobile` | both | 吸顶条滚过顶部后，底部那条发丝线自动淡入（0 → 48px 行程）—— `animation-timeline: scroll()` 驱动，零 JS、零监听。 |
 | [左滑操作](./swipe.md) | `swipe` | `mobile` | touch | 列表行往左拖，露出底下固定宽度的操作按钮；拖过 40% 或往左甩就停在打开位。 |
+| [方向感知 Tab 切换](./tabs-direction.md) | `tabs-direction` | `motion` | both | 比较目标 Tab 与当前 Tab 的索引差计算切换方向（`+1` 右进 / `-1` 左进），让新面板仅做克制的 `14px` 水平微移淡入，同时保证首次挂载不播放冗余入场动画。 |
 | [无限深渊隧道](./tunnel.md) | `tunnel` | `3d` | both | 10 道光环共用同一条从远端 `-900px` 冲向镜头 `+200px` 的 CSS 关键帧，靠**负 `animation-delay`** 在第 0 帧就把整条无限深渊隧道铺满，零 JS 动画循环。 |
 
-### 权重（9）
+### 权重（10）
 
 | 效果 | id | 层 | 平台 | 一句话 |
 |---|---|---|---|---|
 | [3D 物理甩牌堆叠卡组](./card-deck.md) | `card-deck` | `3d` | both | 多张卡片沿 Z 轴层层叠放并逐级微缩露出底边；抓住顶牌左右拖拽时卡片随位移产生真实 3D 偏航与倾角，拉过阈值松手即干脆飞出并自动循环回卡堆底部，下一张无缝顶上。 |
 | [拖动刻度](./detent.md) | `detent` | `mobile` | both | 一个离散的滑块：拖动时**每跨过一格**就立刻提交并震一下，松手吸回刻度。 |
 | [停靠栏放大](./dock.md) | `dock` | `motion` | web | 一排图标里，指针指哪个哪个最大、左右邻居依次变小——放大曲线是一条平方衰减。 |
+| [列表拖拽重排](./drag-reorder.md) | `drag-reorder` | `motion` | both | 按住拖柄越过 6px 死区后抓起列表项，拖拽项跟随指针并轻抬阴影，其余邻项通过单一 `--shift-y` 变量让出空位，同时支持 `pointercancel` 安全复位与 `Alt + ↑/↓` 键盘重排。 |
 | [磁吸按钮](./magnetic.md) | `magnetic` | `motion` | web | 指针靠近按钮周围 90px 判定区时，按钮被柔和拉向指针方向（最大偏移 14px），离开判定区后沿阻尼插值自然弹回原位。 |
 | [磁性斥力点阵](./mgrid.md) | `mgrid` | `fun` | web | 桌面指针划过点阵区域时，半径 90px 内的圆点按二次衰减公式背离指针平滑推开，越近推得越远、边缘处连续归零不突兀。 |
 | [下拉刷新](./pull-refresh.md) | `pull-refresh` | `mobile` | touch | 列表滚到顶后继续往下拉，指示器跟着长出来（带阻尼），拉过阈值松手就刷新。 |
@@ -108,7 +112,7 @@
 
 | 层 | 数量 | 包含资产 |
 |---|---|---|
-| `motion` | 27 | [`accordion`](./accordion.md) · [`ai-stream`](./ai-stream.md) · [`anchor-popover`](./anchor-popover.md) · [`bar-grow`](./bar-grow.md) · [`cell-flash`](./cell-flash.md) · [`count-up`](./count-up.md) · [`dock`](./dock.md) · [`dynamic-pill`](./dynamic-pill.md) · [`enter`](./enter.md) · [`fluid-height`](./fluid-height.md) · [`magnetic`](./magnetic.md) · [`number-flow`](./number-flow.md) · [`pop`](./pop.md) · [`ripple`](./ripple.md) · [`rubber-band`](./rubber-band.md) · [`scramble`](./scramble.md) · [`scroll-fade`](./scroll-fade.md) · [`seg`](./seg.md) · [`shared-element`](./shared-element.md) · [`sparkline-draw`](./sparkline-draw.md) · [`split`](./split.md) · [`spotlight`](./spotlight.md) · [`state-button`](./state-button.md) · [`tilt`](./tilt.md) · [`toast-stack`](./toast-stack.md) · [`tooltip-group`](./tooltip-group.md) · [`voice-wave`](./voice-wave.md) |
+| `motion` | 31 | [`accordion`](./accordion.md) · [`ai-stream`](./ai-stream.md) · [`anchor-popover`](./anchor-popover.md) · [`bar-grow`](./bar-grow.md) · [`cell-flash`](./cell-flash.md) · [`command-palette`](./command-palette.md) · [`count-up`](./count-up.md) · [`dock`](./dock.md) · [`drag-reorder`](./drag-reorder.md) · [`dynamic-pill`](./dynamic-pill.md) · [`enter`](./enter.md) · [`fluid-height`](./fluid-height.md) · [`magnetic`](./magnetic.md) · [`number-flow`](./number-flow.md) · [`pop`](./pop.md) · [`ripple`](./ripple.md) · [`rubber-band`](./rubber-band.md) · [`scramble`](./scramble.md) · [`scroll-fade`](./scroll-fade.md) · [`seg`](./seg.md) · [`shared-element`](./shared-element.md) · [`skeleton-fade`](./skeleton-fade.md) · [`sparkline-draw`](./sparkline-draw.md) · [`split`](./split.md) · [`spotlight`](./spotlight.md) · [`state-button`](./state-button.md) · [`tabs-direction`](./tabs-direction.md) · [`tilt`](./tilt.md) · [`toast-stack`](./toast-stack.md) · [`tooltip-group`](./tooltip-group.md) · [`voice-wave`](./voice-wave.md) |
 | `mobile` | 10 | [`bottom-sheet`](./bottom-sheet.md) · [`context-menu`](./context-menu.md) · [`detent`](./detent.md) · [`edge-back`](./edge-back.md) · [`long-press`](./long-press.md) · [`pull-refresh`](./pull-refresh.md) · [`snap-sheet`](./snap-sheet.md) · [`sticky-title`](./sticky-title.md) · [`swipe`](./swipe.md) · [`tap`](./tap.md) |
 | `glass` | 3 | [`glass-base`](./glass-base.md) · [`glass-tap`](./glass-tap.md) · [`refraction`](./refraction.md) |
 | `3d` | 13 | [`bar-3d`](./bar-3d.md) · [`book-3d`](./book-3d.md) · [`card-deck`](./card-deck.md) · [`coverflow`](./coverflow.md) · [`depth`](./depth.md) · [`fan`](./fan.md) · [`flip-clock`](./flip-clock.md) · [`fold`](./fold.md) · [`holo-card`](./holo-card.md) · [`orbit`](./orbit.md) · [`ring`](./ring.md) · [`sphere`](./sphere.md) · [`tunnel`](./tunnel.md) |

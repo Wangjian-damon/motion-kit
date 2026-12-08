@@ -1,0 +1,189 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "motion-kit",
+  "homepage": "https://wangjian-damon.github.io/motion-kit/demo/library.html",
+  "items": [
+    {
+      "name": "state-button",
+      "type": "registry:ui",
+      "title": "Zero-Jitter Multi-State Button",
+      "description": "Four-state submit button (idle/loading/success/error) with CSS Grid width lock, 400ms anti-flash minimum spin, and double-submit guard.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/state-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Smooth Grid Accordion",
+      "description": "Zero-measurement bidirectional disclosure powered by CSS Grid 0fr -> 1fr with inert focus isolation.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "anchor-popover",
+      "type": "registry:ui",
+      "title": "Anchored Popover & Viewport Flip",
+      "description": "Zero-Floating-UI anchored popover with viewport flip/clamp solver and trigger-aligned scale(0.95) entrance.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/anchor-popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-flow",
+      "type": "registry:ui",
+      "title": "Ones-Anchored Number Flow",
+      "description": "Smoothly rolls only changed digits with ones-anchored stability, tabular-nums, and screen-reader isolation.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/number-flow.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:ui",
+      "title": "Sonner Stacked Toasts",
+      "description": "Three-layer stacked toast notifications with hover bridge, background-pause timers, horizontal swipe dismiss, and reduced-motion fade fallback.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/toast-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip-group",
+      "type": "registry:ui",
+      "title": "Warmup Tooltip Group",
+      "description": "Toolbar tooltip group with 400ms cold-hover protection and 0ms instant switching within a 300ms warmup window.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/tooltip-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "fluid-height",
+      "type": "registry:ui",
+      "title": "Fluid Height Container",
+      "description": "ResizeObserver-measured dynamic height container with first-frame silent guard and compositor-friendly shell.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/fluid-height.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dynamic-pill",
+      "type": "registry:ui",
+      "title": "Dynamic Status Pill",
+      "description": "Single persistent status capsule morphing cleanly across idle, thinking, done, and error phases.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/dynamic-pill.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-fade",
+      "type": "registry:ui",
+      "title": "Edge Scroll Fade Container",
+      "description": "Dynamic mask-image edge feathering that signals horizontal overflow and vanishes smoothly at boundaries.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/scroll-fade.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command Palette & Prefix Filter",
+      "description": "Keyboard-first Cmd/Ctrl+K palette anchored at 16vh with prefix ranking, grouped sections, Tab focus trap, and focus restoration.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/command-palette.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs-direction",
+      "type": "registry:ui",
+      "title": "Direction-Aware Tabs",
+      "description": "Index-delta directional tab panel transitions (+/-14px) with full WAI-ARIA keyboard navigation.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/tabs-direction.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton-fade",
+      "type": "registry:ui",
+      "title": "Anti-Flash Skeleton Crossfade",
+      "description": "120ms anti-flash delay gate + 220ms minimum show timer so fast responses never flicker a skeleton.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/skeleton-fade.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-stream",
+      "type": "registry:ui",
+      "title": "AI Token Stream & Smart Auto-Scroll",
+      "description": "Append-only token stream with 36px near-bottom auto-scroll lock that yields immediately when the user scrolls up.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/ai-stream.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "genui-message-shell",
+      "type": "registry:ui",
+      "title": "Generative UI Streaming Message Shell",
+      "description": "Drop-in streaming wrapper for Vercel AI SDK, LangGraph, or OpenUI Lang cards combining fluid height, phase capsule, and 120ms/220ms anti-flash skeleton.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/motion-kit/genui-message-shell.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

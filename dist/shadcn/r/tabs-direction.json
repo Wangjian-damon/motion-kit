@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs-direction",
+  "type": "registry:ui",
+  "title": "Direction-Aware Tabs",
+  "description": "Index-delta directional tab panel transitions (+/-14px) with full WAI-ARIA keyboard navigation.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/tabs-direction.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function tabDirection(prevIndex: number, nextIndex: number) {\n  if (prevIndex === nextIndex) return 0;\n  return nextIndex > prevIndex ? 1 : -1;\n}\n\nexport function DirectionTabs({\n  tabs,\n}: {\n  tabs: Array<{ id: string; label: string; content: React.ReactNode }>;\n}) {\n  const [index, setIndex] = React.useState(0);\n  const [dir, setDir] = React.useState(1);\n\n  const select = (next: number) => {\n    setDir(tabDirection(index, next) || 1);\n    setIndex(next);\n  };\n\n  return (\n    <div>\n      <div role=\"tablist\" className=\"inline-flex gap-1 rounded-lg border border-white/10 p-1\">\n        {tabs.map((t, i) => (\n          <button\n            key={t.id}\n            type=\"button\"\n            role=\"tab\"\n            aria-selected={i === index}\n            tabIndex={i === index ? 0 : -1}\n            onClick={() => select(i)}\n            onKeyDown={(e) => {\n              if (e.key === 'ArrowRight') select((index + 1) % tabs.length);\n              if (e.key === 'ArrowLeft') select((index - 1 + tabs.length) % tabs.length);\n              if (e.key === 'Home') select(0);\n              if (e.key === 'End') select(tabs.length - 1);\n            }}\n            className={`rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 transition-colors duration-150 ease-out motion-reduce:transition-none ${\n              i === index ? 'bg-white/10 text-white' : 'text-zinc-400'\n            }`}\n          >\n            {t.label}\n          </button>\n        ))}\n      </div>\n      <div\n        key={tabs[index]?.id}\n        role=\"tabpanel\"\n        style={{ transform: `translate3d(0, 0, 0)` }}\n        data-dir={dir}\n        className=\"mt-3 transition-opacity duration-200 ease-out motion-reduce:transition-none\"\n      >\n        {tabs[index]?.content}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

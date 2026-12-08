@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip-group",
+  "type": "registry:ui",
+  "title": "Warmup Tooltip Group",
+  "description": "Toolbar tooltip group with 400ms cold-hover protection and 0ms instant switching within a 300ms warmup window.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/motion-kit/tooltip-group.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\nimport * as React from 'react';\n\nexport function tooltipDelay(lastCloseAt: number, now: number, { openDelay = 400, warmup = 300 } = {}) {\n  if (lastCloseAt < 0) return openDelay;\n  const elapsed = now - lastCloseAt;\n  return elapsed >= 0 && elapsed <= warmup ? 0 : openDelay;\n}\n\nexport function TooltipGroup({\n  items,\n}: {\n  items: Array<{ id: string; label: string; tip: string }>;\n}) {\n  const [activeId, setActiveId] = React.useState<string | null>(null);\n  const lastCloseRef = React.useRef(-1);\n  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  const show = (id: string) => {\n    if (timerRef.current) clearTimeout(timerRef.current);\n    const delay = activeId ? 0 : tooltipDelay(lastCloseRef.current, performance.now());\n    if (delay === 0) setActiveId(id);\n    else timerRef.current = setTimeout(() => setActiveId(id), delay);\n  };\n\n  const hide = () => {\n    if (timerRef.current) clearTimeout(timerRef.current);\n    if (activeId) {\n      lastCloseRef.current = performance.now();\n      setActiveId(null);\n    }\n  };\n\n  return (\n    <div className=\"relative inline-flex items-center gap-1.5\">\n      {items.map((item) => {\n        const isOpen = activeId === item.id;\n        return (\n          <div key={item.id} className=\"relative\">\n            <button\n              type=\"button\"\n              onMouseEnter={() => show(item.id)}\n              onMouseLeave={hide}\n              onFocus={() => show(item.id)}\n              onBlur={hide}\n              onKeyDown={(e) => e.key === 'Escape' && hide()}\n              className=\"rounded-lg border border-black/10 dark:border-white/10 px-3 py-2 text-xs font-medium outline-none focus-visible:ring-2\"\n            >\n              {item.label}\n            </button>\n            <div\n              role=\"tooltip\"\n              aria-hidden={!isOpen}\n              className={`pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-900 px-2.5 py-1 text-xs text-white transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${\n                isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-1'\n              }`}\n            >\n              {item.tip}\n            </div>\n          </div>\n        );\n      })}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

@@ -40,7 +40,13 @@ import { stateButton, nextButtonState, loadingRemaining } from '../core/state-bu
 import { barRatio, barStagger, barGrow, valueDelta, flashCell, sparklineGeometry, sparkline } from '../core/data.js';
 import { cappedDpr, advanceSimTime, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions, shaderCanvas, shaderAurora, shaderOrb, shaderRipple, shaderTorus, shaderParticles, shaderGlobe, shaderTerrain, shaderMetaballs, shaderDna } from '../core/shader.js';
 import { tooltipDelay, tooltipGroup, clampHeight, fluidHeight, PILL_SPECS, pillStateSpec, dynamicPill, scrollFadeStops, scrollFade, VOICE_STATES, voiceBarHeight, voiceWave, isNearBottom, aiStream } from '../core/ui-motion.js';
-import { nextAccordionState, accordion, placeAnchored, anchorPopover, tokenizeNumber, diffNumberFlow, numberFlow } from '../core/product-ui.js';
+import {
+  nextAccordionState, accordion, placeAnchored, anchorPopover, tokenizeNumber, diffNumberFlow, numberFlow,
+  nextCommandIndex, filterCommands, commandPalette,
+  reorderList, targetSlotIndex, dragReorder,
+  tabDirection, nextTabIndex, directionalTabs,
+  skeletonRemaining, skeletonFade,
+} from '../core/product-ui.js';
 import { resolveReduced, isCoarsePointer } from '../core/motion-pref.js';
 import { applyTokens } from '../tokens.js';
 
@@ -808,6 +814,10 @@ export {
   cappedDpr, advanceSimTime, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions, shaderCanvas, shaderAurora, shaderOrb, shaderRipple, shaderTorus, shaderParticles, shaderGlobe, shaderTerrain, shaderMetaballs, shaderDna,
   tooltipDelay, tooltipGroup, clampHeight, fluidHeight, PILL_SPECS, pillStateSpec, dynamicPill, scrollFadeStops, scrollFade, VOICE_STATES, voiceBarHeight, voiceWave, isNearBottom, aiStream,
   nextAccordionState, accordion, placeAnchored, anchorPopover, tokenizeNumber, diffNumberFlow, numberFlow,
+  nextCommandIndex, filterCommands, commandPalette,
+  reorderList, targetSlotIndex, dragReorder,
+  tabDirection, nextTabIndex, directionalTabs,
+  skeletonRemaining, skeletonFade,
 };
 export * from '../tokens.js';
 export * from '../spring.js';
