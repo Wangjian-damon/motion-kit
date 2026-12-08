@@ -1,31 +1,77 @@
 {
-  "name": "motion-kit",
+  "name": "motion-kit-ai",
   "version": "1.0.0",
   "description": "Cross-platform AI motion & interaction asset library (framework-agnostic prompts, physics specs, and zero-dependency web/mobile reference primitives).",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./src/vue/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/vue/index.js"
+    },
+    "./vue": {
+      "types": "./types/index.d.ts",
+      "default": "./src/vue/index.js"
+    },
+    "./taro": "./src/taro/index.js",
+    "./lint": {
+      "types": "./types/index.d.ts",
+      "default": "./src/lint.js"
+    },
+    "./composer": {
+      "types": "./types/index.d.ts",
+      "default": "./src/composer.js"
+    },
+    "./scanner": {
+      "types": "./types/index.d.ts",
+      "default": "./src/scanner.js"
+    },
+    "./spring": {
+      "types": "./types/index.d.ts",
+      "default": "./src/spring.js"
+    },
+    "./tokens": {
+      "types": "./types/index.d.ts",
+      "default": "./src/tokens.js"
+    },
+    "./styles/*": "./styles/*",
+    "./registry.json": "./dist/registry.json",
+    "./shadcn/registry.json": "./dist/shadcn/registry.json"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/wangjian-damon/motion-kit.git"
   },
   "homepage": "https://wangjian-damon.github.io/motion-kit/demo/",
   "bin": {
+    "motion-kit-ai": "./bin/cli.mjs",
     "motion-kit": "./bin/cli.mjs"
   },
   "scripts": {
-    "build": "node scripts/build-registry.mjs",
+    "build": "node scripts/build-registry.mjs && node scripts/build-shadcn-registry.mjs",
+    "build:shadcn": "node scripts/build-shadcn-registry.mjs",
     "test": "node test/run.mjs",
     "lint": "node bin/cli.mjs lint",
-    "check": "node scripts/build-registry.mjs && node test/run.mjs"
+    "eval": "node evals/run.mjs",
+    "eval:live": "node evals/live-eval.mjs",
+    "check": "node scripts/build-registry.mjs && node scripts/build-shadcn-registry.mjs && node test/run.mjs",
+    "prepublishOnly": "npm run check && npm run eval"
   },
   "files": [
     "bin/",
     "dist/registry.json",
+    "dist/shadcn/",
     "effects/",
     ".agents/skills/motion-kit-apply/",
     ".agents/skills/motion-kit-review/",
     "src/",
     "styles/",
+    "types/",
     "README.md",
     "LICENSE",
     "llms.txt"

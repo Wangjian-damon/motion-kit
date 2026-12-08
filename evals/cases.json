@@ -1,0 +1,131 @@
+{
+  "composerCases": [
+    {
+      "id": "saas-billing-en",
+      "intent": "Build a SaaS billing & webhook settings modal with live quota",
+      "stack": "react-tailwind",
+      "expectedArchetype": "settings-billing",
+      "expectedStack": "react-tailwind"
+    },
+    {
+      "id": "ai-chat-zh",
+      "intent": "做一个AI对话助手带语音输入与思考胶囊",
+      "stack": "",
+      "expectedArchetype": "ai-chat",
+      "expectedStack": "react-tailwind"
+    },
+    {
+      "id": "dashboard-vue-en",
+      "intent": "Vue 3 real-time financial telemetry dashboard with KPI counters",
+      "stack": "",
+      "expectedArchetype": "saas-dashboard",
+      "expectedStack": "vue"
+    },
+    {
+      "id": "mobile-taro-zh",
+      "intent": "微信小程序电商商品详情页带多档位规格弹层",
+      "stack": "",
+      "expectedArchetype": "mobile-commerce",
+      "expectedStack": "taro-miniprogram"
+    },
+    {
+      "id": "landing-showcase-zh",
+      "intent": "炫酷3D官网发布会与定价切换页",
+      "stack": "react-tailwind",
+      "expectedArchetype": "landing-hero",
+      "expectedStack": "react-tailwind",
+      "expectedTone": "showcase"
+    },
+    {
+      "id": "crud-workbench-en",
+      "intent": "Linear-style admin issue table workbench with sticky filters",
+      "stack": "vue",
+      "expectedArchetype": "crud-workbench",
+      "expectedStack": "vue",
+      "expectedTone": "restrained"
+    },
+    {
+      "id": "trap-email-detail-container",
+      "intent": "Email detail container layout for account billing settings",
+      "stack": "react-tailwind",
+      "expectedArchetype": "settings-billing",
+      "expectedStack": "react-tailwind"
+    },
+    {
+      "id": "trap-explain-plan",
+      "intent": "Explain pricing plan options for SaaS subscription checkout",
+      "stack": "react-tailwind",
+      "expectedArchetype": "settings-billing",
+      "expectedStack": "react-tailwind"
+    },
+    {
+      "id": "trap-transform-performance",
+      "intent": "Transform form validation performance in account config",
+      "stack": "vanilla",
+      "expectedArchetype": "settings-billing",
+      "expectedStack": "vanilla"
+    },
+    {
+      "id": "mobile-swiftui-en",
+      "intent": "SwiftUI iOS product detail sheet with swipe cart rows",
+      "stack": "",
+      "expectedArchetype": "mobile-commerce",
+      "expectedStack": "swiftui"
+    },
+    {
+      "id": "landing-editorial-en",
+      "intent": "Editorial developer product homepage with FAQ accordion",
+      "stack": "vanilla",
+      "expectedArchetype": "landing-hero",
+      "expectedStack": "vanilla"
+    },
+    {
+      "id": "dashboard-zh",
+      "intent": "极简克制的金融行情监控看板",
+      "stack": "react-tailwind",
+      "expectedArchetype": "saas-dashboard",
+      "expectedStack": "react-tailwind",
+      "expectedTone": "restrained"
+    }
+  ],
+  "searchCases": [
+    { "query": "modal scale", "expectedAny": ["pop", "anchor-popover", "bottom-sheet"] },
+    { "query": "button loading", "expectedAny": ["state-button"] },
+    { "query": "drawer drag", "expectedAny": ["snap-sheet", "bottom-sheet"] },
+    { "query": "spinner", "expectedAny": ["state-button"] },
+    { "query": "snackbar", "expectedAny": ["toast-stack"] },
+    { "query": "折叠面板", "expectedAny": ["accordion", "fluid-height"] },
+    { "query": "live price counter", "expectedAny": ["number-flow", "count-up"] },
+    { "query": "streaming chat", "expectedAny": ["ai-stream", "dynamic-pill", "voice-wave"] },
+    { "query": "cmd+k", "expectedAny": ["command-palette"] },
+    { "query": "drag reorder", "expectedAny": ["drag-reorder"] },
+    { "query": "skeleton loading", "expectedAny": ["skeleton-fade"] },
+    { "query": "tabs direction", "expectedAny": ["tabs-direction"] }
+  ],
+  "craftPairs": [
+    {
+      "id": "react-modal-motion-a11y",
+      "filename": "WebhookModal.tsx",
+      "before": "import { motion } from 'framer-motion';\nexport function WebhookModal({ email, active }: { email: string; active?: boolean }) {\n  return (\n    <div className=\"bg-gradient-to-r from-purple-600 to-blue-500 p-6\">\n      <div className=\"pointer-events-none absolute rounded-full blur-3xl\" />\n      <h1>Webhook Settings</h1>\n      <h4>Owner</h4>\n      <div className=\"flex items-center\">\n        <span className={cn('flex-1 truncate', active && 'text-white')}>{email}</span>\n        <button className=\"size-6\"><svg viewBox=\"0 0 16 16\" /></button>\n        <div onClick={() => console.log('delete')}>Remove</div>\n      </div>\n      <motion.div animate={{ height: active ? 'auto' : 0 }} className=\"transition-all duration-700 ease-in scale-0\">\n        <button className=\"outline-none ease-linear animate-pulse\">Save</button>\n      </motion.div>\n    </div>\n  );\n}",
+      "after": "export function WebhookModal({ email, active }: { email: string; active?: boolean }) {\n  return (\n    <section className=\"rounded-xl border border-white/10 bg-zinc-950 p-6\">\n      <h1 className=\"text-lg font-semibold tracking-tight\">Webhook Settings</h1>\n      <h2 className=\"text-sm text-zinc-400\">Owner</h2>\n      <div className=\"mt-3 flex items-center gap-2\">\n        <span className={cn('flex-1 min-w-0 truncate text-sm', active && 'text-white')}>{email}</span>\n        <button type=\"button\" aria-label=\"More actions\" className=\"min-h-11 min-w-11 p-2.5\"><svg viewBox=\"0 0 16 16\" /></button>\n        <button type=\"button\" onClick={() => console.log('delete')}>Remove</button>\n      </div>\n      <div className=\"grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none\">\n        <button type=\"button\" className=\"outline-none focus-visible:ring-2 transition-colors duration-150 ease-out\">Save</button>\n      </div>\n    </section>\n  );\n}"
+    },
+    {
+      "id": "vue-legacy-css",
+      "filename": "Panel.vue",
+      "before": "<template>\n  <div class=\"panel\" style={{ transition: 'height 300ms ease-in' }}>\n    <span @click=\"toggle\">Toggle</span>\n  </div>\n</template>\n<style>\n.panel { will-change: width, height, top, left; transition: all 600ms linear; outline: none; }\n.panel:hover { transform: scale(0); }\n</style>",
+      "after": "<template>\n  <div class=\"panel\">\n    <button type=\"button\" @click=\"toggle\">Toggle</button>\n  </div>\n</template>\n<style>\n.panel { will-change: transform; transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out; outline: none; }\n.panel:focus-visible { outline: 2px solid #b8ff3d; outline-offset: 2px; }\n@media (hover: hover) { .panel:hover { transform: translateY(-2px); } }\n@media (prefers-reduced-motion: reduce) { .panel, .panel:hover { transition-duration: 1ms; transform: none; } }\n</style>"
+    },
+    {
+      "id": "taro-miniprogram-sheet",
+      "filename": "Sheet.tsx",
+      "before": "export function Sheet({ setOffset }: { setOffset: (y: number) => void }) {\n  return <view onTouchMove={(e) => setOffset(e.touches[0].clientY)} />;\n}",
+      "after": "export function Sheet({ elRef }: { elRef: { current: HTMLElement | null } }) {\n  return <view onTouchMove={(e) => elRef.current?.style.setProperty('--drag-y', `${e.touches[0].clientY}px`)} />;\n}"
+    },
+    {
+      "id": "miniprogram-wxss-bar",
+      "filename": "footer.wxss",
+      "before": ".footer-bar {\n  position: fixed;\n  bottom: 0;\n  width: 750rpx;\n  transition: height 280ms ease-in;\n}",
+      "after": ".footer-bar {\n  position: fixed;\n  bottom: 0;\n  width: 750rpx;\n  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));\n  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n@media (prefers-reduced-motion: reduce) {\n  .footer-bar { transition-duration: 1ms; }\n}"
+    }
+  ]
+}

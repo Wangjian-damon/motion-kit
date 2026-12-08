@@ -1,0 +1,22 @@
+name: Check MotionKit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build registry & run all unit tests and leak checks
+        run: npm run check
+      - name: Run reproducible benchmark suite
+        run: npm run eval
+      - name: Ensure compiled registry, shadcn components, and llms.txt are up to date
+        run: git diff --exit-code dist/registry.json dist/shadcn/ llms.txt .agents/skills/motion-kit-apply/references/

@@ -21,11 +21,19 @@ import { nextButtonState, loadingRemaining } from '../src/core/state-button.js';
 import { barRatio, barStagger, valueDelta, sparklineGeometry } from '../src/core/data.js';
 import { cappedDpr, advanceSimTime, canvasSize, orbEnergy, rippleEnvelope, rippleSlot, nebulaPositions, globeCoords, terrainGrid, smoothMin, helixPositions } from '../src/core/shader.js';
 import { tooltipDelay, clampHeight, pillStateSpec, scrollFadeStops, voiceBarHeight, isNearBottom } from '../src/core/ui-motion.js';
-import { nextAccordionState, placeAnchored, tokenizeNumber, diffNumberFlow } from '../src/core/product-ui.js';
+import {
+  nextAccordionState, placeAnchored, tokenizeNumber, diffNumberFlow,
+  nextCommandIndex, filterCommands, reorderList, targetSlotIndex,
+  tabDirection, nextTabIndex, skeletonRemaining,
+} from '../src/core/product-ui.js';
 import fs from 'node:fs';
-import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, renderSkillIndexMarkdown, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
-import { handleMcpMessage, formatParametricOverride } from '../bin/mcp.mjs';
-import { lintSource, scoreLintResults, formatLintReport, generateFixPrompt, getUiCraftBaseline } from '../src/lint.js';
+import { parseCard, validateCard, buildRegistry, renderConsumerCardMarkdown, renderSkillIndexMarkdown, renderLlmsTxt, PRIVATE_ID_RE } from '../scripts/build-registry.mjs';
+import { buildShadcnRegistry } from '../scripts/build-shadcn-registry.mjs';
+import { handleMcpMessage, formatParametricOverride, searchMotionSpecs } from '../bin/mcp.mjs';
+import { lintSource, scoreLintResults, formatLintReport, formatLintSarif, generateFixPrompt, getUiCraftBaseline, LINT_RULES } from '../src/lint.js';
+import { composeUiBlueprint, renderBlueprintPrompt, detectStackFromIntent, detectToneFromIntent, detectStyleFromIntent, extractDesignTokens, matchesKeyword, VISUAL_DIRECTIONS, SHADCN_COMPONENT_IDS } from '../src/composer.js';
+import { detectProjectProfile, scanProject, formatScanReport, renderTailoredCursorRule } from '../src/scanner.js';
+import { extractCodeBlock, buildEvalPrompts, evaluatePairOutput } from '../evals/live-eval.mjs';
 
 let pass = 0;
 const t = (name, fn) => {
@@ -1338,7 +1346,27 @@ t('MCP Server：initialize / tools/list / search / get(含自定义调参注入)
   assert.equal(init.result.serverInfo.name, 'motion-kit');
 
   const list = handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, registry);
-  assert.equal(list.result.tools.length, 5);
+  assert.equal(list.result.tools.length, 6);
+  assert.equal(list.result.tools[0].name, 'compose_ui_blueprint');
+
+  const composedEn = handleMcpMessage({
+    jsonrpc: '2.0',
+    id: 21,
+    method: 'tools/call',
+    params: { name: 'compose_ui_blueprint', arguments: { intent: 'Build a SaaS webhook & billing settings modal with live quota', stack: 'react-tailwind' } },
+  }, registry);
+  const compTextEn = composedEn.result.content[0].text;
+  assert.ok(compTextEn.includes('state-button') && compTextEn.includes('Do NOT Animate'));
+  assert.equal(/[\u4e00-\u9fff]/.test(compTextEn), false, 'MCP compose_ui_blueprint 默认英文不应含中文');
+  assert.equal(PRIVATE_ID_RE.test(compTextEn), false, 'MCP compose_ui_blueprint 不应泄露私有标识');
+
+  const composedEmpty = handleMcpMessage({
+    jsonrpc: '2.0',
+    id: 22,
+    method: 'tools/call',
+    params: { name: 'compose_ui_blueprint', arguments: { intent: '  ' } },
+  }, registry);
+  assert.equal(composedEmpty.result.isError, true);
 
   const search = handleMcpMessage({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_motion_specs', arguments: { query: 'globe', layer: 'webgl' } } }, registry);
   assert.ok(search.result.content[0].text.includes('shader-globe'));
@@ -1508,6 +1536,285 @@ t('lintSource(12规则扩展)：捕获 linear/outline-none/will-change、支持 
   const cleanSc = scoreLintResults(cleanRes);
   assert.equal(cleanSc.score, 100);
   assert.equal(cleanSc.grade, 'A+');
+});
+
+t('lintSource(18规则 v2)：捕获动态 cn/clsx/cva、Motion 布局属性、a11y、小程序安全区与 SARIF 2.1.0 输出', () => {
+  assert.equal(Object.keys(LINT_RULES).length, 18);
+
+  const tsx = [
+    'const btn = cva("transition-all ease-in");',
+    'export function BadPanel({ active, email, setY }) {',
+    '  return (',
+    '    <div>',
+    '      <span className={cn("flex-1 truncate", active && "text-white")}>{email}</span>',
+    '      <motion.div animate={{ height: active ? "auto" : 0 }} style={{ transition: "all 300ms" }} />',
+    '      <div onClick={() => console.log("hit")}>Tap</div>',
+    '      <button className="size-6"><svg viewBox="0 0 16 16" /></button>',
+    '      <view onTouchMove={(e) => setY(e.touches[0].clientY)} />',
+    '    </div>',
+    '  );',
+    '}',
+  ].join('\n');
+  const resTsx = lintSource(tsx, { filename: 'BadPanel.tsx' });
+  const rulesTsx = new Set(resTsx.findings.map((f) => f.rule));
+  assert.ok(rulesTsx.has('no-transition-all'));
+  assert.ok(rulesTsx.has('no-ease-in-enter'));
+  assert.ok(rulesTsx.has('truncate-needs-min-w-0'));
+  assert.ok(rulesTsx.has('no-motion-layout-prop'));
+  assert.ok(rulesTsx.has('no-div-click'));
+  assert.ok(rulesTsx.has('require-icon-button-label'));
+  assert.ok(rulesTsx.has('no-small-touch-target'));
+  assert.ok(rulesTsx.has('no-touchmove-setdata'));
+
+  const wxss = '.bar { position: fixed; bottom: 0; width: 750rpx; }';
+  const resWxss = lintSource(wxss, { filename: 'bar.wxss' });
+  assert.ok(resWxss.findings.some((f) => f.rule === 'miniprogram-safe-area'));
+
+  // 合法的动态 cn + 无障碍按钮 + style.setProperty 零误报
+  const goodTsx = [
+    'export function GoodPanel({ active, email, elRef }) {',
+    '  return (',
+    '    <section>',
+    '      <span className={cn("flex-1 truncate", "min-w-0", active && "text-white")}>{email}</span>',
+    '      <motion.div animate={{ opacity: active ? 1 : 0, y: 0 }} />',
+    '      <button type="button" aria-label="Close" className="min-h-11 min-w-11 p-2.5"><svg viewBox="0 0 16 16" /></button>',
+    '      <div role="button" tabIndex={0} onClick={() => console.log("ok")}>Row</div>',
+    '      <view onTouchMove={(e) => elRef.current?.style.setProperty("--y", `${e.touches[0].clientY}px`)} />',
+    '    </section>',
+    '  );',
+    '}',
+  ].join('\n');
+  const goodRes = lintSource(goodTsx, { filename: 'GoodPanel.tsx' });
+  assert.equal(goodRes.findings.length, 0, JSON.stringify(goodRes.findings));
+
+  // SARIF 2.1.0 输出校验
+  const sarif = formatLintSarif([resTsx, resWxss]);
+  assert.equal(sarif.version, '2.1.0');
+  assert.equal(sarif.runs[0].tool.driver.rules.length, 18);
+  assert.ok(sarif.runs[0].results.some((r) => r.ruleId === 'require-icon-button-label' && r.level === 'error'));
+  assert.ok(sarif.runs[0].results.some((r) => r.ruleId === 'miniprogram-safe-area' && r.level === 'note'));
+});
+
+console.log('\n一句话 UI 工艺与动效自动编排（composer.js）');
+
+t('composeUiBlueprint：自动识别场景/技术栈/档位、封顶动效预算、所有 id 均存在于注册表且零私有泄露', () => {
+  const { registry } = buildRegistry();
+  const validIds = new Set(registry.effects.map((e) => e.id));
+
+  assert.equal(detectStackFromIntent('微信小程序电商商品详情页'), 'taro-miniprogram');
+  assert.equal(detectStackFromIntent('Vue 3 realtime dashboard'), 'vue');
+  assert.equal(detectToneFromIntent('极简克制的金融后台'), 'restrained');
+  assert.equal(detectToneFromIntent('炫酷 3D 液态玻璃官网发布会'), 'showcase');
+
+  const cases = [
+    { q: 'SaaS billing & webhook settings modal', expectArch: 'settings-billing', stack: 'react-tailwind', tone: 'restrained', cap: 4 },
+    { q: '做一个带语音和思考胶囊的 AI 对话助手', expectArch: 'ai-chat', stack: 'vue', tone: 'balanced', cap: 5 },
+    { q: 'Real-time financial analytics & telemetry dashboard', expectArch: 'saas-dashboard', stack: 'react-tailwind', tone: 'balanced', cap: 5 },
+    { q: '微信小程序电商商品详情页带多档位规格弹层', expectArch: 'mobile-commerce', stack: '', tone: 'balanced', cap: 5 },
+    { q: 'Editorial developer product landing page with 3D liquid glass', expectArch: 'landing-hero', stack: 'react-tailwind', tone: 'showcase', cap: 6 },
+    { q: 'Linear 风格 B 端工单表格工作台', expectArch: 'crud-workbench', stack: 'vue', tone: 'restrained', cap: 4 },
+  ];
+
+  for (const c of cases) {
+    const bp = composeUiBlueprint(c.q, { stack: c.stack, tone: c.tone, lang: 'en', registry });
+    assert.equal(bp.archetypeId, c.expectArch, `"${c.q}" 应命中 ${c.expectArch}，实际 ${bp.archetypeId}`);
+    assert.ok(bp.motionBudget.length >= 4 && bp.motionBudget.length <= c.cap, `${c.expectArch} 动效预算超出上限 ${c.cap}`);
+    assert.ok(bp.dontAnimate.length >= 3, `${c.expectArch} 必须包含 Do NOT Animate 克制清单`);
+    for (const m of bp.motionBudget) {
+      assert.ok(validIds.has(m.id), `编排出的规格 id "${m.id}" 不存在于 69 张注册表中`);
+    }
+    const promptEn = renderBlueprintPrompt(bp, { lang: 'en', includeSpecDetails: true });
+    // Strip the echoed user intent line so we verify the generated template & hydrated spec rules have zero Chinese
+    const promptBodyEn = promptEn.replace(c.q, '');
+    assert.equal(/[\u4e00-\u9fff]/.test(promptBodyEn), false, `英文蓝图 Prompt (${c.expectArch}) 含未翻译中文`);
+    assert.equal(PRIVATE_ID_RE.test(promptEn), false, `英文蓝图 Prompt (${c.expectArch}) 泄露私有标识`);
+  }
+
+  // 混合意图增强：在 SaaS 计费页里显式提到「液态玻璃」应自动织入 refraction，同时保持预算上限不溢出
+  const mixed = composeUiBlueprint('带液态玻璃卡片的 SaaS 计费页', { tone: 'balanced', lang: 'zh', registry });
+  assert.ok(mixed.motionBudget.some((m) => m.id === 'refraction'), '混合意图应自动织入 refraction');
+  assert.ok(mixed.motionBudget.length <= 5, '织入后仍须严格封顶 5 项');
+  const promptZh = renderBlueprintPrompt(mixed, { lang: 'zh', includeSpecDetails: true });
+  assert.ok(promptZh.includes('刻意「不做动效」') && promptZh.includes('refraction'));
+  assert.equal(PRIVATE_ID_RE.test(promptZh), false, '中文蓝图 Prompt 泄露私有标识');
+});
+
+t('matchesKeyword & searchMotionSpecs：词边界防子串误伤、多词与同义词检索、llms.txt 动态计数', () => {
+  const { registry } = buildRegistry();
+
+  // 词边界校验：ai 不命中 detail / email / container / tailwind，但命中中英文混排 AI
+  assert.equal(matchesKeyword('email detail container tailwind', 'ai'), false);
+  assert.equal(matchesKeyword('做一个ai助手', 'ai'), true);
+  assert.equal(matchesKeyword('炫酷3d官网', '3d'), true);
+
+  const trapBp = composeUiBlueprint('Email detail container layout for account billing', { stack: 'react-tailwind', registry });
+  assert.equal(trapBp.archetypeId, 'settings-billing');
+
+  // 多词 + 同义词检索
+  const q1 = searchMotionSpecs(registry, { query: 'modal scale', limit: 5 });
+  assert.ok(q1.items.some((x) => ['pop', 'anchor-popover', 'bottom-sheet'].includes(x.id)), JSON.stringify(q1));
+  const q2 = searchMotionSpecs(registry, { query: 'button loading', limit: 5 });
+  assert.equal(q2.items[0]?.id, 'state-button');
+  const q3 = searchMotionSpecs(registry, { query: 'snackbar', limit: 5 });
+  assert.equal(q3.items[0]?.id, 'toast-stack');
+  const q4 = searchMotionSpecs(registry, { query: '折叠面板', limit: 5 });
+  assert.ok(q4.items.some((x) => x.id === 'accordion'));
+
+  // llms.txt 校验：动态反映 6 tools 与实际卡片总数
+  const llms = renderLlmsTxt(registry);
+  assert.ok(llms.includes('6 tools + native Resources & Prompts'));
+  assert.ok(llms.includes(`UI Craft Baseline + ${registry.count} Specs`));
+  assert.equal(llms.includes('66 Specs'), false);
+});
+
+t('73卡新增 4 项高频产品原语纯函数（command-palette / drag-reorder / tabs-direction / skeleton-fade）', () => {
+  const cmds = [
+    { id: 'logs', label: 'View Delivery Logs', keywords: 'audit' },
+    { id: 'deploy', label: 'Deploy Production' },
+    { id: 'dev', label: 'Dev Preview' },
+    { id: 'keys', label: 'Rotate Keys' },
+  ];
+  assert.deepEqual(filterCommands(cmds, 'de').map((x) => x.id), ['deploy', 'dev', 'logs']);
+  assert.deepEqual(filterCommands(cmds, 'rot').map((x) => x.id), ['keys']);
+  assert.equal(nextCommandIndex(0, 3, -1), 2);
+  assert.equal(nextCommandIndex(2, 3, 1), 0);
+  assert.equal(nextCommandIndex(0, 0, 1), -1);
+
+  assert.deepEqual(reorderList(['a', 'b', 'c'], 0, 2), ['b', 'c', 'a']);
+  assert.equal(targetSlotIndex(150, [40, 100, 160]), 1);
+  assert.equal(targetSlotIndex(180, [40, 100, 160]), 2);
+
+  assert.equal(tabDirection(0, 2), 1);
+  assert.equal(tabDirection(2, 1), -1);
+  assert.equal(tabDirection(1, 1), 0);
+  assert.equal(nextTabIndex(0, 3, 'ArrowLeft'), 2);
+  assert.equal(nextTabIndex(2, 3, 'ArrowRight'), 0);
+  assert.equal(nextTabIndex(1, 3, 'End'), 2);
+
+  assert.deepEqual(skeletonRemaining(100, 180, { delay: 120, minShow: 220 }), { showSkeleton: false, remaining: 0 });
+  assert.deepEqual(skeletonRemaining(100, 250, { delay: 120, minShow: 220 }), { showSkeleton: true, remaining: 190 });
+});
+
+t('buildShadcnRegistry：14 个零依赖 React+Tailwind 组件（含 AI/GenUI 流式包）0 泄露且全部 100/100 通过静态审计', () => {
+  const { registry, errors } = buildShadcnRegistry();
+  assert.equal(errors.length, 0, JSON.stringify(errors));
+  assert.equal(registry.items.length, 14);
+  assert.equal(SHADCN_COMPONENT_IDS.length, 14);
+  assert.ok(registry.items.some((x) => x.name === 'ai-stream'));
+  assert.ok(registry.items.some((x) => x.name === 'genui-message-shell'));
+  assert.ok(registry.items.every((x) => x.dependencies.length === 0));
+
+  const anchorItem = JSON.parse(fs.readFileSync(new URL('../dist/shadcn/r/anchor-popover.json', import.meta.url), 'utf8'));
+  const anchorCode = anchorItem.files[0].content;
+  assert.ok(anchorCode.includes('pointerdown') && anchorCode.includes('scroll') && anchorCode.includes('resize'));
+
+  const toastItem = JSON.parse(fs.readFileSync(new URL('../dist/shadcn/r/toast-stack.json', import.meta.url), 'utf8'));
+  const toastCode = toastItem.files[0].content;
+  assert.ok(toastCode.includes('shouldSwipeToast') && toastCode.includes('visibilitychange') && toastCode.includes('onPointerCancel'));
+
+  const cmdItem = JSON.parse(fs.readFileSync(new URL('../dist/shadcn/r/command-palette.json', import.meta.url), 'utf8'));
+  const cmdCode = cmdItem.files[0].content;
+  assert.ok(cmdCode.includes('role="group"') && cmdCode.includes("e.key === 'Tab'") && cmdCode.includes('No matching commands.'));
+});
+
+t('自举门禁：scanProject(".") 全仓库达到 100/100 (A+) 零问题', () => {
+  const selfProfile = scanProject('.', { lang: 'en' });
+  assert.equal(selfProfile.craftScore.score, 100, JSON.stringify(selfProfile.worstFiles));
+  assert.equal(selfProfile.craftScore.grade, 'A+');
+  assert.equal(selfProfile.craftScore.total, 0);
+});
+
+t('VISUAL_DIRECTIONS + extractDesignTokens + MCP resources/prompts 全部就绪', () => {
+  const { registry } = buildRegistry();
+  assert.equal(VISUAL_DIRECTIONS.length, 5);
+  assert.equal(detectStyleFromIntent('Warm editorial docs blog'), 'warm-editorial');
+  const tokens = extractDesignTokens(':root { --brand: #ff6b00; font-family: Inter, sans-serif; }');
+  assert.equal(tokens.hasTokens, true);
+  assert.ok(tokens.colors.includes('#ff6b00'));
+
+  const bp = composeUiBlueprint('Warm editorial docs page', {
+    style: 'warm-editorial',
+    designContext: ':root { --brand: #ff6b00; }',
+    registry,
+  });
+  assert.equal(bp.visualDirection, 'warm-editorial');
+  assert.equal(bp.inheritedDesign.hasTokens, true);
+  const prompt = renderBlueprintPrompt(bp, { lang: 'en' });
+  assert.ok(prompt.includes('Warm Editorial') && prompt.includes('#ff6b00'));
+
+  const init = handleMcpMessage({ jsonrpc: '2.0', id: 90, method: 'initialize', params: {} }, registry);
+  assert.ok(init.result.capabilities.resources && init.result.capabilities.prompts);
+
+  const resList = handleMcpMessage({ jsonrpc: '2.0', id: 91, method: 'resources/list' }, registry);
+  assert.ok(resList.result.resources.some((r) => r.uri === 'motion://shadcn-registry'));
+
+  const resRead = handleMcpMessage({ jsonrpc: '2.0', id: 92, method: 'resources/read', params: { uri: 'motion://specs/command-palette' } }, registry);
+  assert.ok(resRead.result.contents[0].text.includes('command-palette'));
+
+  const resShadcn = handleMcpMessage({ jsonrpc: '2.0', id: 93, method: 'resources/read', params: { uri: 'motion://shadcn/state-button' } }, registry);
+  assert.ok(resShadcn.result.contents[0].text.includes('StateButton'));
+
+  const pList = handleMcpMessage({ jsonrpc: '2.0', id: 94, method: 'prompts/list' }, registry);
+  assert.equal(pList.result.prompts.length, 3);
+
+  const pGet = handleMcpMessage({ jsonrpc: '2.0', id: 95, method: 'prompts/get', params: { name: 'motion-plan', arguments: { intent: 'SaaS billing', style: 'warm-editorial' } } }, registry);
+  assert.ok(pGet.result.messages[0].content.text.includes('Warm Editorial'));
+
+  // composeUiBlueprint 自动联动可执行 motion-kit add 命令
+  const reactBp = composeUiBlueprint('Design an AI chat copilot with streaming replies', { stack: 'react-tailwind', registry });
+  assert.ok(reactBp.installableComponents.includes('ai-stream'));
+  assert.ok(reactBp.installableComponents.includes('genui-message-shell'));
+  assert.ok(reactBp.installCommand.startsWith('npx motion-kit-ai add '));
+  const reactPrompt = renderBlueprintPrompt(reactBp, { lang: 'en', includeSpecDetails: false });
+  assert.ok(reactPrompt.includes(reactBp.installCommand));
+});
+
+t('scanner.js：自动识别仓库技术栈/AI SDK/Token/最差文件并生成零泄露定制 Cursor 规则', () => {
+  const profile = detectProjectProfile({
+    rootDir: '/tmp/sample-ai-app',
+    pkgJson: {
+      name: 'sample-ai-app',
+      dependencies: { react: '^19.0.0', tailwindcss: '^4.0.0', ai: '^4.0.0', 'framer-motion': '^12.0.0' },
+    },
+    hasShadcnConfig: true,
+    tokenSources: [':root { --brand: #10b981; font-family: Plus Jakarta Sans, sans-serif; }'],
+    files: [
+      { filename: 'src/BadModal.tsx', code: '<div className="transition-all scale-0"><button><svg /></button></div>' },
+      { filename: 'src/GoodCard.tsx', code: '<section className="p-4"><h1>Title</h1></section>' },
+    ],
+    lang: 'en',
+  });
+  assert.equal(profile.stack, 'react-tailwind');
+  assert.ok(profile.libraries.includes('vercel-ai-sdk') && profile.libraries.includes('framer-motion'));
+  assert.equal(profile.inheritedDesign.hasTokens, true);
+  assert.ok(profile.recommendedAdd.includes('genui-message-shell'));
+  assert.equal(profile.worstFiles[0]?.filename, 'src/BadModal.tsx');
+
+  const report = formatScanReport(profile, { lang: 'zh' });
+  assert.ok(report.includes('sample-ai-app') && report.includes('src/BadModal.tsx'));
+
+  const rule = renderTailoredCursorRule(profile, { lang: 'en' });
+  assert.ok(rule.includes('#10b981') && rule.includes('sample-ai-app'));
+  assert.equal(PRIVATE_ID_RE.test(rule), false, '定制 Cursor 规则不应泄露私有标识');
+});
+
+t('evals/live-eval.mjs：代码提取、提示词配对与对比评分纯函数准确', () => {
+  const { registry } = buildRegistry();
+  const code = extractCodeBlock('Here is the code:\n```tsx\nexport const A = () => <div />;\n```');
+  assert.equal(code, 'export const A = () => <div />;');
+
+  const prompts = buildEvalPrompts({ id: 't1', intent: 'SaaS billing modal', stack: 'react-tailwind' }, registry);
+  assert.equal(prompts.filename, 'Component.tsx');
+  assert.ok(prompts.guidedPrompt.includes('state-button'));
+
+  const cmp = evaluatePairOutput({
+    evalCase: { id: 't1', intent: 'SaaS billing modal' },
+    filename: 'Component.tsx',
+    baselineCode: '```tsx\n<button className="transition-all ease-in outline-none">Go</button>\n```',
+    guidedCode: '```tsx\n<button type="button" className="transition-colors ease-out outline-none focus-visible:ring-2 motion-reduce:transition-none">Go</button>\n```',
+  });
+  assert.ok(cmp.guided.score > cmp.baseline.score);
+  assert.equal(cmp.guided.score, 100);
 });
 
 t('对外双 Skill（apply & review）与 Craft Baseline 均零私有标识泄露', () => {
