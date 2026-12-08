@@ -989,7 +989,7 @@ export function composeUiBlueprint(
   const installableComponents = [...installableSet];
   const installCommand =
     resolvedStack === 'react-tailwind' && installableComponents.length > 0
-      ? `npx motion-kit-ai add ${installableComponents.join(' ')}`
+      ? `npx github:wangjian-damon/motion-kit add ${installableComponents.join(' ')}`
       : '';
 
   return {

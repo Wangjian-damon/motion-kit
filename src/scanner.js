@@ -292,7 +292,7 @@ export function formatScanReport(profile, { lang = 'en' } = {}) {
 
   lines.push('', useZh ? '推荐下一步：' : 'Recommended Next Steps:');
   if (profile.recommendedAdd.length) {
-    lines.push(`  - npx motion-kit-ai add ${profile.recommendedAdd.join(' ')}`);
+    lines.push(`  - npx github:wangjian-damon/motion-kit add ${profile.recommendedAdd.join(' ')}`);
   } else {
     lines.push(
       useZh
@@ -301,9 +301,9 @@ export function formatScanReport(profile, { lang = 'en' } = {}) {
     );
   }
   if (profile.worstFiles[0]) {
-    lines.push(`  - npx motion-kit-ai lint ${profile.worstFiles[0].filename} --prompt`);
+    lines.push(`  - npx github:wangjian-damon/motion-kit lint ${profile.worstFiles[0].filename} --prompt`);
   }
-  lines.push('  - npx motion-kit-ai scan --write-rule');
+  lines.push('  - npx github:wangjian-damon/motion-kit scan --write-rule');
 
   return lines.join('\n');
 }

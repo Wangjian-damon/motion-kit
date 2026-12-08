@@ -1159,7 +1159,7 @@ const SARIF_LEVEL = { P0: 'error', P1: 'warning', P2: 'note' };
 /**
  * Pure function: format lint results as SARIF 2.1.0 for CI / GitHub Code Scanning.
  */
-export function formatLintSarif(results, { toolVersion = '1.0.0' } = {}) {
+export function formatLintSarif(results, { toolVersion = '1.1.0' } = {}) {
   const list = Array.isArray(results) ? results : [results];
   const rules = Object.entries(LINT_RULES).map(([id, meta]) => ({
     id,

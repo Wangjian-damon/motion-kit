@@ -414,7 +414,7 @@ export function handleMcpMessage(msg, registry) {
     return ok({
       protocolVersion: params?.protocolVersion || '2024-11-05',
       capabilities: { tools: {}, resources: {}, prompts: {} },
-      serverInfo: { name: 'motion-kit', version: '1.0.0' },
+      serverInfo: { name: 'motion-kit', version: '1.1.0' },
     });
   }
 

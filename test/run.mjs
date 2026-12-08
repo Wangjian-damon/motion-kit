@@ -1764,7 +1764,7 @@ t('VISUAL_DIRECTIONS + extractDesignTokens + MCP resources/prompts 全部就绪'
   const reactBp = composeUiBlueprint('Design an AI chat copilot with streaming replies', { stack: 'react-tailwind', registry });
   assert.ok(reactBp.installableComponents.includes('ai-stream'));
   assert.ok(reactBp.installableComponents.includes('genui-message-shell'));
-  assert.ok(reactBp.installCommand.startsWith('npx motion-kit-ai add '));
+  assert.ok(reactBp.installCommand.startsWith('npx github:wangjian-damon/motion-kit add '));
   const reactPrompt = renderBlueprintPrompt(reactBp, { lang: 'en', includeSpecDetails: false });
   assert.ok(reactPrompt.includes(reactBp.installCommand));
 });

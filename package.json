@@ -1,6 +1,6 @@
 {
-  "name": "motion-kit-ai",
-  "version": "1.0.0",
+  "name": "motion-kit",
+  "version": "1.1.0",
   "description": "Cross-platform AI motion & interaction asset library (framework-agnostic prompts, physics specs, and zero-dependency web/mobile reference primitives).",
   "type": "module",
   "license": "MIT",
@@ -49,7 +49,6 @@
   },
   "homepage": "https://wangjian-damon.github.io/motion-kit/demo/",
   "bin": {
-    "motion-kit-ai": "./bin/cli.mjs",
     "motion-kit": "./bin/cli.mjs"
   },
   "scripts": {
