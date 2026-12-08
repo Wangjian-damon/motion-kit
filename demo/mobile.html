@@ -863,10 +863,14 @@
       <div class="ctx-list" v-mk-enter="{ delay: 60 }">
         <div
           class="ctx-row"
+          role="button"
+          tabindex="0"
           v-for="f in ctxFiles"
           :key="f.name"
           v-mk-ctxmenu="{ items: ctxItems, onSelect: (it) => ctxPick(f, it), stage: '.screen', bounds: '.device' }"
           @click="ctxOpen(f)"
+          @keydown.enter.prevent="ctxOpen(f)"
+          @keydown.space.prevent="ctxOpen(f)"
         >
           <i>{{ f.icon }}</i>
           <div><b>{{ f.name }}</b><small>{{ f.meta }}</small></div>
@@ -900,12 +904,16 @@
       <div class="share-list" v-mk-enter="{ delay: 60 }">
         <div
           class="share-card"
+          role="button"
+          tabindex="0"
           v-for="c in shareCards"
           :key="c.id"
           :style="{ '--tone': c.tone }"
           v-mk-share="shareOpen ? null : 'card-' + c.id"
           v-mk-tap
           @click="openShare(c)"
+          @keydown.enter.prevent="openShare(c)"
+          @keydown.space.prevent="openShare(c)"
         >
           <span class="share-card__glow"></span>
           <span class="share-card__kicker">{{ c.kicker }}</span>
@@ -1009,13 +1017,22 @@
   </nav>
 
   <!-- ============ 底部弹层 ============ -->
-  <div class="mk-sheet-backdrop" v-show="sheetOpen" @click="closeSheet"></div>
+  <div class="mk-sheet-backdrop" aria-hidden="true" v-show="sheetOpen" @click="closeSheet"></div>
   <div class="mk-sheet" v-show="sheetOpen" v-mk-sheet="{ onClose: afterClose }">
     <div class="mk-sheet__grabber" data-mk-sheet-handle></div>
     <h3 class="mk-sheet__title">{{ sheetTitle }}</h3>
     <p class="mk-sheet__desc">往下拖这个面板，或者拖抓手 —— 过 28% 高度或甩一下就会收起。</p>
     <div class="sheet-list">
-      <div class="sheet-opt" v-for="opt in sheetOpts" :key="opt.label" @click="pick(opt)">
+      <div
+        class="sheet-opt"
+        role="button"
+        tabindex="0"
+        v-for="opt in sheetOpts"
+        :key="opt.label"
+        @click="pick(opt)"
+        @keydown.enter.prevent="pick(opt)"
+        @keydown.space.prevent="pick(opt)"
+      >
         <i>{{ opt.icon }}</i><span>{{ opt.label }}</span>
       </div>
     </div>
@@ -1026,7 +1043,7 @@
   </div>
 
   <!-- ============ 多档位弹层 ============ -->
-  <div class="mk-sheet-backdrop snap-backdrop" v-show="snapOpen" @click="closeSnap"></div>
+  <div class="mk-sheet-backdrop snap-backdrop" aria-hidden="true" v-show="snapOpen" @click="closeSnap"></div>
   <div class="mk-sheet snap-sheet" v-show="snapOpen" v-mk-sheet="snapMount">
     <div class="mk-sheet__grabber" data-mk-sheet-handle></div>
     <h3 class="mk-sheet__title">附近的地点</h3>

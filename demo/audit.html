@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Motion Kit · UI 工艺在线体检 & 交互对比台</title>
-<meta name="description" content="粘贴任意 CSS / Tailwind / Vue / React / WXSS 代码，1 秒生成 UI 工艺评分（0–100）、12 项 P0/P1/P2 诊断与一键 AI 修复 Prompt；亲手对比 Before vs After 真实交互手感。" />
+<meta name="description" content="粘贴任意 CSS / Tailwind / Vue / React / WXSS 代码，1 秒生成 UI 工艺评分（0–100）、18 项 P0/P1/P2 诊断（含 cn/clsx、Motion、a11y 与小程序）与一键 AI 修复 Prompt；亲手对比 Before vs After 真实交互手感。" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Motion Kit · Live UI Craft Auditor & Interactive Before/After Lab" />
-<meta property="og:description" content="Paste CSS / Tailwind / Vue / React / WXSS for an instant 0-100 Craft Score, 12-rule audit, and 1-click AI Fix Prompt — plus a live Before vs After Break-UI playground." />
+<meta property="og:description" content="Paste CSS / Tailwind / Vue / React / WXSS for an instant 0-100 Craft Score, 18-rule audit (cn/clsx, Motion, a11y & MiniProgram), and 1-click AI Fix Prompt — plus a live Before vs After Break-UI playground." />
 <meta property="og:image" content="https://wangjian-damon.github.io/motion-kit/demo/preview-before-after.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://wangjian-damon.github.io/motion-kit/demo/preview-before-after.png" />
@@ -587,11 +587,11 @@
   <div class="top-in">
     <a class="brand" href="./index.html"><span class="brand-dot"></span>Motion Kit</a>
     <nav class="nav">
-      <a href="./library.html" id="navLib">AI 灵感库 (69)</a>
+      <a href="./composer.html" id="navComp">一句话编排</a>
       <a href="./audit.html" class="is-cur" id="navAudit">在线体检</a>
+      <a href="./library.html" id="navLib">原子库 (69)</a>
       <a href="./web.html" id="navWeb">Web 端</a>
       <a href="./mobile.html" id="navMob">移动端</a>
-      <a href="./3d.html">3D</a>
       <button type="button" id="langToggle" class="lang-btn" title="Switch Chinese / English">EN</button>
       <a class="gh-star" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer">★ Star</a>
     </nav>
@@ -600,14 +600,14 @@
 
 <main class="wrap">
   <section class="hero">
-    <span class="hero-kicker" id="heroKicker">✦ 12 条静态规则 · 0 后端纯本地运行 · 工艺评分 + 一键 AI 修复 Prompt</span>
+    <span class="hero-kicker" id="heroKicker">✦ 18 条静态规则 · 0 后端纯本地运行 · 工艺评分 + 一键 AI 修复 Prompt</span>
     <h1 id="heroTitle">粘贴代码，1 秒做 <em>UI 工艺体检</em>。</h1>
     <p class="hero-sub" id="heroSub">
       运行与 CLI（<code>motion-kit lint</code>）和 MCP（<code>audit_ui_code</code>）完全一致的零依赖引擎。
-      直接粘贴 CSS / Tailwind / Vue / React / 小程序 WXSS，立刻拿到 0–100 工艺评分、逐行修复方案，以及可粘贴进 Cursor / Claude Code 的精准修复 Prompt。
+      直接粘贴 CSS / Tailwind（含 <code>cn/clsx</code> 与 Motion）/ Vue / React / 小程序 WXSS，立刻拿到 0–100 工艺评分、逐行修复方案，以及可粘贴进 Cursor / Claude Code 的精准修复 Prompt。
     </p>
     <div class="jump-bar">
-      <a class="jump-chip" href="#auditor" id="jumpAudit">① 在线代码体检（12 条规则）</a>
+      <a class="jump-chip" href="#auditor" id="jumpAudit">① 在线代码体检（18 条规则）</a>
       <a class="jump-chip" href="#compare" id="jumpCompare">② Before vs After 真机手感对比台 ↓</a>
     </div>
   </section>
@@ -862,15 +862,15 @@
     'ai-tailwind': {
       filename: 'WebhookModal.tsx',
       code: [
-        'export function WebhookModal({ email }: { email: string }) {',
+        'export function WebhookModal({ email, active }: { email: string; active?: boolean }) {',
         '  return (',
         '    <div className="relative bg-gradient-to-r from-purple-600 to-blue-500 p-6 rounded-2xl">',
         '      <div className="pointer-events-none absolute -top-10 rounded-full blur-3xl w-40 h-40" />',
         '      <h1>Webhook Settings</h1>',
         '      <h4>Owner Account</h4>',
         '      <div className="flex items-center gap-3">',
-        '        <span className="flex-1 truncate text-sm">{email}</span>',
-        '        <span className="badge">Owner</span>',
+        '        <span className={cn("flex-1 truncate text-sm", active && "text-white")}>{email}</span>',
+        '        <button className="size-6"><svg viewBox="0 0 16 16" /></button>',
         '      </div>',
         '      <div className="transition-all duration-700 ease-in scale-0">',
         '        <button className="outline-none transition-all ease-linear animate-pulse">',
@@ -925,11 +925,11 @@
 
   const COPY = {
     zh: {
-      navLib: 'AI 灵感库 (69)', navAudit: '在线体检', navWeb: 'Web 端', navMob: '移动端', langBtn: 'EN',
-      heroKicker: '✦ 12 条静态规则 · 0 后端纯本地运行 · 工艺评分 + 一键 AI 修复 Prompt',
+      navComp: '一句话编排', navLib: '原子库 (69)', navAudit: '在线体检', navWeb: 'Web 端', navMob: '移动端', langBtn: 'EN',
+      heroKicker: '✦ 18 条静态规则 · 0 后端纯本地运行 · 工艺评分 + 一键 AI 修复 Prompt',
       heroTitle: '粘贴代码，1 秒做 <em>UI 工艺体检</em>。',
-      heroSub: '运行与 CLI（<code>motion-kit lint</code>）和 MCP（<code>audit_ui_code</code>）完全一致的零依赖引擎。直接粘贴 CSS / Tailwind / Vue / React / 小程序 WXSS，立刻拿到 0–100 工艺评分、逐行修复方案，以及可粘贴进 Cursor / Claude Code 的精准修复 Prompt。',
-      jumpAudit: '① 在线代码体检（12 条规则）',
+      heroSub: '运行与 CLI（<code>motion-kit lint</code>）和 MCP（<code>audit_ui_code</code>）完全一致的零依赖引擎。直接粘贴 CSS / Tailwind（含 <code>cn/clsx</code> 与 Motion）/ Vue / React / 小程序 WXSS，立刻拿到 0–100 工艺评分、逐行修复方案，以及可粘贴进 Cursor / Claude Code 的精准修复 Prompt。',
+      jumpAudit: '① 在线代码体检（18 条规则）',
       jumpCompare: '② Before vs After 真机手感对比台 ↓',
       edTitle: '源代码输入（本地实时审计，不上传服务器）',
       p1: 'AI 默认弹窗 (Tailwind)', p2: '遗留样式 (CSS / WXSS)', p3: 'MotionKit 达标写法 (100 分)',
@@ -938,7 +938,7 @@
       statusClean: '工艺达标 · 0 项阻塞或告警',
       statusWarn: (n) => `发现 ${n} 项可优化细节`,
       statusBad: (n) => `发现 ${n} 项工艺与动效缺陷`,
-      cleanHead: '✓ 100/100 · 通过全部 12 条 UI 工艺与动效规则',
+      cleanHead: '✓ 100/100 · 通过全部 18 条 UI 工艺与动效规则',
       cleanBody: '未检测到 transition: all、布局属性过渡、scale(0)、入场 ease-in、裸 :hover、缺 :focus-visible 或 AI 廉价模板套路。',
       fixPrefix: '修复建议：',
       labTitle: '同一需求 · 亲手点一遍 Before vs After',
@@ -962,11 +962,11 @@
       footHome: '首页', footLib: 'AI 灵感库 (69)',
     },
     en: {
-      navLib: 'Gallery (69)', navAudit: 'Audit Lab', navWeb: 'Web', navMob: 'Mobile', langBtn: '中文',
-      heroKicker: '✦ 12 Static Rules · 100% Local in Browser · Craft Score + 1-Click AI Fix Prompt',
+      navComp: 'Composer', navLib: 'Specs (69)', navAudit: 'Audit Lab', navWeb: 'Web', navMob: 'Mobile', langBtn: '中文',
+      heroKicker: '✦ 18 Static Rules · 100% Local in Browser · Craft Score + 1-Click AI Fix Prompt',
       heroTitle: 'Paste UI code, get a <em>Craft Score</em> in 1s.',
-      heroSub: 'Runs the exact same zero-dependency engine as <code>motion-kit lint</code> and MCP <code>audit_ui_code</code>. Paste CSS, Tailwind, Vue, React, or WXSS to inspect P0/P1/P2 findings, exact fixes, and a copy-ready Cursor / Claude Code fix prompt.',
-      jumpAudit: '① Live Code Auditor (12 Rules)',
+      heroSub: 'Runs the exact same zero-dependency engine as <code>motion-kit lint</code> and MCP <code>audit_ui_code</code>. Paste CSS, Tailwind (<code>cn/clsx</code> & Motion), Vue, React, or WXSS to inspect P0/P1/P2 findings, exact fixes, and a copy-ready Cursor / Claude Code fix prompt.',
+      jumpAudit: '① Live Code Auditor (18 Rules)',
       jumpCompare: '② Interactive Before vs After Lab ↓',
       edTitle: 'Source Code Input (runs locally, never uploaded)',
       p1: 'AI Default Modal (Tailwind)', p2: 'Legacy CSS / WXSS', p3: 'MotionKit Clean (100/100)',
@@ -975,7 +975,7 @@
       statusClean: 'Ship-ready · 0 craft or motion defects',
       statusWarn: (n) => `${n} polish issue(s) detected`,
       statusBad: (n) => `${n} UI craft & motion defect(s) detected`,
-      cleanHead: '✓ 100/100 · Passed all 12 UI craft & motion checks',
+      cleanHead: '✓ 100/100 · Passed all 18 UI craft & motion checks',
       cleanBody: 'Zero transition: all, layout transitions, scale(0), ease-in entrances, unscoped :hover, missing :focus-visible, or AI-slop tropes.',
       fixPrefix: 'Fix: ',
       labTitle: 'Same Prompt · Feel Before vs After Live',
@@ -1255,6 +1255,7 @@
     lang = I18N_API ? I18N_API.getLang() : lang;
     const t = T();
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.getElementById('navComp').textContent = t.navComp;
     document.getElementById('navLib').textContent = t.navLib;
     document.getElementById('navAudit').textContent = t.navAudit;
     document.getElementById('navWeb').textContent = t.navWeb;

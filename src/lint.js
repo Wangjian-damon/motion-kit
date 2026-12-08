@@ -141,6 +141,48 @@ export const LINT_RULES = {
     fix_en: 'Use neutral surfaces with a restrained single accent, remove decorative glow blobs, and keep heading levels sequential (h1 -> h2 -> h3).',
     fix_zh: '改用中性底色配克制的单一强调色，移除无意义装饰光斑，并保持标题层级连续（h1 -> h2 -> h3）。',
   },
+  'no-motion-layout-prop': {
+    severity: 'P1',
+    en: 'Avoid animating layout properties (`width/height/top/left/margin/padding`) in Motion props (`animate`/`whileHover`/`whileTap`); animate `transform`/`opacity` or use `grid-template-rows: 0fr -> 1fr`.',
+    zh: '避免在 Motion 动效属性（`animate`/`whileHover`/`whileTap`）中直接动画布局属性（`width/height/top/left/margin/padding`），请改用 `transform`/`opacity` 或 `grid-template-rows: 0fr -> 1fr`。',
+    fix_en: 'Replace layout property animation with `scale` / `x` / `y` / `opacity` (compositor-only), or CSS Grid `0fr -> 1fr` for height.',
+    fix_zh: '将布局属性动画替换为合成层 `scale` / `x` / `y` / `opacity`，或用 CSS Grid `0fr -> 1fr` 实现高度展开。',
+  },
+  'no-div-click': {
+    severity: 'P1',
+    en: 'Clickable `<div>` or `<span>` without `role` and `tabIndex` is unreachable via keyboard and invisible to screen readers.',
+    zh: '给 `<div>` / `<span>` 绑定点击事件却缺少 `role` 与 `tabIndex`，会导致键盘无法聚焦、读屏器无法识别。',
+    fix_en: 'Use a native `<button type="button">` (recommended), or add `role="button"` + `tabIndex={0}` + keyboard Enter/Space handler.',
+    fix_zh: '优先改用原生 `<button type="button">`，或补齐 `role="button"` + `tabIndex={0}` 与键盘回车/空格处理。',
+  },
+  'require-icon-button-label': {
+    severity: 'P0',
+    en: 'Icon-only `<button>` lacks an accessible label (`aria-label`, `aria-labelledby`, `title`, or `.sr-only` text).',
+    zh: '纯图标 `<button>` 缺少可访问名称（`aria-label`、`aria-labelledby`、`title` 或 `.sr-only` 隐藏文本）。',
+    fix_en: 'Add a descriptive `aria-label="..."` on the `<button>` or include `<span className="sr-only">...</span>`.',
+    fix_zh: '在 `<button>` 上补充语义清晰的 `aria-label="..."` 或内置 `<span className="sr-only">...</span>`。',
+  },
+  'no-small-touch-target': {
+    severity: 'P2',
+    en: 'Interactive button/link uses a sub-44px hit box (`size-4..9` / `w-6 h-6`) without compensatory padding or `min-h-[44px]`, making touch tapping error-prone.',
+    zh: '可交互按钮/链接尺寸过小（如 `size-4..9` / `w-6 h-6`）且缺少内边距或 `min-h-[44px]` 补偿，触屏极易误触。',
+    fix_en: 'Expand hit area to >= 44x44px (e.g. `min-h-11 min-w-11` / `p-2.5` or pseudo-element hit slop on mobile).',
+    fix_zh: '将触控热区扩至 >= 44×44px（例如补 `min-h-11 min-w-11` / `p-2.5` 或移动端透明伪元素热区）。',
+  },
+  'no-touchmove-setdata': {
+    severity: 'P0',
+    en: 'Calling `setData` or React `setState` directly inside a `touchmove` handler causes frame drops and bridge congestion during drag gestures.',
+    zh: '在 `touchmove` 回调里直接高频调用 `setData` 或 React `setState`，会在拖拽手势期间引发通信拥堵与严重掉帧。',
+    fix_en: 'Drive drag offsets directly via CSS custom properties (`el.style.setProperty`), WXS, or Skyline worklets; commit state only on `touchend`/`touchcancel`.',
+    fix_zh: '拖拽过程改用 CSS 变量（`style.setProperty`）、WXS 或 Skyline Worklet 驱动位移，仅在 `touchend`/`touchcancel` 落定状态。',
+  },
+  'miniprogram-safe-area': {
+    severity: 'P2',
+    en: 'Fixed bottom bar in Mini Program stylesheet (`.wxss`/`.acss` or `rpx`) lacks `env(safe-area-inset-bottom)` clearance for home-indicator devices.',
+    zh: '小程序样式（`.wxss`/`.acss` 或 `rpx`）中固定吸底元素（`position: fixed; bottom: 0`）未预留 `env(safe-area-inset-bottom)` 底部安全区。',
+    fix_en: 'Add `padding-bottom: calc(12px + env(safe-area-inset-bottom));` (or `constant(safe-area-inset-bottom)` fallback).',
+    fix_zh: '补充 `padding-bottom: calc(12px + env(safe-area-inset-bottom));` 适配全面屏底部安全区。',
+  },
 };
 
 export const SUPPORTED_EXTENSIONS = new Set([
@@ -299,12 +341,13 @@ function extractStyleBlocks(code) {
   return blocks;
 }
 
-function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, fullFileHasFocusVisible, addFinding) {
+function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, fullFileHasFocusVisible, addFinding, { isMiniProgram = false, hasSafeArea = false } = {}) {
   const css = stripCommentsPreserveLines(cssRaw, true);
 
   let hasMotion = false;
   let firstMotionLine = 0;
   let hasKeyframesOrAnim = false;
+  const miniProgramContext = isMiniProgram || /\brpx\b/i.test(css);
 
   // 1. Brace-tracking scan for unscoped :hover and enclosing selector context
   const stack = [];
@@ -321,6 +364,17 @@ function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, fu
     const val = decl.slice(colonIdx + 1).trim();
     const line = lineOffset + indexToLine(css, declStartIdx + Math.max(0, declText.indexOf(decl[0])));
     const enclosing = stack.map((s) => s.prelude).join(' ');
+    const currentRule = stack[stack.length - 1];
+
+    if (currentRule && currentRule.type === 'rule') {
+      if (prop === 'position' && /^fixed\b/i.test(val)) {
+        currentRule.hasFixed = true;
+      }
+      if (prop === 'bottom' && /^0(?:px|rpx|rem|em)?(?:\s*!important)?$/i.test(val)) {
+        currentRule.hasBottomZero = true;
+        currentRule.bottomLine = line;
+      }
+    }
 
     // Track motion presence for reduced-motion check
     if ((prop === 'transition' || prop === 'animation') && !/^none\b/i.test(val)) {
@@ -471,6 +525,9 @@ function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, fu
       if (top && (top.type === 'rule' || top.type === 'keyframes')) {
         inspectDecl(buf, bufStart);
       }
+      if (top && top.type === 'rule' && miniProgramContext && !hasSafeArea && top.hasFixed && top.hasBottomZero) {
+        addFinding('miniprogram-safe-area', top.bottomLine || lineOffset + indexToLine(css, bufStart), `${top.prelude.slice(0, 48)} { position: fixed; bottom: 0; }`);
+      }
       stack.pop();
       buf = '';
       bufStart = i + 1;
@@ -490,6 +547,157 @@ function lintCssBlock(cssRaw, lineOffset, rawLines, fullFileHasReducedMotion, fu
   return { hasMotion, firstMotionLine, hasKeyframesOrAnim, fullFileHasReducedMotion };
 }
 
+const LAYOUT_ANIM_PROPS_RE = /\b(?:width|height|maxHeight|max-height|top|left|right|bottom|margin|marginTop|marginRight|marginBottom|marginLeft|padding|paddingTop|paddingRight|paddingBottom|paddingLeft)\b/;
+const MOTION_PROP_RE = /\b(?:animate|whileHover|whileTap|initial|exit)\s*=\s*\{\{/g;
+const JSX_STYLE_PROP_RE = /\bstyle\s*=\s*\{\{/g;
+const DYNAMIC_CLASS_ATTR_RE = /\b(?:class|className|:class|v-bind:class)\s*=\s*/g;
+const CVA_CALL_RE = /\b(?:cva|tv)\s*\(/g;
+
+function findBalancedDelimiter(str, openIdx, openCh, closeCh) {
+  let depth = 0;
+  let quote = null;
+  for (let i = openIdx; i < str.length; i++) {
+    const ch = str[i];
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === openCh) depth++;
+    else if (ch === closeCh) {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function extractStringLiterals(expr, baseOffset, fullText) {
+  const literals = [];
+  let i = 0;
+  while (i < expr.length) {
+    const ch = expr[i];
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const q = ch;
+      const start = i + 1;
+      let val = '';
+      i++;
+      while (i < expr.length) {
+        const c = expr[i];
+        if (c === '\\' && i + 1 < expr.length) {
+          val += c + expr[i + 1];
+          i += 2;
+          continue;
+        }
+        if (q === '`' && c === '$' && expr[i + 1] === '{') {
+          if (val.trim()) literals.push({ text: val, line: indexToLine(fullText, baseOffset + start) });
+          val = '';
+          const closeBrace = findBalancedDelimiter(expr, i + 1, '{', '}');
+          if (closeBrace === -1) break;
+          // Also scan inside template interpolation for nested strings (e.g. ternaries)
+          literals.push(...extractStringLiterals(expr.slice(i + 2, closeBrace), baseOffset + i + 2, fullText));
+          i = closeBrace + 1;
+          continue;
+        }
+        if (c === q) {
+          i++;
+          break;
+        }
+        val += c;
+        i++;
+      }
+      if (val.trim()) literals.push({ text: val, line: indexToLine(fullText, baseOffset + start) });
+      continue;
+    }
+    i++;
+  }
+  return literals;
+}
+
+/**
+ * Scan HTML/JSX/Vue opening tags while respecting quoted strings and JSX `{...}` expressions
+ * so `>` inside `onClick={() => ...}` never breaks tag boundary detection.
+ */
+function scanOpenTags(markup) {
+  const tags = [];
+  let i = 0;
+  while (i < markup.length) {
+    if (markup[i] !== '<') { i++; continue; }
+    const next = markup[i + 1];
+    if (!next || !/[a-zA-Z]/.test(next)) { i++; continue; }
+    let j = i + 1;
+    while (j < markup.length && /[a-zA-Z0-9_.:-]/.test(markup[j])) j++;
+    const tagName = markup.slice(i + 1, j);
+    let quote = null;
+    let braceDepth = 0;
+    let k = j;
+    while (k < markup.length) {
+      const ch = markup[k];
+      if (quote) {
+        if (ch === '\\') { k += 2; continue; }
+        if (ch === quote) quote = null;
+        k++;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        quote = ch;
+        k++;
+        continue;
+      }
+      if (ch === '{') {
+        braceDepth++;
+        k++;
+        continue;
+      }
+      if (ch === '}' && braceDepth > 0) {
+        braceDepth--;
+        k++;
+        continue;
+      }
+      if (ch === '>' && braceDepth === 0) {
+        const raw = markup.slice(i, k + 1);
+        const selfClosing = /\/\s*>$/.test(raw);
+        tags.push({
+          tagName,
+          tagLower: tagName.toLowerCase(),
+          start: i,
+          end: k + 1,
+          raw,
+          selfClosing,
+          line: indexToLine(markup, i),
+        });
+        break;
+      }
+      k++;
+    }
+    i = k + 1;
+  }
+  return tags;
+}
+
+function collectClassStringsInSegment(seg, baseOffset, fullText) {
+  const results = [];
+  const staticRe = /\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let m;
+  while ((m = staticRe.exec(seg)) !== null) {
+    results.push(m[1] ?? m[2] ?? '');
+  }
+  const dynRe = /\b(?:className|:class|v-bind:class)\s*=\s*\{/g;
+  while ((m = dynRe.exec(seg)) !== null) {
+    const openIdx = m.index + m[0].length - 1;
+    const closeIdx = findBalancedDelimiter(seg, openIdx, '{', '}');
+    if (closeIdx !== -1) {
+      const lits = extractStringLiterals(seg.slice(openIdx + 1, closeIdx), baseOffset + openIdx + 1, fullText);
+      for (const l of lits) results.push(l.text);
+    }
+  }
+  return results.join(' ');
+}
+
 function lintMarkup(codeRaw, rawLines, addFinding) {
   const code = stripCommentsPreserveLines(codeRaw, false);
   // Remove <style> and <script> blocks in HTML/Vue/Svelte SFCs so embedded CSS/JS strings aren't scanned as markup
@@ -497,35 +705,22 @@ function lintMarkup(codeRaw, rawLines, addFinding) {
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (m) => blankPreserveNewlines(m))
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => blankPreserveNewlines(m));
 
-  // Scan class / className attribute values
-  const classAttrRe = /\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\})/g;
-  let m;
   let firstTailwindAnimLine = 0;
 
-  while ((m = classAttrRe.exec(markup)) !== null) {
-    const cls = m[1] ?? m[2] ?? m[3] ?? '';
-    const line = indexToLine(markup, m.index);
-
+  const inspectClassTokens = (cls, line, { checkCombined = true } = {}) => {
+    if (!cls || !cls.trim()) return;
     if (/\btransition-all\b/.test(cls)) {
       addFinding('no-transition-all', line, 'transition-all');
     }
-
     if (/\bscale-0\b/.test(cls) && !/ripple|confetti|dot|bar|progress|spark/i.test(cls)) {
       addFinding('no-scale-zero', line, 'scale-0');
     }
-
     if (/\bease-in\b(?!-out)/.test(cls) && !EXIT_HINT_RE.test(cls) && !EXIT_HINT_RE.test(rawLines[line - 1] || '')) {
       addFinding('no-ease-in-enter', line, 'ease-in');
     }
-
     if (/\bease-linear\b/.test(cls) && !/\banimate-/.test(cls) && !CONTINUOUS_MOTION_HINT_RE.test(cls)) {
       addFinding('no-linear-ui-motion', line, 'ease-linear');
     }
-
-    if (/(?:^|\s)(?:focus:)?outline-none(?=\s|$)/.test(cls) && !/\bfocus-visible:(?:ring|outline|border|shadow)/.test(cls)) {
-      addFinding('no-outline-none', line, 'outline-none without focus-visible:');
-    }
-
     const durMatch = cls.match(/\bduration-(?:(500|700|1000)|\[(\d+(?:\.\d+)?)(ms|s)\])\b/);
     if (durMatch && !/\banimate-/.test(cls)) {
       const ms = durMatch[1] ? Number(durMatch[1]) : parseDurationToMs(durMatch[2], durMatch[3]);
@@ -533,25 +728,214 @@ function lintMarkup(codeRaw, rawLines, addFinding) {
         addFinding('max-ui-duration', line, `${durMatch[0]} (${Math.round(ms)}ms)`);
       }
     }
-
-    if (/(?:\btruncate\b|\btext-ellipsis\b)/.test(cls) && /(?:\bflex-1\b|\bflex-auto\b|\bgrow\b|\bflex-grow\b)/.test(cls) && !/\bmin-w-0\b/.test(cls)) {
-      addFinding('truncate-needs-min-w-0', line, cls.slice(0, 80));
+    if (checkCombined) {
+      if (/(?:^|\s)(?:focus:)?outline-none(?=\s|$)/.test(cls) && !/\bfocus-visible:(?:ring|outline|border|shadow)/.test(cls)) {
+        addFinding('no-outline-none', line, 'outline-none without focus-visible:');
+      }
+      if (/(?:\btruncate\b|\btext-ellipsis\b)/.test(cls) && /(?:\bflex-1\b|\bflex-auto\b|\bgrow\b|\bflex-grow\b)/.test(cls) && !/\bmin-w-0\b/.test(cls)) {
+        addFinding('truncate-needs-min-w-0', line, cls.slice(0, 80));
+      }
     }
-
-    // Anti-slop: purple-to-blue gradients
     if (
       /(?:\bfrom-(?:purple|violet|indigo)-\d+\b[^"'`]*\b(?:to-(?:blue|cyan|pink)-\d+|via-purple-\d+)\b|\bfrom-(?:blue|cyan)-\d+\b[^"'`]*\bto-(?:purple|violet|indigo)-\d+\b)/.test(cls)
     ) {
       addFinding('anti-slop-patterns', line, 'purple/indigo-to-blue gradient');
     }
-
-    // Anti-slop: decorative blur-3xl glow blob
     if (/\bblur-3xl\b/.test(cls) && /\brounded-full\b/.test(cls) && /(?:\bpointer-events-none\b|\babsolute\b)/.test(cls)) {
       addFinding('anti-slop-patterns', line, 'decorative blur-3xl glow blob');
     }
-
     if (!firstTailwindAnimLine && /\banimate-(?:bounce|ping|pulse|spin|\[)/.test(cls)) {
       firstTailwindAnimLine = line;
+    }
+  };
+
+  // 1. Scan static & dynamic class / className / :class attributes
+  let m;
+  DYNAMIC_CLASS_ATTR_RE.lastIndex = 0;
+  while ((m = DYNAMIC_CLASS_ATTR_RE.exec(markup)) !== null) {
+    const eqEnd = m.index + m[0].length;
+    const ch = markup[eqEnd];
+    const line = indexToLine(markup, m.index);
+    if (ch === '"' || ch === "'") {
+      let end = eqEnd + 1;
+      while (end < markup.length && markup[end] !== ch) {
+        if (markup[end] === '\\') end += 2;
+        else end++;
+      }
+      const cls = markup.slice(eqEnd + 1, end);
+      inspectClassTokens(cls, line, { checkCombined: true });
+      DYNAMIC_CLASS_ATTR_RE.lastIndex = end + 1;
+    } else if (ch === '{') {
+      const closeIdx = findBalancedDelimiter(markup, eqEnd, '{', '}');
+      if (closeIdx !== -1) {
+        const inner = markup.slice(eqEnd + 1, closeIdx);
+        const lits = extractStringLiterals(inner, eqEnd + 1, markup);
+        for (const lit of lits) {
+          inspectClassTokens(lit.text, lit.line, { checkCombined: false });
+        }
+        const combined = lits.map((l) => l.text).join(' ');
+        if (/(?:^|\s)(?:focus:)?outline-none(?=\s|$)/.test(combined) && !/\bfocus-visible:(?:ring|outline|border|shadow)/.test(combined)) {
+          const outlineLit = lits.find((l) => /(?:^|\s)(?:focus:)?outline-none(?=\s|$)/.test(l.text));
+          addFinding('no-outline-none', outlineLit ? outlineLit.line : line, 'outline-none without focus-visible:');
+        }
+        if (/(?:\btruncate\b|\btext-ellipsis\b)/.test(combined) && /(?:\bflex-1\b|\bflex-auto\b|\bgrow\b|\bflex-grow\b)/.test(combined) && !/\bmin-w-0\b/.test(combined)) {
+          addFinding('truncate-needs-min-w-0', line, combined.slice(0, 80));
+        }
+        DYNAMIC_CLASS_ATTR_RE.lastIndex = closeIdx + 1;
+      }
+    }
+  }
+
+  // 1b. Scan cva(...) / tv(...) definitions across full code (excluding <style>)
+  const nonStyleCode = code.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (s) => blankPreserveNewlines(s));
+  CVA_CALL_RE.lastIndex = 0;
+  while ((m = CVA_CALL_RE.exec(nonStyleCode)) !== null) {
+    const openParen = m.index + m[0].length - 1;
+    const closeParen = findBalancedDelimiter(nonStyleCode, openParen, '(', ')');
+    if (closeParen !== -1) {
+      const inner = nonStyleCode.slice(openParen + 1, closeParen);
+      const lits = extractStringLiterals(inner, openParen + 1, nonStyleCode);
+      for (const lit of lits) {
+        inspectClassTokens(lit.text, lit.line, { checkCombined: true });
+      }
+      CVA_CALL_RE.lastIndex = closeParen + 1;
+    }
+  }
+
+  // 2. Scan Framer Motion / Motion layout props (animate={{ height: ... }} etc.)
+  MOTION_PROP_RE.lastIndex = 0;
+  while ((m = MOTION_PROP_RE.exec(markup)) !== null) {
+    const braceStart = m.index + m[0].length - 1;
+    const braceEnd = findBalancedDelimiter(markup, braceStart, '{', '}');
+    if (braceEnd === -1) continue;
+    const objBody = markup.slice(braceStart + 1, braceEnd);
+    const propMatch = objBody.match(LAYOUT_ANIM_PROPS_RE);
+    if (propMatch) {
+      const propLine = indexToLine(markup, braceStart + 1 + propMatch.index);
+      addFinding('no-motion-layout-prop', propLine, `${m[0].split('=')[0].trim()}={{ ${propMatch[0]}: ... }}`);
+    }
+  }
+
+  // 2b. Scan JSX inline style={{ transition: ... }}
+  JSX_STYLE_PROP_RE.lastIndex = 0;
+  while ((m = JSX_STYLE_PROP_RE.exec(markup)) !== null) {
+    const braceStart = m.index + m[0].length - 1;
+    const braceEnd = findBalancedDelimiter(markup, braceStart, '{', '}');
+    if (braceEnd === -1) continue;
+    const objBody = markup.slice(braceStart + 1, braceEnd);
+    const transMatch = objBody.match(/\btransition(?:Property)?\s*:\s*(['"`])([^'"`]+)\1/i);
+    if (transMatch) {
+      const val = transMatch[2];
+      const line = indexToLine(markup, braceStart + 1 + transMatch.index);
+      if (/(?<![-\w])all(?![-\w])/i.test(val)) {
+        addFinding('no-transition-all', line, `style transition: ${val}`);
+      }
+      if (/(?<![-\w])(?:width|height|max-height|top|left|right|bottom|margin|padding)(?![-\w])/i.test(val)) {
+        addFinding('no-layout-transition', line, `style transition: ${val}`);
+      }
+      if (/\bease-in\b(?!-out)/i.test(val) && !EXIT_HINT_RE.test(val)) {
+        addFinding('no-ease-in-enter', line, `style transition: ${val}`);
+      }
+      if (/(?<![-\w])linear(?![-\w(])/i.test(val) && !CONTINUOUS_MOTION_HINT_RE.test(val)) {
+        const dur = val.match(/(\d+(?:\.\d+)?)(ms|s)\b/i);
+        const ms = dur ? parseDurationToMs(dur[1], dur[2]) : Infinity;
+        if (ms > 80) addFinding('no-linear-ui-motion', line, `style transition: ${val}`);
+      }
+    }
+  }
+
+  // 3. Scan opening tags for a11y & touch targets (no-div-click, require-icon-button-label, no-small-touch-target)
+  const tags = scanOpenTags(markup);
+  for (let idx = 0; idx < tags.length; idx++) {
+    const tag = tags[idx];
+    const attrs = tag.raw;
+
+    // Rule: no-div-click
+    if (
+      (tag.tagLower === 'div' || tag.tagLower === 'span') &&
+      /(?:\bonClick|@click|v-on:click)\s*=/.test(attrs) &&
+      !/\brole\s*=/.test(attrs) &&
+      !/\btab[Ii]ndex\s*=/.test(attrs) &&
+      !/\baria-hidden\s*=\s*(?:"true"|'true'|\{\s*true\s*\})/.test(attrs)
+    ) {
+      addFinding('no-div-click', tag.line, `<${tag.tagName} onClick=...>`);
+    }
+
+    // Rule: no-small-touch-target
+    const isInteractiveTag = tag.tagLower === 'button' || tag.tagLower === 'a' || /\brole\s*=\s*(?:"button"|'button')/.test(attrs);
+    if (isInteractiveTag) {
+      const cls = collectClassStringsInSegment(attrs, tag.start, markup);
+      if (cls) {
+        const hasTinyBox =
+          /\bsize-(?:[1-9]|\[(?:1\d|2\d|3[0-9])px\])\b/.test(cls) ||
+          (/\bw-(?:[1-9]|\[(?:1\d|2\d|3[0-9])px\])\b/.test(cls) && /\bh-(?:[1-9]|\[(?:1\d|2\d|3[0-9])px\])\b/.test(cls));
+        const hasCompensation =
+          /\b(?:min-h-1[12]|min-w-1[12]|min-h-\[4[4-9]px\]|min-w-\[4[4-9]px\]|p-[2-9]|p-\[|px-[3-9]|py-[2-9])\b/.test(cls);
+        if (hasTinyBox && !hasCompensation) {
+          addFinding('no-small-touch-target', tag.line, `<${tag.tagName} class="${cls.slice(0, 60)}">`);
+        }
+      }
+    }
+
+    // Rule: require-icon-button-label
+    if (tag.tagLower === 'button' && !tag.selfClosing) {
+      const hasAccessibleAttr = /\b(?:aria-label|aria-labelledby|title)\s*=/.test(attrs);
+      if (!hasAccessibleAttr) {
+        const closeSearch = markup.slice(tag.end);
+        const closeMatch = closeSearch.match(/<\/button\s*>/i);
+        if (closeMatch) {
+          const inner = closeSearch.slice(0, closeMatch.index);
+          // Skip nested buttons to avoid misreading outer wrapper buttons
+          if (!/<button\b/i.test(inner)) {
+            const hasSrOnly = /\bsr-only\b|\baria-label\s*=/.test(inner);
+            const hasIcon = /<svg\b|<[A-Z][A-Za-z0-9]*Icon\b|<Icon\b|\blucide-/.test(inner);
+            if (hasIcon && !hasSrOnly) {
+              const stripped = inner
+                .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+              if (!stripped) {
+                addFinding('require-icon-button-label', tag.line, attrs.slice(0, 80));
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 4. Rule: no-touchmove-setdata (JSX/WXML/Vue inline & handler functions)
+  const TOUCHMOVE_STATE_CALL_RE = /(?:\.\s*setData\s*\(|(?<![.\w])(?:setData|set(?!(?:Property|Attribute|Timeout|Interval|Immediate)\b)[A-Z][A-Za-z0-9]*)\s*\()/;
+  const inlineTouchRe = /\b(?:onTouchMove|bindtouchmove|catchtouchmove|@touchmove(?:\.[a-z]+)*)\s*=\s*(?:\{|"([^"]*)"|'([^']*)')/g;
+  while ((m = inlineTouchRe.exec(nonStyleCode)) !== null) {
+    const line = indexToLine(nonStyleCode, m.index);
+    if (m[1] !== undefined || m[2] !== undefined) {
+      const expr = m[1] ?? m[2] ?? '';
+      if (TOUCHMOVE_STATE_CALL_RE.test(expr)) {
+        addFinding('no-touchmove-setdata', line, expr.slice(0, 80));
+      }
+    } else {
+      const openIdx = m.index + m[0].length - 1;
+      const closeIdx = findBalancedDelimiter(nonStyleCode, openIdx, '{', '}');
+      if (closeIdx !== -1) {
+        const body = nonStyleCode.slice(openIdx + 1, closeIdx);
+        if (TOUCHMOVE_STATE_CALL_RE.test(body)) {
+          addFinding('no-touchmove-setdata', line, body.trim().slice(0, 80));
+        }
+      }
+    }
+  }
+  const fnTouchRe = /(?:function\s+([a-zA-Z0-9_$]*[Tt]ouch[Mm]ove[a-zA-Z0-9_$]*)\s*\([^)]*\)|(?:const|let|var)\s+([a-zA-Z0-9_$]*[Tt]ouch[Mm]ove[a-zA-Z0-9_$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[a-zA-Z0-9_$]+)\s*=>|\b([a-zA-Z0-9_$]*[Tt]ouch[Mm]ove[a-zA-Z0-9_$]*)\s*\([^)]*\))\s*\{/g;
+  while ((m = fnTouchRe.exec(nonStyleCode)) !== null) {
+    const openBrace = m.index + m[0].length - 1;
+    const closeBrace = findBalancedDelimiter(nonStyleCode, openBrace, '{', '}');
+    if (closeBrace === -1) continue;
+    const body = nonStyleCode.slice(openBrace + 1, closeBrace);
+    const callMatch = body.match(TOUCHMOVE_STATE_CALL_RE);
+    if (callMatch) {
+      const callLine = indexToLine(nonStyleCode, openBrace + 1 + callMatch.index);
+      addFinding('no-touchmove-setdata', callLine, callMatch[0]);
     }
   }
 
@@ -605,9 +989,14 @@ export function lintSource(code, { filename = '', lang = 'en' } = {}) {
 
   const fileHasReducedMotion = /prefers-reduced-motion|motion-reduce:/i.test(code);
   const fileHasFocusVisible = /:focus-visible\b/i.test(code);
+  const isMiniProgram = /\.(?:wxss|acss)$/i.test(filename);
+  const fileHasSafeArea = /safe-area-inset-bottom/i.test(code);
 
   if (mode === 'css') {
-    const res = lintCssBlock(code, 0, rawLines, fileHasReducedMotion, fileHasFocusVisible, addFinding);
+    const res = lintCssBlock(code, 0, rawLines, fileHasReducedMotion, fileHasFocusVisible, addFinding, {
+      isMiniProgram,
+      hasSafeArea: fileHasSafeArea,
+    });
     if (res.hasMotion && !fileHasReducedMotion) {
       addFinding(
         'require-reduced-motion',
@@ -623,7 +1012,10 @@ export function lintSource(code, { filename = '', lang = 'en' } = {}) {
       let firstLine = 0;
       let anyKeyframes = false;
       for (const b of blocks) {
-        const res = lintCssBlock(b.css, b.lineOffset, rawLines, fileHasReducedMotion, fileHasFocusVisible, addFinding);
+        const res = lintCssBlock(b.css, b.lineOffset, rawLines, fileHasReducedMotion, fileHasFocusVisible, addFinding, {
+          isMiniProgram,
+          hasSafeArea: fileHasSafeArea,
+        });
         if (res.hasMotion) {
           anyMotion = true;
           if (!firstLine) firstLine = res.firstMotionLine;
@@ -760,4 +1152,59 @@ export function generateFixPrompt(results, { lang = 'en' } = {}) {
   );
 
   return out.join('\n').trim();
+}
+
+const SARIF_LEVEL = { P0: 'error', P1: 'warning', P2: 'note' };
+
+/**
+ * Pure function: format lint results as SARIF 2.1.0 for CI / GitHub Code Scanning.
+ */
+export function formatLintSarif(results, { toolVersion = '1.0.0' } = {}) {
+  const list = Array.isArray(results) ? results : [results];
+  const rules = Object.entries(LINT_RULES).map(([id, meta]) => ({
+    id,
+    shortDescription: { text: meta.en },
+    fullDescription: { text: meta.fix_en ? `${meta.en} Fix: ${meta.fix_en}` : meta.en },
+    defaultConfiguration: { level: SARIF_LEVEL[meta.severity] || 'warning' },
+    properties: { severity: meta.severity, tags: ['ui-craft', 'motion', 'accessibility'] },
+  }));
+
+  const sarifResults = [];
+  for (const r of list) {
+    if (!r || !Array.isArray(r.findings)) continue;
+    const uri = (r.filename || 'snippet').replace(/\\/g, '/');
+    for (const f of r.findings) {
+      sarifResults.push({
+        ruleId: f.rule,
+        level: SARIF_LEVEL[f.severity] || 'warning',
+        message: { text: f.fix ? `${f.message} Fix: ${f.fix}` : f.message },
+        locations: [
+          {
+            physicalLocation: {
+              artifactLocation: { uri },
+              region: { startLine: Math.max(1, Number(f.line) || 1) },
+            },
+          },
+        ],
+      });
+    }
+  }
+
+  return {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: 'motion-kit',
+            informationUri: 'https://github.com/wangjian-damon/motion-kit',
+            version: toolVersion,
+            rules,
+          },
+        },
+        results: sarifResults,
+      },
+    ],
+  };
 }

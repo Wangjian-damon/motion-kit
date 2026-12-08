@@ -2,7 +2,8 @@
 /**
  * motion-kit CLI — 零依赖开源分发与 UI 工艺审计入口。
  *
- * 任何外部开发者无需克隆仓库，直接一行安装或审计：
+ * 任何外部开发者无需克隆仓库，直接一行编排、安装或审计：
+ *   npx github:wangjian-damon/motion-kit plan "SaaS 计费与设置页" --stack react-tailwind  # 一句话自动编排 UI 工艺 + 动效蓝图 Prompt
  *   npx github:wangjian-damon/motion-kit install             # 全局安装 Apply + Review 双 Skill
  *   npx github:wangjian-damon/motion-kit install --project   # 安装到当前项目的 .agents/skills/
  *   npx github:wangjian-damon/motion-kit lint ./src          # 静态扫描 P0/P1/P2 UI 工艺与动效问题（含评分与修复建议）
@@ -22,15 +23,20 @@ import {
   lintSource,
   scoreLintResults,
   formatLintReport,
+  formatLintSarif,
   generateFixPrompt,
+  getUiCraftBaseline,
   SUPPORTED_EXTENSIONS,
 } from '../src/lint.js';
+import { composeUiBlueprint, renderBlueprintPrompt } from '../src/composer.js';
+import { scanProject, formatScanReport, renderTailoredCursorRule } from '../src/scanner.js';
 import { renderConsumerCardMarkdown, renderSkillIndexMarkdown } from '../src/consumer-card.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const CONSUMER_SKILLS = ['motion-kit-apply', 'motion-kit-review'];
 const REGISTRY_PATH = path.join(ROOT, 'dist', 'registry.json');
+const SHADCN_DIR = path.join(ROOT, 'dist', 'shadcn');
 const IGNORE_DIRS = new Set([
   'node_modules',
   '.git',
@@ -52,6 +58,8 @@ const positional = [];
 const flags = new Set();
 const flagValues = {};
 
+const VALUE_FLAGS = new Set(['--lang', '--stack', '--tone', '--style', '--from', '--dir']);
+
 for (let i = 0; i < argv.length; i++) {
   const arg = argv[i];
   if (arg.startsWith('--')) {
@@ -59,7 +67,7 @@ for (let i = 0; i < argv.length; i++) {
     if (eq !== -1) {
       flags.add(arg.slice(0, eq));
       flagValues[arg.slice(0, eq)] = arg.slice(eq + 1);
-    } else if (arg === '--lang' && i + 1 < argv.length && !argv[i + 1].startsWith('-')) {
+    } else if (VALUE_FLAGS.has(arg) && i + 1 < argv.length && !argv[i + 1].startsWith('-')) {
       flags.add(arg);
       flagValues[arg] = argv[++i];
     } else {
@@ -76,24 +84,32 @@ const cmd = positional[0] || 'install';
 
 function printHelp() {
   console.log(`
-MotionKit · UI 工艺基线、跨平台动效资产库与静态审计 CLI
+MotionKit · AI 前端 UI 工艺编排、动效规格与静态体检 CLI
 
 用法:
+  motion-kit scan [dir]          扫描项目技术栈、已有动效库、设计 Token 与全库工艺评分，输出定制建议
+                                 选项：--lang en|zh  --json  --write-rule（生成仓库定制版 .cursor/rules/motion-kit-craft.mdc）
+  motion-kit plan "<需求>"       一句话自动组合 UI 布局工艺 + 视觉方向 + 角色化动效预算 + 完整 AI Prompt
+                                 选项：--stack react-tailwind|vue|taro|swiftui|flutter|vanilla
+                                       --tone restrained|balanced|showcase
+                                       --style minimal-precision|warm-editorial|playful-consumer|high-density-pro|spatial-showcase
+                                       --from <DESIGN.md|globals.css>（继承项目既有色板与变量）  --lang en|zh  --full  --json
+  motion-kit add <id...>         支持一次拷贝多个零依赖 React+Tailwind+TS 原语组件（--list 查看列表，--dir 指定目录）
   motion-kit install             全局安装双 Skill（motion-kit-apply + motion-kit-review）到本机 AI Agent
-                                 选项：--project（项目级） --link（软链本地库） --lang en|zh（默认英文消费卡）
-  motion-kit lint [path]         静态扫描 CSS/WXSS/HTML/Vue/React/Tailwind 的 12 条 UI 与动效规则（含工艺评分）
-                                 选项：--lang zh|en  --prompt（输出 AI 修复 Prompt）  --json  --strict（存在 P1 返回非零退出码）
+                                 选项：--project（项目级） --cursor-rule（仅生成 .cursor/rules/motion-kit-craft.mdc） --link --lang en|zh
+  motion-kit lint [path]         静态扫描 CSS/WXSS/HTML/Vue/React/Tailwind 的 18 条 UI 与动效规则（含工艺评分）
+                                 选项：--lang zh|en  --prompt（输出 AI 修复 Prompt）  --sarif（SARIF 2.1.0 CI 报告）  --json  --strict
   motion-kit list                按六大性质列出全部跨平台动效资产
   motion-kit show <id>           输出指定效果的去库化 AI 提示词（默认英文，--lang zh 输出中文）
-  motion-kit mcp                 启动零依赖内置 MCP Server（5 个工具：检索/规格/预设/工艺宪法/代码审计）
+  motion-kit mcp                 启动零依赖内置 MCP Server（Tools + Resources + Prompts）
   motion-kit uninstall           卸载本机全局安装的 MotionKit Skills
 
 快速示例:
-  npx github:wangjian-damon/motion-kit install
-  npx github:wangjian-damon/motion-kit lint ./src --lang zh
-  npx github:wangjian-damon/motion-kit lint ./src --prompt
+  npx github:wangjian-damon/motion-kit plan "SaaS billing & webhook settings" --stack react-tailwind --from ./DESIGN.md
+  npx github:wangjian-damon/motion-kit add state-button
+  npx github:wangjian-damon/motion-kit install --cursor-rule
+  npx github:wangjian-damon/motion-kit lint ./src --sarif
   npx github:wangjian-damon/motion-kit mcp
-  npx skills add wangjian-damon/motion-kit --skill motion-kit-apply
 `);
 }
 
@@ -165,6 +181,29 @@ function installSkill() {
   // 远程 npx 运行在临时缓存目录中，默认用拷贝模式确保清理缓存后仍长期有效；本地仓库可用 --link 软链
   const useSymlink = flags.has('--link');
   const lang = String(flagValues['--lang'] || 'en').toLowerCase() === 'zh' ? 'zh' : 'en';
+
+  if (flags.has('--cursor-rule')) {
+    const ruleDir = path.join(process.cwd(), '.cursor', 'rules');
+    const rulePath = path.join(ruleDir, 'motion-kit-craft.mdc');
+    fs.mkdirSync(ruleDir, { recursive: true });
+    const mdc = [
+      '---',
+      'description: MotionKit UI Craft, Motion Physics & Anti-AI-Slop Baseline (zero runtime deps)',
+      'globs: ["**/*.{tsx,jsx,vue,css,scss,wxss,html,svelte}"]',
+      'alwaysApply: false',
+      '---',
+      '',
+      getUiCraftBaseline(lang),
+      '',
+      '## On-Demand CLI / MCP',
+      '- Plan a screen from one sentence: `npx github:wangjian-damon/motion-kit plan "<intent>"`',
+      '- Audit before shipping: `npx github:wangjian-damon/motion-kit lint ./src --prompt`',
+      '',
+    ].join('\n');
+    fs.writeFileSync(rulePath, mdc, 'utf8');
+    console.log(`✓ 已生成轻量 Cursor 规则 (${lang})：${rulePath}`);
+    return;
+  }
 
   if (flags.has('--project')) {
     for (const name of CONSUMER_SKILLS) {
@@ -246,6 +285,7 @@ function runLint(targetArg) {
   const lang = flagValues['--lang'] || 'en';
   const asJson = flags.has('--json');
   const asPrompt = flags.has('--prompt');
+  const asSarif = flags.has('--sarif');
   const strict = flags.has('--strict');
 
   let files;
@@ -272,7 +312,9 @@ function runLint(targetArg) {
     return lintSource(code, { filename: rel, lang });
   });
 
-  if (asJson) {
+  if (asSarif) {
+    console.log(JSON.stringify(formatLintSarif(results), null, 2));
+  } else if (asJson) {
     const summary = scoreLintResults(results);
     console.log(JSON.stringify({ summary, results: results.filter((r) => r.findings.length) }, null, 2));
   } else if (asPrompt) {
@@ -331,8 +373,105 @@ function showEffect(id) {
   console.log(prompt + dontDo);
 }
 
+function addShadcnComponent(idsArg) {
+  const regPath = path.join(SHADCN_DIR, 'registry.json');
+  if (!fs.existsSync(regPath)) {
+    console.error('错误：未找到 dist/shadcn/registry.json，请先运行 npm run build。');
+    process.exitCode = 1;
+    return;
+  }
+  const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'));
+  const ids = (Array.isArray(idsArg) ? idsArg : [idsArg]).filter(Boolean);
+  if (flags.has('--list') || ids.length === 0) {
+    console.log(`\nMotionKit · ${reg.items.length} 个零依赖 React + Tailwind + TS 原语组件：\n`);
+    for (const item of reg.items) {
+      console.log(`  - ${item.name.padEnd(22)} ${item.title}`);
+    }
+    console.log('\n用法：motion-kit add <id1> [id2 ...] [--dir ./src/components/motion-kit]\n');
+    return;
+  }
+
+  const targetDir = path.resolve(process.cwd(), flagValues['--dir'] || path.join('components', 'motion-kit'));
+  fs.mkdirSync(targetDir, { recursive: true });
+
+  for (const id of ids) {
+    const itemPath = path.join(SHADCN_DIR, 'r', `${id}.json`);
+    if (!fs.existsSync(itemPath)) {
+      console.error(`未找到组件 "${id}"。运行 motion-kit add --list 查看可用列表。`);
+      process.exitCode = 1;
+      continue;
+    }
+    const item = JSON.parse(fs.readFileSync(itemPath, 'utf8'));
+    for (const f of item.files || []) {
+      const dest = path.join(targetDir, path.basename(f.path));
+      fs.writeFileSync(dest, f.content, 'utf8');
+      console.log(`✓ 已写入零依赖组件：${dest}`);
+    }
+  }
+}
+
+function runScan(targetArg) {
+  const lang = flagValues['--lang'] || 'en';
+  let profile;
+  try {
+    profile = scanProject(targetArg || '.', { lang });
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (flags.has('--write-rule')) {
+    const ruleDir = path.join(profile.rootDir, '.cursor', 'rules');
+    const rulePath = path.join(ruleDir, 'motion-kit-craft.mdc');
+    fs.mkdirSync(ruleDir, { recursive: true });
+    fs.writeFileSync(rulePath, renderTailoredCursorRule(profile, { lang }), 'utf8');
+    console.log(`✓ 已生成仓库定制版 Cursor 规则 (${lang})：${rulePath}`);
+  }
+
+  if (flags.has('--json')) {
+    console.log(JSON.stringify(profile, null, 2));
+  } else {
+    console.log(formatScanReport(profile, { lang }));
+  }
+}
+
+function planUi(intentParts) {
+  const intent = intentParts.join(' ').trim();
+  const lang = flagValues['--lang'] || (/[\u4e00-\u9fff]/.test(intent) ? 'zh' : 'en');
+  const stack = flagValues['--stack'] || '';
+  const tone = flagValues['--tone'] || '';
+  const style = flagValues['--style'] || '';
+  let designContext = '';
+  if (flagValues['--from']) {
+    const srcPath = path.resolve(process.cwd(), flagValues['--from']);
+    if (!fs.existsSync(srcPath)) {
+      console.error(`错误：未找到设计上下文文件 ${flagValues['--from']}`);
+      process.exitCode = 1;
+      return;
+    }
+    designContext = fs.readFileSync(srcPath, 'utf8');
+  }
+  const asJson = flags.has('--json');
+  const includeSpecDetails = flags.has('--full');
+  const reg = loadRegistry();
+
+  const bp = composeUiBlueprint(intent, { stack, tone, style, designContext, lang, registry: reg });
+  if (asJson) {
+    console.log(JSON.stringify(bp, null, 2));
+  } else {
+    console.log(renderBlueprintPrompt(bp, { lang, includeSpecDetails }));
+  }
+}
+
 if (flags.has('-h') || flags.has('--help') || cmd === 'help') {
   printHelp();
+} else if (cmd === 'scan') {
+  runScan(positional[1]);
+} else if (cmd === 'plan' || cmd === 'compose') {
+  planUi(positional.slice(1));
+} else if (cmd === 'add') {
+  addShadcnComponent(positional.slice(1));
 } else if (cmd === 'install') {
   installSkill();
 } else if (cmd === 'uninstall') {

@@ -267,6 +267,47 @@
     .site-foot a:hover { color: var(--accent); }
     .lang-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.28); }
   }
+
+  /* 一句话快速编排入口条 */
+  .quick-compose {
+    width: min(680px, 100%);
+    margin: 0 auto 18px;
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(184, 255, 61, 0.3);
+    background: rgba(12, 16, 23, 0.92);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+  }
+  .qc-form { display: flex; gap: 8px; align-items: stretch; }
+  .qc-input {
+    flex: 1; min-width: 0; border: 0; background: transparent;
+    color: var(--fg); font: 450 14.5px/1.3 inherit; padding: 10px 12px;
+  }
+  .qc-input::placeholder { color: #7a8596; }
+  .qc-input:focus-visible { outline: 2px solid rgba(184, 255, 61, 0.55); outline-offset: 2px; border-radius: 10px; }
+  .qc-go {
+    appearance: none; border: 0; border-radius: 11px; cursor: pointer; flex: none;
+    background: var(--accent); color: #07090d; font: 650 13.5px/1 inherit; padding: 11px 18px;
+    transition: background-color 140ms ease-out, transform 80ms ease-out;
+  }
+  .qc-go:active { transform: scale(0.97); }
+  .qc-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .qc-chip {
+    text-decoration: none; font-size: 12px; color: #cfd6e2;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.03);
+    transition: border-color 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out;
+  }
+  @media (hover: hover) {
+    .qc-go:hover { background: #c8ff63; }
+    .qc-chip:hover { border-color: rgba(184, 255, 61, 0.45); color: var(--accent); background: rgba(184, 255, 61, 0.08); }
+  }
+  @media (max-width: 600px) {
+    .qc-form { flex-direction: column; }
+  }
 </style>
 </head>
 <body>
@@ -276,12 +317,12 @@
   <div class="top-in">
     <a class="brand" href="./index.html"><span class="brand-dot"></span>Motion Kit</a>
     <nav class="nav">
-      <a href="./library.html" id="navLib" style="color:var(--accent);font-weight:560;">AI 灵感库 (69)</a>
+      <a href="./composer.html" id="navComp" style="color:var(--accent);font-weight:600;">一句话编排</a>
       <a href="./audit.html" id="navAudit">在线体检</a>
+      <a href="./library.html" id="navLib">原子库 (69)</a>
       <a href="./mobile.html" id="navMob">移动端</a>
       <a href="./web.html" id="navWeb">Web 端</a>
       <a href="./3d.html">3D</a>
-      <a href="../llms.txt">llms.txt</a>
       <button type="button" id="langToggle" class="lang-btn" title="Switch Chinese / English">EN</button>
       <a class="gh-star" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>★ Star</a>
     </nav>
@@ -290,20 +331,31 @@
 
 <main class="wrap">
   <section class="hero">
-    <span class="pill-meta" id="heroPill">✦ Open Source MIT · 69 张去库化动效规范 + UI 工艺与静态审计 · 0 依赖 · 160 项单测</span>
-    <h1 id="heroH1">给 AI 装上有<em>物理直觉</em>的动效资产。</h1>
+    <span class="pill-meta" id="heroPill">✦ Compose → Apply → Audit · 一句话编排 + 69 项原子规格 + 12 规则体检 · 0 依赖</span>
+    <h1 id="heroH1">一句话需求，自动拼出<em>高审美 UI 与克制动效</em>。</h1>
     <p class="hero-sub" id="heroSub">
-      框架会迭代，代码会腐烂，但物理规律、状态机、降级契约与踩坑边界不会过期。
-      一次安装，让你的 AI Agent 在 React / Vue / Tailwind / Taro / Flutter / SwiftUI 里直接写出原生级手感。
+      AI 时代没人会逐个翻找几十个动效卡片。说一句业务需求，自动组合克制的布局工艺、4–6 项不打架的角色化动效与「不做动效」清单，直接喂给 Cursor / Claude Code 一次交付。
     </p>
+    <div class="quick-compose">
+      <form class="qc-form" id="qcForm">
+        <input id="qcInput" class="qc-input" type="text" autocomplete="off" placeholder="试试输入：做一个带实时用量和重试策略的 SaaS 计费设置页…" />
+        <button type="submit" class="qc-go" id="qcBtn">⚡ 自动编排 →</button>
+      </form>
+      <div class="qc-chips" id="qcChips">
+        <a class="qc-chip" href="./composer.html?q=%E5%81%9A%E4%B8%80%E4%B8%AASaaS%E8%AE%A1%E8%B4%B9%E4%B8%8EWebhook%E8%AE%BE%E7%BD%AE%E9%A1%B5">💳 SaaS 计费与设置</a>
+        <a class="qc-chip" href="./composer.html?q=%E5%81%9A%E4%B8%80%E4%B8%AAAI%E6%B5%81%E5%BC%8F%E5%AF%B9%E8%AF%9D%E4%B8%8E%E8%AF%AD%E9%9F%B3%E5%8A%A9%E6%89%8B">🤖 AI 对话与语音</a>
+        <a class="qc-chip" href="./composer.html?q=%E5%81%9A%E4%B8%80%E4%B8%AA%E5%AE%9E%E6%97%B6%E6%95%B0%E6%8D%AE%E7%9C%8B%E6%9D%BF%E4%B8%8E%E8%A1%8C%E6%83%85%E8%A1%A8">📊 实时数据看板</a>
+        <a class="qc-chip" href="./composer.html?q=%E5%B0%8F%E7%A8%8B%E5%BA%8F%E5%95%86%E5%93%81%E8%AF%A6%E6%83%85%E9%A1%B5%E5%B8%A6%E8%A7%84%E6%A0%BC%E5%BC%B9%E5%B1%82&stack=taro-miniprogram">🛍️ 小程序电商弹层</a>
+      </div>
+    </div>
     <div class="cmd-pill">
       <code><span>$</span>npx github:wangjian-damon/motion-kit install</code>
       <button type="button" class="cmd-copy" id="copyNpx">复制</button>
     </div>
     <div class="hero-ctas">
-      <a class="btn btn--accent mk-press" id="ctaBrowse" href="./library.html">浏览全部 69 个可交互灵感 →</a>
-      <a class="btn btn--ghost mk-press" id="ctaAudit" href="./audit.html">⚡ 在线 UI 体检 &amp; 对比台</a>
-      <a class="btn btn--ghost mk-press" href="https://github.com/Wangjian-damon/motion-kit" target="_blank" rel="noopener noreferrer">★ Star on GitHub</a>
+      <a class="btn btn--accent mk-press" id="ctaCompose" href="./composer.html">⚡ 打开一句话编排台 →</a>
+      <a class="btn btn--ghost mk-press" id="ctaAudit" href="./audit.html">🩺 在线 UI 体检 &amp; 对比台</a>
+      <a class="btn btn--ghost mk-press" id="ctaBrowse" href="./library.html">底层原子库 (69)</a>
     </div>
   </section>
 
@@ -419,29 +471,35 @@
 
   const COPY = {
     zh: {
-      navLib: 'AI 灵感库 (69)', navAudit: '在线体检', navMob: '移动端', navWeb: 'Web 端',
-      heroPill: '✦ Open Source MIT · 69 张去库化动效规范 + UI 工艺宪法 + 12 条静态审计 · 0 依赖',
-      heroH1: '给 AI 装上有<em>物理直觉</em>的动效资产。',
-      heroSub: '框架会迭代，代码会腐烂，但视觉层级、物理规律、降级契约与踩坑边界不会过期。一次安装，让你的 AI Agent 在 React / Vue / Tailwind / Taro / Flutter / SwiftUI 里一次交付高级手感。',
+      navComp: '一句话编排', navAudit: '在线体检', navLib: '原子库 (69)', navMob: '移动端', navWeb: 'Web 端',
+      heroPill: '✦ Compose → Apply → Audit · 一句话编排 + 69 项原子规格 + 12 规则体检 · 0 依赖',
+      heroH1: '一句话需求，自动拼出<em>高审美 UI 与克制动效</em>。',
+      heroSub: 'AI 时代没人会逐个翻找几十个动效卡片。说一句业务需求，自动组合克制的布局工艺、4–6 项不打架的角色化动效与「不做动效」清单，直接喂给 Cursor / Claude Code 一次交付。',
+      qcPh: '试试输入：做一个带实时用量和重试策略的 SaaS 计费设置页…',
+      qcBtn: '⚡ 自动编排 →',
       copyNpx: '复制',
-      ctaBrowse: '浏览全部 69 个可交互灵感 →',
-      ctaAudit: '⚡ 在线 UI 体检 & 对比台',
-      playHeading: '先别看文档，直接动手试六个代表作',
-      playAll: '查看全部 69 张卡（含高频产品交互、0.25× 慢放与 Cursor .mdc） →',
+      ctaCompose: '⚡ 打开一句话编排台 →',
+      ctaAudit: '🩺 在线 UI 体检 & 对比台',
+      ctaBrowse: '底层原子库 (69)',
+      playHeading: '底层活体原子样本（编排引擎按需自动组合的物理零件）',
+      playAll: '浏览全部 69 张底层规格卡（支持 0.25× 慢放与 Cursor .mdc） →',
       cmpHeading: '同一个业务 Prompt · 安装前后真机差距',
       cmpLink: '打开在线体检与交互对比台 →',
       langBtn: 'EN',
     },
     en: {
-      navLib: 'Gallery (69)', navAudit: 'Audit Lab', navMob: 'Mobile', navWeb: 'Web',
-      heroPill: '✦ MIT Open Source · 69 Framework-Agnostic Specs + UI Craft Baseline & 12-Rule Auditor · 0 Deps',
-      heroH1: 'Give your AI agent <em>physical intuition</em> for UI craft.',
-      heroSub: 'Frameworks churn and snippets rot, but visual hierarchy, physics constants, degradation contracts, and browser pitfalls endure. Install once for Cursor, Claude Code, Antigravity &amp; Codex.',
+      navComp: 'Composer', navAudit: 'Audit Lab', navLib: 'Specs (69)', navMob: 'Mobile', navWeb: 'Web',
+      heroPill: '✦ Compose → Apply → Audit · 1-Sentence Blueprint + 69 Atomic Specs + 12-Rule Auditor · 0 Deps',
+      heroH1: 'One sentence in, <em>intentional UI &amp; motion</em> out.',
+      heroSub: 'Nobody wants to shop through 69 isolated motion demos one by one. Describe your screen in one sentence and auto-compose layout craft, a capped 4–6 role-mapped motion budget, and an explicit Do-NOT-Animate list.',
+      qcPh: 'Try: Build a SaaS webhook & billing settings modal with live quota…',
+      qcBtn: '⚡ Compose →',
       copyNpx: 'Copy',
-      ctaBrowse: 'Explore All 69 Live Inspirations →',
-      ctaAudit: '⚡ Live UI Auditor & Lab',
-      playHeading: 'Skip the docs — interact with 6 live highlights right here',
-      playAll: 'Browse all 69 specs (Product Core, 0.25× slow-mo &amp; Cursor .mdc) →',
+      ctaCompose: '⚡ Open 1-Sentence Composer →',
+      ctaAudit: '🩺 Live UI Auditor & Lab',
+      ctaBrowse: 'Atomic Specs (69)',
+      playHeading: 'Live Atomic Primitives (auto-composed on demand by the Blueprint Engine)',
+      playAll: 'Browse all 69 underlying atomic specs (0.25× slow-mo &amp; Cursor .mdc) →',
       cmpHeading: 'Same Prompt · Before vs After Installing MotionKit',
       cmpLink: 'Open Live Auditor & Interactive Compare Lab →',
       langBtn: '中文',
@@ -480,6 +538,7 @@
     lang = I18N_API ? I18N_API.getLang() : lang;
     const c = COPY[lang];
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.getElementById('navComp').textContent = c.navComp;
     document.getElementById('navLib').textContent = c.navLib;
     document.getElementById('navAudit').textContent = c.navAudit;
     document.getElementById('navMob').textContent = c.navMob;
@@ -487,7 +546,10 @@
     document.getElementById('heroPill').textContent = c.heroPill;
     document.getElementById('heroH1').innerHTML = c.heroH1;
     document.getElementById('heroSub').innerHTML = c.heroSub;
+    document.getElementById('qcInput').placeholder = c.qcPh;
+    document.getElementById('qcBtn').textContent = c.qcBtn;
     document.getElementById('copyNpx').textContent = c.copyNpx;
+    document.getElementById('ctaCompose').textContent = c.ctaCompose;
     document.getElementById('ctaBrowse').textContent = c.ctaBrowse;
     document.getElementById('ctaAudit').textContent = c.ctaAudit;
     document.getElementById('playHeading').textContent = c.playHeading;
@@ -498,6 +560,15 @@
     renderFeatured();
     I18N_API?.applyPage();
   }
+
+  document.getElementById('qcForm').onsubmit = (e) => {
+    e.preventDefault();
+    const q = document.getElementById('qcInput').value.trim();
+    const u = new URL('./composer.html', location.href);
+    if (q) u.searchParams.set('q', q);
+    u.searchParams.set('lang', lang);
+    location.href = u.toString();
+  };
 
   window.addEventListener('mk-lang-change', () => applyLang());
   applyLang();

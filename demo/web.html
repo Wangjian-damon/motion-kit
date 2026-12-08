@@ -535,8 +535,9 @@
       <a href="./fun.html" class="nav-fun">好玩的</a>
       <a href="./3d.html" class="nav-3d">3D</a>
       <a href="./mobile.html">移动端</a>
+      <a href="./composer.html" style="color:var(--accent)">一句话编排</a>
       <a href="./audit.html">在线体检</a>
-      <a href="./library.html" style="color:var(--accent)">AI 资产库</a>
+      <a href="./library.html">原子库</a>
     </nav>
     <div style="display:flex;align-items:center;gap:8px;">
       <button type="button" id="langToggle" class="lang-btn" title="Switch Chinese / English">EN</button>
@@ -705,7 +706,17 @@
         </div>
 
         <div class="form-row" style="margin-bottom:22px">
-          <div class="switch" :class="{ on: form.subscribe }" @click="form.subscribe = !form.subscribe"></div>
+          <div
+            class="switch"
+            role="switch"
+            :aria-checked="String(form.subscribe)"
+            aria-label="接收更新"
+            tabindex="0"
+            :class="{ on: form.subscribe }"
+            @click="form.subscribe = !form.subscribe"
+            @keydown.enter.prevent="form.subscribe = !form.subscribe"
+            @keydown.space.prevent="form.subscribe = !form.subscribe"
+          ></div>
           <p class="form-hint">接收更新（点击开关）</p>
         </div>
 
